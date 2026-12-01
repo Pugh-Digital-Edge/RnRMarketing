@@ -8,6 +8,13 @@ Complete comparisons now exist for SEO-004/005/006/007/009, but none supports a 
 
 ## Evidence-backed working observations
 
+### Discovery can improve without a measured lead outcome
+
+- Evidence: the latest 30-day property cohort produced 13,204 GSC impressions and 11 clicks versus 13,047 impressions and six clicks prior; GA4 Organic Search sessions were 13 versus six, while lead events remained one versus one. The November 17–December 1 fixed AEO window remained stable at 9/252 mentions and 11/252 citations.
+- Observed result: November shows more search visits from essentially flat exposure, but no measured lead-event increase and no exact intervention review was yet due.
+- Limitation: absolute volumes are very small, sources use slightly different date anchors, qualified-inquiry attribution is unavailable, and aggregate movement cannot be assigned to a specific article or page change.
+- Implication: retain the implementations and exact original review dates; do not promote a win, scale a rewrite, or add content from the aggregate change alone. See the [December 1 monthly review](runs/2026-12-01-monthly-review.md).
+
 ### A pushed source artifact is not a production result
 
 - Intervention evidence: SEO-009 was committed and pushed as `1b13b66` on 2026-08-31, but the expected URL still returned 404 and was absent from the 96-URL live sitemap at the upstream queue checkpoint. On 2026-09-01, the URL returned 200, appeared in the 97-URL sitemap, and matched the current local build on title, canonical, indexability, H1 count, `BlogPosting`, and `FAQPage` signals.
