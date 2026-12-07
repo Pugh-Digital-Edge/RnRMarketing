@@ -466,3 +466,12 @@ Hypothesis: A comparison worksheet may earn relevant non-brand search visits and
 ### SEO-019 live acceptance - November 13
 
 Accepted live at 2026-11-13T23:02:08.781069+00:00; source `720a35fdbe985add7b8dac7eedbec1d784d59d9d`. [Immutable acceptance](runs/2026-11-13-seo-019-acceptance.md). Completes the original 2026-10-19 primary once. Status: Measuring; exact frozen-cohort review due December 14, 2026. Other debt and original dates remain unchanged.
+
+
+## SEO-023 · How to Build a Content Marketing Plan for a Restoration Company
+
+- Original primary owed week 2026-11-23. Matt approved this week in the December 4 catch-up. Revision `catchup-20261207-v1:restoration-company-content-marketing-plan`.
+- Intent gap. The property recorded 41 impressions and no clicks for `how to create content marketing plan restoration company` from November 6 through December 5. Existing marketing guides cover the wider plan. This article addresses the editorial workflow from customer questions through operational review and lead qualification.
+- Target `/resources/restoration-company-content-marketing-plan/`. Fresh exact-property GSC run `fb9f4d21-4947-424e-9f7d-90b5c7bf6441` covered 30 daily rows through December 5. No prepublication metrics exist for the new URL.
+- `npm run validate`, desktop and mobile render checks, and independent review of the [10 cited facts](evidence/SEO-023/fact-ledger.json) passed. Await exact production deployment and live checks before delivery is accepted.
+- Measurement hypothesis. A targeted editorial workflow may surface for the exact content-plan question. Freeze the exact article URL and query for the first 28 full days after acceptance, and retain attribution limits.

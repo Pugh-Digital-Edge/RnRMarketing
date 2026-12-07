@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "repository": "Pugh-Digital-Edge/RnRMarketing",
+  "article_id": "SEO-023",
+  "approved_revision": "catchup-20261207-v1:restoration-company-content-marketing-plan",
+  "source_screening": {
+    "complete": true,
+    "checked_at": "2026-12-07T19:05:38.439Z",
+    "competitor_domains": [
+      "12amagency.com",
+      "7ten.marketing",
+      "99calls.com",
+      "bluecorona.com",
+      "brownbullmarketing.com",
+      "builtrightdigital.com",
+      "bullseyeinternet.com",
+      "clicksgeek.com",
+      "comradeweb.com",
+      "contractormarketingpros.net",
+      "diginebel.com",
+      "hookagency.com",
+      "itzdigital.co",
+      "pushleads.com",
+      "restorationinbound.com",
+      "restorationmarketers.com",
+      "resultcalls.com",
+      "thriveagency.com",
+      "turnkeyrestorationgroup.com",
+      "waterrestorationmarketing.com"
+    ],
+    "evidence_reference": "RnR SEO-023 source screen, December 7, 2026. Search and site-overlap review excluded the competitor domains listed in this ledger."
+  },
+  "facts": [
+    {
+      "fact_id": "F01",
+      "claim_key": "intended-customer",
+      "claim": "The SBA’s marketing-plan guidance calls for a detailed target-market description that reflects audience characteristics and demand.",
+      "intended_section": "Pick an audience and a customer decision",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://www.sba.gov/counseling/manage-your-business/",
+          "final_url": "https://www.sba.gov/counseling/manage-your-business/",
+          "publisher": "U.S. Small Business Administration",
+          "source_title": "Manage your business",
+          "source_kind": "government",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "In the Target market subsection, the SBA tells owners to describe the audience in detail and examine its characteristics and demand trends.",
+          "checked_at": "2026-12-07T19:05:38.439Z"
+        }
+      ],
+      "uses": [
+        {
+          "section_heading": "Pick an audience and a customer decision",
+          "article_quote": "The U.S. Small Business Administration recommends describing a target market in detail, including its characteristics and demand.",
+          "citation_url": "https://www.sba.gov/counseling/manage-your-business/"
+        }
+      ]
+    },
+    {
+      "fact_id": "F02",
+      "claim_key": "query-and-page-dimensions",
+      "claim": "The Search Console Performance report provides query and page dimensions for looking at the searches and URLs tied to Google Search visibility.",
+      "intended_section": "Collect real customer questions",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://support.google.com/webmasters/answer/7576553?hl=en",
+          "final_url": "https://support.google.com/webmasters/answer/7576553?hl=en",
+          "publisher": "Google",
+          "source_title": "Performance report (Search results): Overview and basic setup",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "The report’s Choosing dimensions section identifies Queries and Pages as separate groupings and explains that Queries groups by the search terms people used.",
+          "checked_at": "2026-12-07T19:05:38.439Z"
+        }
+      ],
+      "uses": [
+        {
+          "section_heading": "Collect real customer questions",
+          "article_quote": "Google Search Console’s [Performance report](https://support.google.com/webmasters/answer/7576553?hl=en) offers query and page dimensions, so examine the searches and URLs associated with your visibility.",
+          "citation_url": "https://support.google.com/webmasters/answer/7576553?hl=en"
+        }
+      ]
+    },
+    {
+      "fact_id": "F03",
+      "claim_key": "sitemap-discovery-boundary",
+      "claim": "A sitemap helps search engines discover URLs, but sitemap inclusion alone cannot establish that Google crawled or indexed a page.",
+      "intended_section": "Audit what is already published",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview",
+          "final_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview",
+          "publisher": "Google",
+          "source_title": "What is a sitemap?",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "Google’s Do I need a sitemap section distinguishes the sitemap’s discovery role from a guarantee of crawling or indexing.",
+          "checked_at": "2026-12-07T19:05:38.439Z"
+        }
+      ],
+      "uses": [
+        {
+          "section_heading": "Audit what is already published",
+          "article_quote": "A [sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview) can help search engines discover URLs, but inclusion alone does not establish that Google crawled or indexed a page.",
+          "citation_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview"
+        }
+      ]
+    },
+    {
+      "fact_id": "F04",
+      "claim_key": "regional-doorway-example",
+      "claim": "Google lists multiple region-targeted pages that funnel visitors to a single destination as an example of doorway abuse.",
+      "intended_section": "Decide what to update and what to publish",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developers.google.com/search/docs/essentials/spam-policies",
+          "final_url": "https://developers.google.com/search/docs/essentials/spam-policies",
+          "publisher": "Google",
+          "source_title": "Spam policies for Google web search",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "Google’s Doorway abuse section specifically lists regional or city-targeted pages that funnel users to one page.",
+          "checked_at": "2026-12-07T19:05:38.439Z"
+        }
+      ],
+      "uses": [
+        {
+          "section_heading": "Decide what to update and what to publish",
+          "article_quote": "Google identifies multiple region-targeted pages that funnel visitors to one destination as an example of [doorway abuse](https://developers.google.com/search/docs/essentials/spam-policies).",
+          "citation_url": "https://developers.google.com/search/docs/essentials/spam-policies"
+        }
+      ]
+    },
+    {
+      "fact_id": "F05",
+      "claim_key": "firsthand-knowledge-check",
+      "claim": "Google’s people-first content self-assessment asks whether the article demonstrates first-hand experience and depth of knowledge.",
+      "intended_section": "Create the brief and assign a reviewer",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+          "final_url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+          "publisher": "Google",
+          "source_title": "Creating helpful, reliable, people-first content",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "Google’s Focus on people-first content section asks site owners to check for first-hand expertise and depth of knowledge.",
+          "checked_at": "2026-12-07T19:05:38.439Z"
+        }
+      ],
+      "uses": [
+        {
+          "section_heading": "Create the brief and assign a reviewer",
+          "article_quote": "Google’s [people-first content guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) asks publishers to assess whether content demonstrates first-hand experience and depth of knowledge.",
+          "citation_url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
+        }
+      ]
+    },
+    {
+      "fact_id": "F06",
+      "claim_key": "authorship-accuracy",
+      "claim": "Google encourages accurate author bylines where readers expect them and asks whether readers can learn about the author and their subject background.",
+      "intended_section": "Create the brief and assign a reviewer",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+          "final_url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+          "publisher": "Google",
+          "source_title": "Creating helpful, reliable, people-first content",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "The Who section encourages accurate bylines and prompts publishers to check whether the attribution links to useful background on the author.",
+          "checked_at": "2026-12-07T19:05:38.439Z"
+        }
+      ],
+      "uses": [
+        {
+          "section_heading": "Create the brief and assign a reviewer",
+          "article_quote": "Google also encourages accurate bylines where readers expect them and asks whether readers can learn about the author and their background in its [authorship guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content).",
+          "citation_url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"
+        }
+      ]
+    },
+    {
+      "fact_id": "F07",
+      "claim_key": "page-specific-title",
+      "claim": "Google recommends a concise descriptive title that reflects the specific page and avoids repeated boilerplate.",
+      "intended_section": "Publish and link the article",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developers.google.com/search/docs/appearance/title-link",
+          "final_url": "https://developers.google.com/search/docs/appearance/title-link",
+          "publisher": "Google",
+          "source_title": "Influencing your title links in search results",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "Google’s title-link best practices recommend clear, concise titles and distinct text that describes each page.",
+          "checked_at": "2026-12-07T19:05:38.439Z"
+        }
+      ],
+      "uses": [
+        {
+          "section_heading": "Publish and link the article",
+          "article_quote": "Google recommends concise, descriptive titles that distinguish each page in its [title guidance](https://developers.google.com/search/docs/appearance/title-link).",
+          "citation_url": "https://developers.google.com/search/docs/appearance/title-link"
+        }
+      ]
+    },
+    {
+      "fact_id": "F08",
+      "claim_key": "descriptive-contextual-anchor",
+      "claim": "Google recommends descriptive, reasonably concise anchor text that is relevant to both the source and destination pages.",
+      "intended_section": "Publish and link the article",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developers.google.com/search/docs/crawling-indexing/links-crawlable",
+          "final_url": "https://developers.google.com/search/docs/crawling-indexing/links-crawlable",
+          "publisher": "Google",
+          "source_title": "Link best practices for Google",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "The Write good anchor text section explains the value of describing the destination in context and avoiding generic labels.",
+          "checked_at": "2026-12-07T19:05:38.439Z"
+        }
+      ],
+      "uses": [
+        {
+          "section_heading": "Publish and link the article",
+          "article_quote": "Use concise anchor text that describes the destination and makes sense in context, following Google’s [link guidance](https://developers.google.com/search/docs/crawling-indexing/links-crawlable).",
+          "citation_url": "https://developers.google.com/search/docs/crawling-indexing/links-crawlable"
+        }
+      ]
+    },
+    {
+      "fact_id": "F09",
+      "claim_key": "search-click-vs-impression",
+      "claim": "Search Console reports impressions as appearances in Google Search and clicks as interactions from the search results to the site.",
+      "intended_section": "Measure search visibility and qualified enquiries",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://support.google.com/webmasters/answer/7576553?hl=en",
+          "final_url": "https://support.google.com/webmasters/answer/7576553?hl=en",
+          "publisher": "Google",
+          "source_title": "Performance report (Search results): Overview and basic setup",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "In Choosing metrics, Google gives separate definitions for search-result appearances and clicks from Google Search to the site.",
+          "checked_at": "2026-12-07T19:05:38.439Z"
+        }
+      ],
+      "uses": [
+        {
+          "section_heading": "Measure search visibility and qualified enquiries",
+          "article_quote": "In [Search Console](https://support.google.com/webmasters/answer/7576553?hl=en), impressions describe appearances in Google Search and clicks count clicks from Google Search results to the site.",
+          "citation_url": "https://support.google.com/webmasters/answer/7576553?hl=en"
+        }
+      ]
+    },
+    {
+      "fact_id": "F10",
+      "claim_key": "lead-generation-vs-qualification",
+      "claim": "Google Analytics documents a separate recommended event for lead qualification, recorded when a lead meets the business criteria for qualification.",
+      "intended_section": "Measure search visibility and qualified enquiries",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/events",
+          "final_url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/events",
+          "publisher": "Google",
+          "source_title": "Google Analytics 4 recommended events",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "Google’s GA4 documentation distinguishes generate_lead, such as submitting a form, from qualify_lead, when a lead meets qualification criteria.",
+          "checked_at": "2026-12-07T19:05:38.439Z"
+        }
+      ],
+      "uses": [
+        {
+          "section_heading": "Measure search visibility and qualified enquiries",
+          "article_quote": "Google Analytics documents a separate [qualify_lead event](https://developers.google.com/analytics/devguides/collection/ga4/reference/events) for a lead that meets the business’s qualification criteria.",
+          "citation_url": "https://developers.google.com/analytics/devguides/collection/ga4/reference/events"
+        }
+      ]
+    }
+  ],
+  "article_sha256": "29322b18f0dca687ace2601cd14ad3bc2e2723acdda08140ec626e126e1ea4be",
+  "review": {
+    "distinct_useful_facts": true,
+    "sources_support_claims": true,
+    "no_competitor_sources": true,
+    "no_unsupported_client_claims": true,
+    "all_facts_used_and_cited": true,
+    "reviewer_id": "Codex independent review 01a2423c-3110-71f0-b9f3-b98c87cd2fb7",
+    "checked_at": "2026-12-07T19:15:54.175110+00:00"
+  }
+}
