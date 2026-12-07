@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "repository": "Pugh-Digital-Edge/RnRMarketing",
+  "article_id": "SEO-024",
+  "approved_revision": "catchup-20261207-v1:restoration-company-website-builder",
+  "source_screening": {
+    "complete": true,
+    "checked_at": "2026-12-07T19:30:53.728Z",
+    "competitor_domains": [
+      "12amagency.com",
+      "7ten.marketing",
+      "99calls.com",
+      "bluecorona.com",
+      "brownbullmarketing.com",
+      "builtrightdigital.com",
+      "bullseyeinternet.com",
+      "clicksgeek.com",
+      "comradeweb.com",
+      "contractormarketingpros.net",
+      "diginebel.com",
+      "hookagency.com",
+      "itzdigital.co",
+      "pushleads.com",
+      "restorationinbound.com",
+      "restorationmarketers.com",
+      "resultcalls.com",
+      "thriveagency.com",
+      "turnkeyrestorationgroup.com",
+      "waterrestorationmarketing.com"
+    ],
+    "evidence_reference": "SEO-024 source screen, December 7, 2026. Reviewed competitor domains were excluded from cited claims."
+  },
+  "facts": [
+    {
+      "fact_id": "F01",
+      "claim_key": "registrar-transfer-code",
+      "claim": "ICANN says an authorization code is required when transferring a domain within its generic top-level domain framework from one registrar to another.",
+      "intended_section": "Confirm what your company controls",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://www.icann.org/resources/pages/auth-2013-05-03-en",
+          "final_url": "https://www.icann.org/resources/pages/auth-2013-05-03-en",
+          "publisher": "ICANN",
+          "source_title": "About Auth-Code",
+          "source_kind": "standards_body",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "ICANN explains the registrar-created Auth-Code and its role in transfers between registrars.",
+          "checked_at": "2026-12-07T19:30:53.728Z"
+        }
+      ],
+      "uses": [
+        {
+          "article_quote": "[an authorization code is required to transfer a domain between registrars](https://www.icann.org/resources/pages/auth-2013-05-03-en)",
+          "citation_url": "https://www.icann.org/resources/pages/auth-2013-05-03-en",
+          "section_heading": "1. Confirm what your company controls"
+        }
+      ]
+    },
+    {
+      "fact_id": "F02",
+      "claim_key": "portable-content-export",
+      "claim": "WordPress is one example of a platform with a content export. Its WXR export moves content records, while the WXR file itself leaves out site configuration and attachment files.",
+      "intended_section": "Test what you can export",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://wordpress.org/documentation/article/tools-export-screen/",
+          "final_url": "https://wordpress.org/documentation/article/tools-export-screen/",
+          "publisher": "WordPress.org",
+          "source_title": "Tools Export screen",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "WordPress Tools Export writes an XML WXR file that another WordPress site can import, containing posts, pages and other content records.",
+          "checked_at": "2026-12-07T19:30:53.728Z"
+        },
+        {
+          "url": "https://developer.wordpress.org/cli/commands/export/",
+          "final_url": "https://developer.wordpress.org/cli/commands/export/",
+          "publisher": "WordPress.org",
+          "source_title": "wp export",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "The WordPress CLI reference distinguishes the attachment and configuration files from the records stored in the WXR export.",
+          "checked_at": "2026-12-07T19:30:53.728Z"
+        }
+      ],
+      "uses": [
+        {
+          "article_quote": "[content export can move pages, posts and other records](https://wordpress.org/documentation/article/tools-export-screen/)",
+          "citation_url": "https://wordpress.org/documentation/article/tools-export-screen/",
+          "section_heading": "2. Test what you can export"
+        },
+        {
+          "article_quote": "[the WXR file itself does not contain site configuration or attachment files](https://developer.wordpress.org/cli/commands/export/)",
+          "citation_url": "https://developer.wordpress.org/cli/commands/export/",
+          "section_heading": "2. Test what you can export"
+        }
+      ]
+    },
+    {
+      "fact_id": "F03",
+      "claim_key": "responsive-html-one-url",
+      "claim": "Google describes responsive design as serving the same HTML at the same URL across devices while adapting the display to the screen.",
+      "intended_section": "Check the mobile call and contact paths",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing",
+          "final_url": "https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing",
+          "publisher": "Google",
+          "source_title": "Mobile-first indexing best practices",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "Google Search Central describes the same URL and HTML across device types as the responsive design configuration it recommends.",
+          "checked_at": "2026-12-07T19:30:53.728Z"
+        }
+      ],
+      "uses": [
+        {
+          "article_quote": "[responsive design as using the same HTML and URL across devices while adapting the display](https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing)",
+          "citation_url": "https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing",
+          "section_heading": "3. Check the mobile call and contact paths"
+        }
+      ]
+    },
+    {
+      "fact_id": "F04",
+      "claim_key": "vitals-metric-roles",
+      "claim": "Core Web Vitals measure separate aspects of experience: LCP for loading, INP for responsiveness, and CLS for visual stability.",
+      "intended_section": "Compare a working page on a phone",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://web.dev/articles/vitals",
+          "final_url": "https://web.dev/articles/vitals",
+          "publisher": "Google",
+          "source_title": "Web Vitals",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "Google’s Web Vitals reference separates loading performance, interactive responsiveness and visual stability into LCP, INP and CLS.",
+          "checked_at": "2026-12-07T19:30:53.728Z"
+        }
+      ],
+      "uses": [
+        {
+          "article_quote": "[Core Web Vitals cover loading with LCP, responsiveness with INP and visual stability with CLS](https://web.dev/articles/vitals)",
+          "citation_url": "https://web.dev/articles/vitals",
+          "section_heading": "4. Compare a working page on a phone"
+        }
+      ]
+    },
+    {
+      "fact_id": "F05",
+      "claim_key": "field-vs-lab-fallback",
+      "claim": "PageSpeed Insights distinguishes simulated Lighthouse tests from previous-28-day Chrome real-user data, and may show origin-level field data when individual URL data are sparse.",
+      "intended_section": "Compare a working page on a phone",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developers.google.com/speed/docs/insights/v5/about",
+          "final_url": "https://developers.google.com/speed/docs/insights/v5/about",
+          "publisher": "Google",
+          "source_title": "About PageSpeed Insights",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "Google documents Lighthouse’s simulated analysis, CrUX’s trailing 28 days and the fallback from insufficient page-level data to origin-level data.",
+          "checked_at": "2026-12-07T19:30:53.728Z"
+        }
+      ],
+      "uses": [
+        {
+          "article_quote": "[Lighthouse results are simulated, while Chrome user-experience data covers the previous 28 days and may fall back to origin-level data when a URL lacks enough data](https://developers.google.com/speed/docs/insights/v5/about)",
+          "citation_url": "https://developers.google.com/speed/docs/insights/v5/about",
+          "section_heading": "4. Compare a working page on a phone"
+        }
+      ]
+    },
+    {
+      "fact_id": "F06",
+      "claim_key": "phone-link-device",
+      "claim": "A telephone hyperlink can use the HTML `tel:` scheme, and its action varies with the device and available call handling.",
+      "intended_section": "Check the mobile call and contact paths",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a",
+          "final_url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a",
+          "publisher": "MDN Web Docs",
+          "source_title": "The HTML anchor element",
+          "source_kind": "other_noncompetitor",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "MDN’s telephone-link example shows the `tel:` scheme and explains that available device software affects behavior.",
+          "checked_at": "2026-12-07T19:30:53.728Z"
+        }
+      ],
+      "uses": [
+        {
+          "article_quote": "[`tel:` link can start a call action, but behavior depends on the device and available software](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a)",
+          "citation_url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a",
+          "section_heading": "3. Check the mobile call and contact paths"
+        }
+      ]
+    },
+    {
+      "fact_id": "F07",
+      "claim_key": "explicit-field-label",
+      "claim": "W3C guidance says an explicitly linked form label’s `for` attribute must match the input’s `id`.",
+      "intended_section": "Check the mobile call and contact paths",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://www.w3.org/WAI/tutorials/forms/labels/",
+          "final_url": "https://www.w3.org/WAI/tutorials/forms/labels/",
+          "publisher": "W3C Web Accessibility Initiative",
+          "source_title": "Labeling Controls",
+          "source_kind": "standards_body",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "The WAI forms tutorial explains how matching for and id connects a text label to the proper control for users and assistive technology.",
+          "checked_at": "2026-12-07T19:30:53.728Z"
+        }
+      ],
+      "uses": [
+        {
+          "article_quote": "[the label’s `for` value must match the input’s `id`](https://www.w3.org/WAI/tutorials/forms/labels/)",
+          "citation_url": "https://www.w3.org/WAI/tutorials/forms/labels/",
+          "section_heading": "3. Check the mobile call and contact paths"
+        }
+      ]
+    },
+    {
+      "fact_id": "F08",
+      "claim_key": "measure-initiated-versus-submitted",
+      "claim": "GA4’s documented enhanced form measurement distinguishes first interaction with a form in a session from form submission.",
+      "intended_section": "Verify the lead path before choosing",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://support.google.com/analytics/answer/9216061?hl=en",
+          "final_url": "https://support.google.com/analytics/answer/9216061?hl=en",
+          "publisher": "Google",
+          "source_title": "Enhanced measurement events",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "Google defines form_start as the first interaction with a form in a session and form_submit as a submission.",
+          "checked_at": "2026-12-07T19:30:53.728Z"
+        }
+      ],
+      "uses": [
+        {
+          "article_quote": "[a form start as the first interaction with a form in a session and a form submit as a submission](https://support.google.com/analytics/answer/9216061?hl=en)",
+          "citation_url": "https://support.google.com/analytics/answer/9216061?hl=en",
+          "section_heading": "3. Check the mobile call and contact paths"
+        }
+      ]
+    },
+    {
+      "fact_id": "F09",
+      "claim_key": "map-redirect-destinations",
+      "claim": "For a migration that changes URLs, Google recommends permanent server-side redirects from old URLs to their mapped new destinations where technically possible.",
+      "intended_section": "Plan the move before replacing the old site",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+          "final_url": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+          "publisher": "Google",
+          "source_title": "Site moves and migrations",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "Google Search Central recommends permanent server redirects for mapped changed URLs, with HTTP 301 and 308 given as examples.",
+          "checked_at": "2026-12-07T19:30:53.728Z"
+        }
+      ],
+      "uses": [
+        {
+          "article_quote": "[permanent server-side redirects from old URLs to their mapped new destinations where technically possible](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes)",
+          "citation_url": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+          "section_heading": "5. Plan the move before replacing the old site"
+        }
+      ]
+    },
+    {
+      "fact_id": "F10",
+      "claim_key": "check-new-canonicals-and-robots",
+      "claim": "After a URL-changing site move, Google advises checking that the new canonical tags use the new URLs and updating any staging noindex rules blocking intended production pages.",
+      "intended_section": "Plan the move before replacing the old site",
+      "relevant": true,
+      "useful": true,
+      "sources": [
+        {
+          "url": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+          "final_url": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+          "publisher": "Google",
+          "source_title": "Site moves and migrations",
+          "source_kind": "official_platform",
+          "is_competitor": false,
+          "supports_claim": true,
+          "support_kind": "paraphrase",
+          "source_date": null,
+          "support": "Google separately calls for checking new canonical annotations and removing or updating temporary noindex directives used before launch.",
+          "checked_at": "2026-12-07T19:30:53.728Z"
+        }
+      ],
+      "uses": [
+        {
+          "article_quote": "[check that new canonical tags use the new URLs and update temporary staging `noindex` rules that block intended production pages](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes)",
+          "citation_url": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+          "section_heading": "5. Plan the move before replacing the old site"
+        }
+      ]
+    }
+  ],
+  "article_sha256": "79fd1337730b7bdf212cd2afae09d6e3a9de9cb8b6489251f472f3d8d01deca5",
+  "review": {
+    "distinct_useful_facts": true,
+    "sources_support_claims": true,
+    "no_competitor_sources": true,
+    "no_unsupported_client_claims": true,
+    "all_facts_used_and_cited": true,
+    "reviewer_id": "Codex independent release review, December 7, 2026",
+    "checked_at": "2026-12-07T19:47:25.378432+00:00"
+  }
+}

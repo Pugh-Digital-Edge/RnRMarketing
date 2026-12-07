@@ -475,3 +475,11 @@ Accepted live at 2026-11-13T23:02:08.781069+00:00; source `720a35fdbe985add7b8da
 - Target `/resources/restoration-company-content-marketing-plan/`. Fresh exact-property GSC run `fb9f4d21-4947-424e-9f7d-90b5c7bf6441` covered 30 daily rows through December 5. No prepublication metrics exist for the new URL.
 - `npm run validate`, desktop and mobile render checks, and independent review of the [10 cited facts](evidence/SEO-023/fact-ledger.json) passed. Await exact production deployment and live checks before delivery is accepted.
 - Measurement hypothesis. A targeted editorial workflow may surface for the exact content-plan question. Freeze the exact article URL and query for the first 28 full days after acceptance, and retain attribution limits.
+
+## SEO-024 · How to Choose a Website Builder for a Restoration Company
+
+- Original primary owed week 2026-11-30. Matt approved this week in the December 4 catch-up. Revision `catchup-20261207-v1:restoration-company-website-builder`.
+- Search intent. The exact query `restoration company website builder` recorded 54 impressions and no clicks from November 6 through December 5. Its surfaced rows belonged to the existing commercial web-design page. The guide gives restoration operators a separate builder-selection checklist.
+- Target `/resources/restoration-company-website-builder/`. Guarded exact-property GSC run `d55790bb-a4ef-4ec6-9732-8311d3014069` covered search data through December 5. The new URL has no prepublication page baseline.
+- Independent review verified the [10 cited facts](evidence/SEO-024/fact-ledger.json). Delivery requires the native release gate and exact production verification.
+- Measurement hypothesis. A practical selection checklist may surface on its exact non-brand query. Check the new URL and query in the first 28 full Pacific days after publication, with the unavailable baseline and qualified attribution preserved.
