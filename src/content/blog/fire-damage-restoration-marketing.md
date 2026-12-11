@@ -1,9 +1,9 @@
 ---
-title: "Fire Damage Restoration Marketing: A Practical Growth Guide"
-description: "Build a fire damage restoration marketing system connecting paid search, local SEO, call quality, and booked-job tracking without wasting territory or budget."
+title: "Fire Damage Restoration Marketing That Tracks Booked Jobs"
+description: "Compare paid search, local SEO and referrals for fire damage restoration. See how to trace a call to an inspection, a signed job and its cost per channel."
 author: Matt Pugh
 date: 2026-07-28T18:00:00.000Z
-updated: 2026-08-10T18:00:00.000Z
+updated: 2026-12-11T21:10:00.000Z
 image: src/assets/images/blog/fire-damage-restoration-marketing.webp
 imageAlt: Restoration company owner and marketing strategist reviewing fire damage lead sources and campaign planning
 tags:
@@ -18,9 +18,9 @@ faqs:
     answer: "Paid search captures urgent demand, local SEO builds durable visibility, useful fire-loss content earns trust, and disciplined call tracking shows which channels create qualified opportunities."
 ---
 
-**Fire damage restoration marketing should make your company easy to find, easy to trust, and easy to contact when a qualified loss occurs in your service area.** The strongest system coordinates paid search for immediate demand, local SEO for durable visibility, fire-specific website content, disciplined call handling, and lead-to-revenue tracking. It does not depend on a single channel or measure success by clicks alone.
+**Which marketing channel brings your crew fire damage jobs you can actually take?** Pull the last month of fire calls. For each one, write down how the caller found you, where the loss happened and whether the owner authorized work. Put repeat calls about the same property on one line.
 
-For restoration owners, the practical goal is not “more traffic.” It is more qualified opportunities from properties you can serve, with enough attribution to know which campaigns contribute to inspections, authorizations, and booked work.
+A missed board-up call in your service area and a request for smoke cleanup three counties away both show up as leads. The first is a reason to check who answers the phone after hours. The second is a reason to check where your ads run. Neither tells you to buy more leads.
 
 ## Start With the Fire-Loss Customer Journey
 
@@ -48,7 +48,13 @@ Each channel has a different job. Treating them as interchangeable makes reporti
 | Retargeting | Stay visible during longer consideration | Audience quality, frequency, assisted conversions |
 | Referral outreach | Maintain professional sources of work | Source relationship, lead quality, follow-through |
 
-The mix should reflect the jobs you want, your operating capacity, and your territory. If the company cannot support large commercial losses, the website and campaigns should not imply otherwise. If crews only cover specific counties, advertising beyond them creates poor calls and wasted dispatch conversations.
+### Compare the cost of a signed job
+
+Suppose two campaigns each cost $1,200. One produces 12 inquiries and two signed jobs. The other produces six inquiries and three signed jobs. The first looks cheaper at $100 per inquiry, but you paid **$600 per signed job**. The second cost $200 per inquiry and **$400 per signed job**.
+
+Those figures are hypothetical. Give both groups the same amount of time to close. Then check the type of work and the margin on each job. A board-up and a full fire restoration can mean very different things for your crew and your bottom line.
+
+If you're deciding where to put the next dollar, use the [Google Ads and Facebook Ads worksheet for fire restoration](/resources/google-ads-vs-facebook-ads-for-fire-damage-restoration/) to compare the territory, staffing and outcomes for each test.
 
 ## Use Paid Search to Capture Demand Without Losing Territory Control
 
