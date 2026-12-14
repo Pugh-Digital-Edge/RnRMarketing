@@ -1,10 +1,11 @@
-import { parse } from 'parse5';
+import { defaultTreeAdapter, parse } from 'parse5';
+import { HOMEPAGE_RETRY_MINUTES } from './report-policy.mjs';
 
 const CATEGORY_DEFINITIONS = [
-  { id: 'mobile-contact', label: 'Mobile contact HTML' },
-  { id: 'service-location', label: 'Service & location clarity' },
-  { id: 'trust', label: 'Visible trust cues' },
-  { id: 'search-technical', label: 'Basic search signals' },
+  { id: 'mobile-contact', label: 'Mobile contact' },
+  { id: 'service-location', label: 'Services & locations' },
+  { id: 'trust', label: 'Customer trust' },
+  { id: 'search-technical', label: 'Search visibility' },
 ];
 
 export function cleanText(value, length = 220) {
@@ -49,8 +50,13 @@ function elementText(node) {
 }
 
 /** Parse bounded, inert HTML; no content is passed to a model or rendered. */
-export function inspectHtml(html, headers = {}) {
-  const document = parse(html);
+export function inspectHtml(html, headers = {}, maxDepth = 0) {
+  let depth = 0;
+  const document = parse(html, maxDepth ? { treeAdapter: {
+    ...defaultTreeAdapter,
+    onItemPush() { if (++depth > maxDepth) throw new Error('HTML nesting limit exceeded.'); },
+    onItemPop() { depth--; },
+  } } : undefined);
   const stack = [{ node: document, visible: true, inBody: false }];
   const parts = [];
   const facts = { title: '', description: '', viewport: '', robots: [], h1s: [], links: [], body: '', hasForm: false, companySections: [] };
@@ -81,6 +87,7 @@ export function inspectHtml(html, headers = {}) {
       }
       if (tag === 'a' && attrs.href && attrs.href.length <= 2048) facts.links.push({ href: attrs.href.trim(), text: elementText(node) });
       if (tag === 'form' && isContactForm(node, attrs)) facts.hasForm = true;
+      if (tag === 'blockquote' && !facts.hasQuote && elementText(node).length >= 35) facts.hasQuote = true;
     }
     // Head metadata is inspected, but its text cannot become visible evidence.
     if (['script', 'style', 'noscript', 'template', 'svg', 'canvas', 'iframe', 'object'].includes(tag)) continue;
@@ -110,14 +117,264 @@ function servicePattern(service) {
   return new RegExp(`\\b${tokens.map(token => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')}\\b`, 'i');
 }
 
+// Compare only state wording immediately beside a city. Never infer coverage
+// from a phone number, a ZIP code or an unrelated location on the page.
+const stateNames = {
+  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado',
+  CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia',
+  HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas',
+  KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts',
+  MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana',
+  NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico',
+  NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma',
+  OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota',
+  TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington',
+  WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
+};
+const stateCodes = new Map(Object.entries(stateNames).flatMap(([code, name]) => [[name.toLowerCase(), code], [code.toLowerCase(), code]]));
+const stateWords = [...stateCodes.keys()].join('|');
+const inputWithState = new RegExp(`^(.+?)(?:\\s*,\\s*|\\s+)(${stateWords})(?:\\s+\\d{5}(?:-\\d{4})?)?$`, 'i');
+const stateAfterCity = new RegExp(`^(\\s*,\\s*|\\s+)(${stateWords})(?=$|[^\\p{L}\\p{N}])`, 'iu');
+
 function areaPattern(area) {
   const value = cleanText(area, 120);
-  // A city + state input checks the city phrase. This is a content-presence
-  // signal, not verification that an address is genuine or service is available.
-  const city = value.split(',')[0].trim();
+  const selected = inputWithState.exec(value);
+  const city = (selected?.[1] ?? value.split(',')[0]).trim();
   if (city.length < 2) return null;
   const escaped = city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
-  return new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, 'iu');
+  return {
+    city: new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, 'giu'),
+    state: selected ? stateCodes.get(selected[2].toLowerCase()) : undefined,
+  };
+}
+
+function findArea(pages, selection) {
+  let cityOnly, conflict;
+  for (const page of pages) {
+    const text = page.facts.body;
+    for (const match of text.matchAll(selection.city)) {
+      const end = match.index + match[0].length;
+      const suffix = stateAfterCity.exec(text.slice(end, end + 32));
+      const word = suffix?.[2];
+      // "Austin in the spring" and "Austin or Dallas" do not name a state.
+      const explicit = word && (word.length > 2 || suffix[1].includes(',') || word === word.toUpperCase());
+      const state = explicit ? stateCodes.get(word.toLowerCase()) : undefined;
+      const excerpt = () => cleanText(text.slice(Math.max(0, match.index - 45), end + 65), 155);
+      if (!selection.state || state === selection.state) return { page, text: `Location wording found. ${excerpt()}` };
+      if (state) conflict ??= { page, conflict: true, text: `The page names ${stateNames[state]}. You selected ${stateNames[selection.state]}. ${excerpt()}` };
+      else cityOnly ??= { page, text: `City name found without a state beside it. ${excerpt()}` };
+    }
+  }
+  // An explicit matching state on any checked page wins. Otherwise a city-only
+  // mention cannot override direct evidence for a different state.
+  return conflict ?? cityOnly;
+}
+
+function telephoneLink(link) {
+  if (!/^tel:\+?[\d().\s-]+$/i.test(link.href)) return false;
+  const length = (link.href.match(/\d/g) || []).length;
+  return length >= 7 && length <= 15;
+}
+
+function sameOriginPath(link, url, pattern) {
+  try {
+    const destination = new URL(link.href, url);
+    return destination.origin === new URL(url).origin && !destination.username && !destination.password && pattern.test(destination.pathname);
+  } catch { return false; }
+}
+
+function contactRoute(page) {
+  return page.facts.hasForm || page.facts.links.find(link =>
+    /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(link.href) ||
+    sameOriginPath(link, page.url, /(?:^|\/)contact(?:-us)?(?:\/|\.|$)/i));
+}
+
+const viewportPattern = /(?:^|[,;\s])width\s*=\s*device-width(?=$|[,;\s])/i;
+const trustPattern = /\b(?:IICRC|licensed|insured|certified|certification|testimonials?|customer reviews?|years (?:of experience|in business))\b/i;
+const noindexPattern = /(?:^|[\s,:])(?:noindex|none)(?=$|[\s,;])/i;
+
+// The public URL-only report uses a fixed vocabulary. Never echo a title,
+// heading, link destination, phone number, address or arbitrary page excerpt.
+const restorationServices = [
+  ['Water damage', /\b(?:water|flood(?:ing)?)[\s-]+(?:damage|restoration|removal|extraction|clean[ -]?up|mitigation|remediation|drying)\b/gi],
+  ['Fire and smoke', /\b(?:fire|smoke|soot)[\s-]+(?:damage|restoration|removal|clean[ -]?up|remediation|odor removal)\b/gi],
+  ['Mold', /\bmou?ld[\s-]+(?:remediation|removal|clean[ -]?up|inspection|abatement|mitigation|testing)\b/gi],
+  ['Storm damage', /\b(?:storm|hurricane|wind|tornado)[\s-]+(?:damage|restoration|repair|clean[ -]?up)\b/gi],
+  ['Sewage', /\b(?:sewage|sewer backup)[\s-]+(?:clean[ -]?up|removal|restoration|remediation)\b/gi],
+  ['Biohazard', /\b(?:bio[ -]?hazard|trauma|crime scene)[\s-]+(?:clean[ -]?up|cleaning|removal|remediation)\b/gi],
+  ['Contents', /\bcontents?[\s-]+(?:cleaning|restoration|recovery|pack[ -]?out)\b/gi],
+];
+
+function affirmative(text, pattern, accept = () => true) {
+  for (const match of text.matchAll(pattern)) {
+    const before = text.slice(Math.max(0, match.index - 60), match.index);
+    if (/\bno $|\b(?:not|never|no longer|don['’]t|doesn['’]t|cannot|can['’]t)\s+[^.!?]{0,45}$/i.test(before)) continue;
+    if (accept(text.slice(match.index + match[0].length, match.index + match[0].length + 100))) return true;
+  }
+  return false;
+}
+
+// Require a service context, then a plausible place name. A footer address, a
+// phone area code, a URL, or a bare "Service Areas" navigation item is not enough.
+const cityAndState = new RegExp(`^[\\p{L}][\\p{L}.'’-]{0,34}(?: [\\p{L}][\\p{L}.'’-]{0,34}){0,3}, *(?:${stateWords})\\b`, 'iu');
+function hasCoverageWording(text, headings) {
+  for (const heading of headings) {
+    const location = cityAndState.exec(heading)?.[0];
+    if (location && restorationServices.some(([, pattern]) => affirmative(heading.slice(location.length), pattern))) return true;
+    if (affirmative(heading, /\b(?:in|across|throughout)\s+/gi, place => cityAndState.test(place))) return true;
+  }
+  const cue = /\b(?:serv(?:e|ing|icing)|areas we serve|service areas? (?:includes?|covers?)|service areas?\s*[:–—-]|(?:restoration|mitigation|remediation|removal|clean[ -]?up|water damage|emergency services?) (?:in|across|throughout|for))\s+/gi;
+  return affirmative(text, cue, suffix => {
+    const place = suffix.replace(/^(?:(?:homes|businesses|homeowners|customers|properties|families) (?:in|across|throughout) )?(?:(?:all of|the|greater|metro|the greater|the entire) ){0,3}/i, '');
+    if (/^(?:about|all|and|areas?|businesses|call|clients|communities|commercial|contact|customers|emergency|everyone|families|fire|home|homeowners|homes|in|insurance|learn|local|locations|more|our|property|properties|residential|restoration|reviews|services?|since|team|the|us|we|you|your)\b/i.test(place)) return false;
+    if (cityAndState.test(place)) return true;
+    if (/^(?:water|mold|storm|fire|smoke|damage|sewage|biohazard)\b/i.test(place)) return false;
+    const name = /^[\p{Lu}][\p{L}.'’-]{1,34}(?: [\p{Lu}][\p{L}.'’-]{1,34}){0,3}/u.exec(place)?.[0];
+    if (!name || /[@:/]/.test(place[name.length] || '')) return false;
+    // An English place name in service copy is a wording signal only. Do not
+    // extract it as a business fact or claim an exact city, state or boundary.
+    return name.length > 2 || stateCodes.has(name.toLowerCase());
+  });
+}
+
+function homepageFixes(checks, url, readable) {
+  const verification = [
+    ['tap-to-call', 'Try the first call on a phone', 'A working link still needs to reach the person who can dispatch a crew.', 'Open the homepage on a phone, tap the number and check who answers during and after business hours.'],
+    ['service-clarity', 'Check the first screen with a new customer', 'Someone dealing with property damage needs to know quickly whether you can help.', 'Ask someone unfamiliar with your business to identify the work you do, where you go and how to reach you from the first screen.'],
+    ['trust-cues', 'Put proof close to the decision', 'A homeowner is deciding who to let into their property.', 'Review the evidence beside your contact options. Confirm any credentials are current and any customer quotes have permission.'],
+  ];
+  const fixes = [];
+  if (!readable) {
+    fixes.push({
+      title: 'Check the final homepage address',
+      why: 'The checker couldn’t read this homepage. Your site may still open normally for visitors.',
+      action: 'Open the site in a browser, copy the final address including www if present, and try again. Some sites require JavaScript or a person to verify access.',
+      evidence: checks[0].evidence,
+    });
+  }
+  // Checks are ordered by how directly the next step helps a customer decide
+  // whether to call. Fill unused slots with verification, never invented gaps.
+  for (const check of checks) {
+    if (check.status === 'fail' && fixes.length < 3) {
+      fixes.push({ title: check.title, why: check.why, action: check.recommendation, evidence: check.evidence });
+    }
+  }
+  for (const [id, title, why, action] of verification) {
+    const check = checks.find(item => item.id === id);
+    if (check.status === 'fail' || fixes.length === 3) continue;
+    fixes.push({ title, why, action, evidence: readable ? check.evidence : [{ url, text: 'This is a manual check. The homepage was unavailable to the scanner.' }] });
+  }
+  return fixes;
+}
+
+/** Public, single-page results are built entirely from controlled descriptions. */
+export function analyzeHomepage(page, generatedAt) {
+  const { url } = page;
+  const facts = page.status === 'checked' ? page.facts : null;
+  const text = facts?.body || '';
+  const services = restorationServices.filter(([, pattern]) => affirmative(text, pattern)).map(([label]) => label);
+  const phone = facts?.links.some(telephoneLink);
+  const numberInText = /\b[2-9]\d{2}\)?[ .-]?\d{3}[ .-]?\d{4}\b/.test(text);
+  const contact = facts && contactRoute(page);
+  const company = facts && (facts.companySections.length ||
+    facts.links.some(link => sameOriginPath(link, url, /^\/(?:about(?:-us)?|our-team|company)(?:\/|\.|$)/i)) ||
+    /\b(?:family[ -]owned|locally[ -]owned|meet (?:the|our) team)\b/i.test(text));
+  const checks = [];
+  const add = (id, category, label, found, positive, negative, title, why, action, verify) => {
+    const status = !facts ? 'unknown' : found ? 'pass' : 'fail';
+    const evidence = [{ url, text: !facts ? page.reason : found ? positive : negative }];
+    checks.push({ id, category, label, status, evidence, recommendation: status === 'fail' ? action : verify, title, why });
+  };
+
+  add('tap-to-call', 'mobile-contact', 'Tap-to-call link', phone,
+    'The homepage includes a telephone link. No call was placed.',
+    numberInText ? 'The text includes a phone number, but we couldn’t find a usable telephone link.' : 'We couldn’t find a usable telephone link in the homepage HTML.',
+    'Make it easy to call from a phone', 'A homeowner dealing with water or fire damage may need to reach your crew immediately.',
+    'Put a clearly labeled call button near the main service. Tap it on a phone and confirm the dialer opens with the right number.',
+    'Tap the call button on a phone and check the number shown in the dialer.');
+  add('service-clarity', 'service-location', 'Specific restoration work named', services.length,
+    'The homepage text matches these service categories. ' + services.join(', ') + '.',
+    'We couldn’t match a specific type of restoration work in the homepage text.',
+    'Name the damage your crew handles', 'A property owner needs to recognize their problem before they decide to call.',
+    'Use the opening heading to name the main service you provide. In the next sentence, explain what your crew does when it arrives.',
+    'Make sure the first screen names the service customers most often need and accurately describes what you offer.');
+  add('area-clarity', 'service-location', 'Service area described', hasCoverageWording(text, facts?.h1s || []),
+    'The homepage pairs a place name with wording about service or coverage. Actual dispatch boundaries were not verified.',
+    'We couldn’t connect a named place to service or coverage wording in the homepage text.',
+    'Tell customers where your crew goes', 'A visitor can know what you do and still wonder whether you can reach their property.',
+    'Name your main city or county near the first call button. If coverage varies, link to the areas you actually serve.',
+    'Compare the locations named on the homepage with the areas your crew can reach.');
+  add('contact-route', 'mobile-contact', 'Another way to request help', contact,
+    facts?.hasForm ? 'We found a contact form. It was not submitted.' : 'We found a contact page or email link. Delivery was not tested.',
+    'We couldn’t find a contact form, contact page link or email link in the homepage HTML.',
+    'Give visitors a way to request a callback', 'Some customers need to explain a job when they can’t make a call.',
+    'Place a short request form or contact link next to the number. State who replies and give a response time your team can meet.',
+    'Check that a request reaches the right person and the visitor sees a confirmation.');
+  add('indexing-directive', 'search-technical', 'No homepage noindex instruction', !facts?.robots.some(value => noindexPattern.test(value)),
+    'No noindex instruction appeared in the homepage robots tags or response header. Actual indexing was not checked.',
+    'A homepage robots tag or response header includes a noindex instruction.',
+    'Confirm whether this page should appear in search', 'A noindex instruction asks search engines to leave the page out of results.',
+    'Ask the site owner to check whether the instruction is intentional. If the page should be public, review it in the owner’s search tools before changing anything.',
+    'Use the owner’s search tools to confirm whether the current homepage is indexed.');
+  add('https', 'search-technical', 'Secure homepage connection', url.startsWith('https:'),
+    'The final homepage was retrieved over HTTPS.', 'The final homepage was retrieved over HTTP.',
+    'Check the connection before asking for details', 'Customers may hesitate to share their information on an unsecured page.',
+    'Have your web team verify the certificate and direct visitors to the HTTPS homepage before they enter contact details.',
+    'Check that the contact and form pages also use secure connections.');
+  add('viewport', 'mobile-contact', 'Mobile screen width declared', viewportPattern.test(facts?.viewport || ''),
+    'The homepage declares a device-width viewport. We didn’t measure the screen layout.',
+    'We couldn’t find a device-width viewport declaration in the homepage HTML.',
+    'Check the layout on a small phone', 'A visitor may miss important details if the page opens zoomed out.',
+    'Open the homepage on a small phone. If text or buttons are hard to use, ask your web team to check the viewport and responsive layout.',
+    'Make sure the main service and phone number are easy to read without zooming.');
+  add('trust-cues', 'trust', 'Credentials, experience or quotes', facts?.hasQuote || trustPattern.test(text) || /\b(?:google reviews?|client reviews?|customer testimonials?)\b/i.test(text),
+    facts?.hasQuote ? 'We found a quotation on the homepage. Make sure visitors can tell who said it.' : 'We found wording about credentials, experience or customer feedback.',
+    'We couldn’t identify credential, review or experience wording in the homepage text.',
+    'Give customers a reason to trust the crew', 'Homeowners want to know who is qualified to work inside their property.',
+    'Place one current credential, relevant project example or approved customer review near the service it supports.',
+    'Check the accuracy of claims and permissions for customer feedback.');
+  add('company-information', 'trust', 'Company or team information', company,
+    'The homepage includes a company section, an ownership statement or a link to team information.',
+    'We couldn’t identify company or team information in the homepage HTML.',
+    'Introduce the people who will respond', 'A customer deciding who to call may want to know who will arrive.',
+    'Add a short introduction to your crew or link to a page showing who handles the first visit.',
+    'Check that team information is current and easy to find from the homepage.');
+  add('primary-heading', 'search-technical', 'Main heading', facts?.h1s.length,
+    'The homepage includes a nonempty H1 heading.', 'We couldn’t find a nonempty H1 in the homepage HTML.',
+    'Give visitors a clear main heading', 'The main heading helps readers identify the page and the work it describes.',
+    'Use a main heading that names your core service in language a homeowner would recognize.',
+    'Read the heading on its own and check whether a new visitor can tell what you do.');
+  add('page-title', 'search-technical', 'Page title', facts?.title,
+    'The homepage has a nonempty title element.', 'We couldn’t find a nonempty homepage title.',
+    'Make the browser tab easy to recognize', 'A customer comparing companies may have several pages open.',
+    'Give the homepage a concise title identifying your company and primary service.',
+    'Check that the title identifies your business and accurately describes the page.');
+  add('meta-description', 'search-technical', 'Page description', facts?.description,
+    'The homepage has a nonempty meta description.', 'We couldn’t find a nonempty meta description in the homepage HTML.',
+    'Summarize who you help', 'A useful description gives search engines a possible summary of the page.',
+    'Write a short description of the work you offer, the area you cover and how a customer can ask for help.',
+    'Check that the description agrees with the service and coverage stated on the page.');
+
+  const categories = CATEGORY_DEFINITIONS.map(category => {
+    const group = checks.filter(check => check.category === category.id);
+    const passed = group.filter(check => check.status === 'pass').length;
+    return { ...category, score: facts ? Math.round(passed / group.length * 100) : null,
+      summary: facts ? `${passed} of ${group.length} checks passed.` : 'The homepage was unavailable for these checks.' };
+  });
+  const score = facts ? Math.round(categories.reduce((sum, category) => sum + category.score, 0) / categories.length) : null;
+  return {
+    version: 1, url, generatedAt, score, categories, service: services.join(', '), area: '',
+    checks: checks.map(({ title, why, ...check }) => check),
+    fixes: homepageFixes(checks, url, !!facts),
+    pages: [{ url, status: page.status, ...(!facts ? { reason: page.reason } : {}) }],
+    limitations: [
+      facts ? 'Only the public homepage HTML was checked. Each of the four categories has equal weight in the score.' :
+        'The homepage was unavailable. No checks were scored and the next steps are manual suggestions.',
+      'The scanner does not run JavaScript, inspect other pages, submit forms or make calls. Features added later in the browser may be missed.',
+      'Service and location wording are clues. Coverage, credentials, customer reviews and business identity were not independently verified.',
+      'This check does not measure screen layout, search rankings, indexing, traffic, leads or sales.',
+    ],
+  };
 }
 
 export function analyzeWebsite({ url, service, area, pages, generatedAt }) {
@@ -138,33 +395,32 @@ export function analyzeWebsite({ url, service, area, pages, generatedAt }) {
     }
     return null;
   };
-  const telephone = firstMatch(page => page.facts.links.find(link => /^tel:\+?[\d().\s-]+$/i.test(link.href) && (link.href.match(/\d/g) || []).length >= 7 && (link.href.match(/\d/g) || []).length <= 15), link => `Telephone link in HTML: ${link.href}${link.text ? ` (${link.text})` : ''}`);
+  const telephone = firstMatch(page => page.facts.links.find(telephoneLink), link => `Telephone link in HTML: ${link.href}${link.text ? ` (${link.text})` : ''}`);
   add('tap-to-call', 'mobile-contact', 'Telephone link present', telephone ? 'pass' : siteMissingStatus, telephone || missing('A valid tel: link'), 'Add a clearly labeled telephone link using tel: so visitors can start a call from their device. Test it on a real phone.', 100, telephone ? 'A telephone link appears in the inspected HTML; its visibility and behavior on a device are unverified.' : 'No usable telephone link was found in the HTML that could be checked.');
-  const contact = firstMatch(page => page.facts.hasForm || page.facts.links.find(link => {
-    if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(link.href)) return true;
-    try {
-      const destination = new URL(link.href, page.url);
-      return destination.origin === new URL(page.url).origin && !destination.username && !destination.password && /(?:^|\/)contact(?:-us)?(?:\/|\.|$)/i.test(destination.pathname);
-    } catch { return false; }
-  }), found => found === true ? 'A contact form appears in the HTML. It was not submitted or tested.' : `Contact link in HTML: ${found.href}`);
+  const contact = firstMatch(contactRoute, found => found === true ? 'A contact form appears in the HTML. It was not submitted or tested.' : `Contact link in HTML: ${found.href}`);
   add('contact-route', 'mobile-contact', 'Contact route present', contact ? 'pass' : siteMissingStatus, contact || missing('A contact page link, email link, or form'), 'Add a clear contact route near the main service information, then manually test its delivery.', 80, contact ? 'A contact route appears in HTML; delivery and usability were not tested.' : 'No contact route was found in the inspected HTML.');
   const viewport = homepage?.facts.viewport;
-  const viewportOk = viewport && /(?:^|[,;\s])width\s*=\s*device-width(?=$|[,;\s])/i.test(viewport);
+  const viewportOk = viewport && viewportPattern.test(viewport);
   add('viewport', 'mobile-contact', 'Device-width viewport declared', homepage ? viewportOk ? 'pass' : 'fail' : 'unknown', homepage ? [evidence(homepage, viewport ? `Viewport declaration: ${viewport}` : 'No device-width viewport declaration was found in homepage HTML.')] : missing('Viewport declaration'), 'Declare a device-width viewport and review the actual layout, text size, and contact controls on a phone.', 65, 'The viewport declaration is an HTML signal only; it does not establish mobile layout quality.');
   const selectedServicePattern = servicePattern(selectedService);
   const serviceEvidence = selectedServicePattern && firstMatch(page => excerpt(page.facts.body, selectedServicePattern), text => `Service wording: ${text}`);
   add('service-clarity', 'service-location', 'Selected service named in page text', serviceEvidence ? 'pass' : selectedServicePattern ? siteMissingStatus : 'unknown', serviceEvidence || missing(selectedServicePattern ? `Wording for ${selectedService}` : 'A selected service to compare'), 'Name the selected service in clear customer-facing page text and explain the work customers can request.', 95, serviceEvidence ? 'The selected service is named in the inspected text.' : 'The selected service could not be confirmed in the inspected page text.');
   const selectedAreaPattern = areaPattern(selectedArea);
-  const areaEvidence = selectedAreaPattern && firstMatch(page => excerpt(page.facts.body, selectedAreaPattern), text => `Location wording: ${text}`);
-  add('area-clarity', 'service-location', 'Selected area named in page text', areaEvidence ? 'pass' : selectedAreaPattern ? siteMissingStatus : 'unknown', areaEvidence || missing(selectedAreaPattern ? `The selected area (${selectedArea})` : 'A selected area to compare'), 'State the actual city or service area in useful page text. Confirm the business truly serves that area before adding it.', 90, areaEvidence ? 'The selected area appears in text; actual service coverage is unverified.' : 'The selected area could not be confirmed in the inspected page text.');
+  const areaMatch = selectedAreaPattern && findArea(checked, selectedAreaPattern);
+  const areaStatus = !selectedAreaPattern ? 'unknown' : areaMatch && !areaMatch.conflict ? 'pass' : siteMissingStatus;
+  const areaEvidence = areaMatch ? [evidence(areaMatch.page, areaMatch.text)] : missing(selectedAreaPattern ? `The selected area (${selectedArea})` : 'A selected area to compare');
+  add('area-clarity', 'service-location', 'Selected area named in page text', areaStatus, areaEvidence,
+    'Confirm the area your crew serves and name the city and state together on the page.', 90,
+    areaMatch?.conflict ? 'The city appears with a different state. Check that the page describes your service area.' :
+      areaMatch ? 'The city appears in the inspected text. Actual coverage is unverified.' : 'The selected area could not be confirmed in the inspected page text.');
   const company = firstMatch(page => page.facts.companySections[0] || (/(?:^|\/)(?:about(?:-us)?|our-team|company)(?:\/|\.|$)/i.test(new URL(page.url).pathname) && page.facts.body.length >= 80 && page.facts.body.slice(0, 180)), text => `Company information in HTML: ${text}`);
   add('company-information', 'trust', 'Company information present', company ? 'pass' : siteMissingStatus, company || missing('An about/company section or readable about page'), 'Add useful company and team information that explains who will perform the work. Use accurate business facts.', 55, company ? 'Company information is available in the inspected HTML; identity was not independently verified.' : 'No company-information section was identified in the inspected HTML.');
-  const trust = firstMatch(page => excerpt(page.facts.body, /\b(?:IICRC|licensed|insured|certified|certification|testimonials?|customer reviews?|years (?:of experience|in business))\b/i), text => `Visible trust wording: ${text}`);
+  const trust = firstMatch(page => excerpt(page.facts.body, trustPattern), text => `Visible trust wording: ${text}`);
   add('trust-cues', 'trust', 'Trust wording present', trust ? 'pass' : siteMissingStatus, trust || missing('Credential, review, or experience wording'), 'Include relevant, verifiable credentials, experience, or customer evidence. Check permission, accuracy, and currency before publication.', 60, trust ? 'Trust-related wording appears in HTML. Its authenticity and accuracy were not verified.' : 'No credential, review, or experience wording was identified in the inspected text.');
   add('https', 'search-technical', 'Homepage served over HTTPS', homepage ? new URL(homepage.url).protocol === 'https:' ? 'pass' : 'fail' : 'unknown', homepage ? [evidence(homepage, `Homepage HTML was retrieved over ${new URL(homepage.url).protocol === 'https:' ? 'HTTPS' : 'HTTP'}.`)] : missing('Homepage transport'), 'Serve the public site over HTTPS and redirect HTTP visitors to the same secure website.', 85, 'HTTPS describes the retrieved page connection; it is not a full security assessment.');
   add('page-title', 'search-technical', 'Homepage title present', homepage ? homepage.facts.title ? 'pass' : 'fail' : 'unknown', homepage ? [evidence(homepage, homepage.facts.title ? `HTML title: ${homepage.facts.title}` : 'No nonempty title element was found in homepage HTML.')] : missing('Homepage title'), 'Give the homepage a clear, accurate title that identifies the business and its primary offering.', 50, 'A page title helps identify a document; this check does not predict rankings.');
   add('primary-heading', 'search-technical', 'Homepage primary heading present', homepage ? homepage.facts.h1s.some(Boolean) ? 'pass' : 'fail' : 'unknown', homepage ? [evidence(homepage, homepage.facts.h1s.some(Boolean) ? `HTML H1: ${homepage.facts.h1s.find(Boolean)}` : 'No nonempty H1 was found in homepage HTML.')] : missing('Homepage primary heading'), 'Use a clear primary heading that explains the main service to visitors.', 45, 'The primary heading is checked in HTML; its visual presentation is unverified.');
-  const noindex = homepage?.facts.robots.find(value => /(?:^|[\s,:])(?:noindex|none)(?=$|[\s,;])/i.test(value));
+  const noindex = homepage?.facts.robots.find(value => noindexPattern.test(value));
   add('indexing-directive', 'search-technical', 'No homepage noindex directive observed', homepage ? noindex ? 'fail' : 'pass' : 'unknown', homepage ? [evidence(homepage, noindex ? `Noindex directive found: ${noindex}` : 'No noindex directive was observed in the homepage meta robots or X-Robots-Tag response header.')] : missing('Homepage indexing directives'), 'Confirm the homepage should be public, then review any noindex directive with the site owner. Verify actual indexing in the owner’s search tools.', 75, 'Only the retrieved homepage meta/header directives were checked. Robots.txt, indexing, canonicals, and search visibility were not verified.');
   const categories = CATEGORY_DEFINITIONS.map(category => {
     const group = checks.filter(check => check.category === category.id);
@@ -179,7 +435,7 @@ export function analyzeWebsite({ url, service, area, pages, generatedAt }) {
   const score = scores.length === CATEGORY_DEFINITIONS.length ? Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length) : null;
   const fixes = [];
   if (!homepage) {
-    fixes.push({ title: 'Retry the homepage check', why: 'The homepage HTML could not be read, so no readiness score is available.', action: 'Confirm the public URL and that ordinary visitors can open it, then retry. A blocked automated check does not establish that the website is broken.', evidence: missing('Homepage HTML') });
+    fixes.push({ title: 'Retry the homepage check', why: 'The scanner couldn’t read the homepage, so there isn’t enough evidence for a score.', action: `Open the homepage in a browser and check the final domain, including www. Wait ${HOMEPAGE_RETRY_MINUTES} minutes after this check, then try again. A fresh check counts toward your daily limit.`, evidence: missing('Homepage HTML') });
   } else {
     for (const check of checks.filter(check => check.status !== 'pass').sort((a, b) => (a.status === 'fail' ? 0 : 1) - (b.status === 'fail' ? 0 : 1) || b.priority - a.priority).slice(0, 3)) {
       fixes.push({ title: `${check.status === 'unknown' ? 'Verify' : 'Improve'}: ${check.label}`, why: check.status === 'unknown' ? `${check.why} Some relevant HTML could not be checked; this is not a confirmed missing feature.` : check.why, action: check.recommendation, evidence: check.evidence });

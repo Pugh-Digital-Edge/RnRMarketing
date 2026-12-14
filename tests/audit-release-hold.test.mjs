@@ -5,7 +5,7 @@ import report from '../netlify/functions/audit-report.mjs';
 import worker from '../netlify/functions/audit-worker.mjs';
 import { auditPreflight } from '../scripts/audit-preflight.mjs';
 
-test('public release remains disabled even with operator launch flags; no provider/runtime call is needed', async t => {
+test('unverified hosts and the multi-page worker stay disabled with operator flags alone', async t => {
   t.mock.method(globalThis, 'fetch', async () => assert.fail('A held release cannot call a provider.'));
   const prior = process.env.AUDIT_ENABLED;
   process.env.AUDIT_ENABLED = 'true';

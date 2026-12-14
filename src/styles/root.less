@@ -66,10 +66,29 @@ button:disabled { cursor: not-allowed; }
 .action--gold, .action--gold:active { color: var(--primaryDark); background: var(--accent); }
 .action--gold:hover { color: var(--primaryDark); background: #ffce69; }
 .action svg, .text-link svg { flex: none; transition: transform .35s var(--ui-ease); }
-.action:hover svg { transform: translate(.12rem,-.12rem); }
+.action:is(:hover,:focus-visible) svg { transform: translate(.12rem,-.12rem); }
+@media (prefers-reduced-motion: no-preference) {
+  .action:is(.action--gold, .cs-nav-button):is(:hover, :focus-visible) svg { animation: follow-link .35s cubic-bezier(.22,1,.36,1); }
+}
+@keyframes follow-link {
+  0% { transform: translate(0,0); }
+  37% { opacity: 0; transform: translate(44%,-44%); }
+  38% { opacity: 0; transform: translate(-44%,44%); }
+  100% { opacity: 1; transform: translate(.12rem,-.12rem); }
+}
 .text-link { display: inline-flex; align-items: center; min-height: 44px; gap: .6rem; font-weight: 680; text-decoration: none; }
 .text-link:hover { text-decoration: underline; }
 .text-link:hover svg { transform: translateX(.24rem); }
+/* Pattern Craft's masked grid, tinted to the same cyan as the report graphics. */
+.report-grid { position: relative; isolation: isolate; }
+.report-grid::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(90deg, #70daf01c 1px, transparent 1px),
+    linear-gradient(#70daf01c 1px, transparent 1px), radial-gradient(circle at 1px 1px, #79ddea66 1px, transparent 1.5px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse 50% 90% at 82% 48%, black 20%, transparent 100%);
+}
+.case-teaser.report-grid::before { mask-image: radial-gradient(ellipse 46% 74% at 13% 100%, black 10%, transparent 100%); }
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 details[open] > *:not(summary) { animation: open-panel .26s var(--ui-ease); }

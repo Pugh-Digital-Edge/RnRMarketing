@@ -1,8 +1,28 @@
 import { pathToFileURL } from 'node:url';
 import { APPROVED_SCAN_BUDGET, HTML_SCAN_MAX_METERED_COST_MICROS, APPROVED_REPORT_MAX_METERED_COST_MICROS } from '../netlify/functions/lib/audit/budget-policy.mjs';
 import { auditDatabaseSettings, loadConfig, loadReleaseConfig } from '../netlify/functions/lib/audit/config.mjs';
-import { PUBLIC_AUDIT_RELEASE } from '../netlify/functions/lib/audit/release-policy.mjs';
+import { PUBLIC_AUDIT_RELEASE, HOMEPAGE_RELEASE } from '../netlify/functions/lib/audit/release-policy.mjs';
 import { config as worker } from '../netlify/functions/audit-worker.mjs';
+
+/** A synchronous homepage check has no PostgreSQL job, worker or report sender. */
+export function homepagePreflight(env = process.env) {
+  const expected = { AUDIT_ORIGIN: HOMEPAGE_RELEASE.origin, AUDIT_ENABLED: 'true', AUDIT_LAUNCH_VERIFIED: 'true' };
+  const missing = Object.keys(expected).filter(key => !env[key]);
+  const invalid = Object.keys(expected).filter(key => env[key] && env[key] !== expected[key]);
+  const consistent = !PUBLIC_AUDIT_RELEASE.liveScanningAuthorized && !PUBLIC_AUDIT_RELEASE.reportDeliveryAuthorized &&
+    worker.background === false && HTML_SCAN_MAX_METERED_COST_MICROS === 0;
+  return {
+    check: 'Homepage scan only. Check actual Netlify deployment, shared storage and origin independently.',
+    configurationShapeValid: missing.length === 0 && invalid.length === 0,
+    missingVariables: missing,
+    invalidVariables: invalid,
+    releaseConsistent: consistent,
+    publicReleaseHold: !HOMEPAGE_RELEASE.authorized,
+    reportReleaseHold: !PUBLIC_AUDIT_RELEASE.reportDeliveryAuthorized,
+    backgroundWorkerEnabled: worker.background === true,
+    safeToLaunch: false,
+  };
+}
 
 /** Shape/presence checks only. Never connects, prints secrets or changes state. */
 export function auditPreflight(env = process.env, { includeReports = false } = {}) {
@@ -52,11 +72,13 @@ export function auditPreflight(env = process.env, { includeReports = false } = {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv.slice(2).some(option => option !== '--reports')) {
-    console.error('Usage: npm run audit:preflight -- [--reports]');
+  const options = process.argv.slice(2);
+  if (options.length > 1 || options.some(option => !['--reports', '--homepage'].includes(option))) {
+    console.error('Usage: npm run audit:preflight -- [--reports | --homepage]');
     process.exit(2);
   }
-  const report = auditPreflight(process.env, { includeReports: process.argv.includes('--reports') });
+  const report = options.includes('--homepage') ? homepagePreflight() :
+    auditPreflight(process.env, { includeReports: options.includes('--reports') });
   console.log(JSON.stringify(report, null, 2));
   if (!report.configurationShapeValid || !report.releaseConsistent) process.exitCode = 2;
 }

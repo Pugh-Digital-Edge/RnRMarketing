@@ -5,27 +5,39 @@ import drying from '@assets/images/restoration-drying-hero.png';
 import fire from '@assets/images/fire-restoration-inspection.png';
 
 const { storm } = Astro.props;
+// Lucide's cloud-lightning, droplet and flame paths on the same 24-unit grid.
 const images = [
-  { ...storm, name: 'Storm damage cleanup', focus: '85%' },
-  { ...await getOptimizedImage(drying), name: 'Water damage restoration', focus: '76%' },
-  { ...await getOptimizedImage(fire), name: 'Fire damage inspection', focus: '81%' },
+  { ...storm, name: 'Storm damage cleanup', label: 'Storm cleanup', focus: '85%',
+    icon: 'M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973 M13 12l-3 5h4l-3 5' },
+  { ...await getOptimizedImage(drying), name: 'Water damage restoration', label: 'Water restoration', focus: '76%',
+    icon: 'M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7' },
+  { ...await getOptimizedImage(fire), name: 'Fire damage inspection', label: 'Fire inspection', focus: '81%',
+    icon: 'M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4' },
 ];
+const bands = [0, 2, 4, 5, 6, 6, 5, 3, 0, 1, 2, 3, 4, 5];
 ---
 
 <section class="field" id="hero-1349" aria-labelledby="promise">
   <div class="photos" aria-hidden="true">
     <div class="reel">
       {images.map((photo, i) => (
-        <div class="frame" style={`--focus: ${photo.focus}`} data-name={photo.name}>
+        <div class="frame" style={`--focus: ${photo.focus}`} data-active={i === 0 ? '' : undefined} data-name={photo.name} data-label={photo.label} data-icon={photo.icon}>
           <img src={photo.src} srcset={photo.srcSet} sizes="100vw" width={photo.attributes.width} height={photo.attributes.height}
             alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'low'} decoding="async" />
         </div>
       ))}
     </div>
+    <div class="shutter">
+      {bands.map(offset => <span style={`--delay:${offset * 24}ms`}></span>)}
+    </div>
   </div>
   <div class="shell field-content">
     <div class="pitch">
-      <h1 id="promise" class="cs-title">Restoration<br /> marketing that<br /> wins <span>more jobs.</span></h1>
+      <h1 id="promise" class="cs-title">
+        <span class="line"><span>Restoration</span></span>
+        <span class="line"><span>marketing that</span></span>
+        <span class="line"><span>wins <strong>more jobs.</strong></span></span>
+      </h1>
       <p class="cs-text">Reach more property owners in your service area with Google Ads, local SEO, and a website built for emergency calls. See which calls turn into booked jobs.</p>
       <div class="hero-actions">
         <a href="/schedule/" class="action action--gold">Request a free strategy call <ArrowUpRight size={21} stroke-width={2.4} aria-hidden="true" /></a>
@@ -34,7 +46,13 @@ const images = [
     </div>
     <div class="controls" role="group" aria-label="Jobsite photos" hidden>
       <button type="button" aria-label="Previous photo"><ArrowLeft size={21} aria-hidden="true" /></button>
-      <span class="position" aria-hidden="true"><b>01</b><span class="progress"></span>03</span>
+      <div class="scene" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d={images[0].icon} />
+        </svg>
+        <span class="caption">{images[0].label}</span>
+        <span class="position"><b>01</b><span class="progress"></span>{String(images.length).padStart(2, '0')}</span>
+      </div>
       <span class="sr-only" role="status"></span>
       <button type="button" aria-label="Next photo"><ArrowRight size={21} aria-hidden="true" /></button>
     </div>
@@ -44,10 +62,14 @@ const images = [
 <script>
   import EmblaCarousel from 'embla-carousel';
   import Fade from 'embla-carousel-fade';
+  import { strokeIcon } from '../scripts/stroke-icon';
 
   const field = document.querySelector<HTMLElement>('.field');
   if (field) {
     const controls = field.querySelector<HTMLElement>('.controls')!;
+    const caption = controls.querySelector<HTMLElement>('.caption')!;
+    const setIcon = strokeIcon(controls.querySelector<SVGPathElement>('.scene path')!);
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
     const [prev, next] = controls.querySelectorAll('button');
     const rail = EmblaCarousel(field.querySelector<HTMLElement>('.photos')!, {
       loop: true, duration: 30, breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } },
@@ -55,9 +77,20 @@ const images = [
     const update = () => {
       const index = rail.selectedScrollSnap();
       const frames = rail.slideNodes();
+      const { name, label, icon } = frames[index].dataset;
+      if (caption.textContent !== label) {
+        caption.textContent = label!;
+        setIcon(icon!);
+        if (motion.matches && typeof caption.animate === 'function') {
+          caption.getAnimations().forEach(animation => animation.cancel());
+          caption.animate([{ transform: 'translateY(38%)', opacity: .35 }, { transform: 'none', opacity: 1 }],
+            { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
+        }
+      }
       controls.querySelector('b')!.textContent = String(index + 1).padStart(2, '0');
-      controls.querySelector('[role="status"]')!.textContent = `${frames[index].dataset.name}, photo ${index + 1} of ${frames.length}`;
+      controls.querySelector('[role="status"]')!.textContent = `${name}, photo ${index + 1} of ${frames.length}`;
       controls.style.setProperty('--progress', String((index + 1) / frames.length));
+      frames.forEach((frame, i) => frame.toggleAttribute('data-active', i === index));
     };
     rail.on('select', update);
     for (const button of [prev, next]) {
@@ -85,18 +118,33 @@ const images = [
   .photos::after {
     content: ''; pointer-events: none;
     background: linear-gradient(90deg, rgba(3,18,40,.97), rgba(4,23,47,.83) 26%, rgba(4,23,47,.45) 50%, rgba(4,23,47,.04) 74%),
-                linear-gradient(0deg, rgba(3,18,39,.48), transparent 30%);
+                linear-gradient(0deg, rgba(3,18,39,.83), transparent 34%);
   }
   .reel { display: flex; height: 100%; touch-action: pan-y pinch-zoom; cursor: grab; }
   .reel:active { cursor: grabbing; }
   .frame { flex: 0 0 100%; min-width: 0; position: relative; overflow: hidden; }
   .frame img { object-fit: cover; object-position: var(--focus) center; user-select: none; }
-  .frame:first-child img { animation: settle 1.8s var(--ui-ease); transform-origin: 75% 40%; }
-  @keyframes settle { from { transform: scale(1.045); } }
+  /* A short sweep in the horizontal rhythm of the R&R mark. No extra photo layers. */
+  .shutter { position: absolute; inset: 0; display: grid; pointer-events: none; }
+  .shutter span {
+    background: linear-gradient(90deg, #071a42d9 12%, #0b4aa24d 78%, #4adae763);
+    transform: translateX(-101%);
+    animation: uncover .64s cubic-bezier(.55,0,.22,1) var(--delay) backwards;
+  }
+  @keyframes uncover { from { transform: translateX(0); } }
+  .frame img { transform-origin: 75% 40%; }
+  .frame[data-active] img { animation: settle 1.4s var(--ui-ease); }
+  @keyframes settle { from { transform: scale(1.04); } }
   .field-content { position: relative; display: flex; align-items: center; min-height: clamp(35rem, 44.5vw, 48rem); padding-block: clamp(4.25rem, 5.6vw, 6.25rem); pointer-events: none; }
   .pitch { pointer-events: auto; }
   h1.cs-title { color: white; margin-bottom: clamp(1.25rem, 1.75vw, 1.8rem); font-size: clamp(3.1rem, 5.64vw, 5.75rem); line-height: .99; font-weight: 840; letter-spacing: -.04em; text-wrap: initial; }
-  h1 span { color: #4adae7; }
+  h1 strong { color: #4adae7; font-weight: inherit; }
+  /* SmoothUI Mask Reveal Up, adapted to the fixed line breaks of the offer. */
+  .line { display: block; clip-path: inset(-.1em -.12em -.18em); }
+  .line > span { display: block; animation: compose .68s cubic-bezier(.22,1,.36,1) backwards; }
+  .line:nth-child(2) > span { animation-delay: 70ms; }
+  .line:nth-child(3) > span { animation-delay: 140ms; }
+  @keyframes compose { from { opacity: .3; transform: translateY(70%); } }
   .cs-text { color: #f2f7fe; font-size: clamp(1.06rem, 1.36vw, 1.32rem); line-height: 1.56; max-width: 46ch; font-weight: 440; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem clamp(1.65rem, 2.4vw, 2.7rem); align-items: center; margin-top: clamp(1.8rem, 2.6vw, 2.6rem); }
   .action { min-height: 3.7rem; font-size: 1.075rem; padding-inline: 1.6rem; }
@@ -104,23 +152,26 @@ const images = [
   .results-link:hover { text-decoration-color: var(--primaryLight); }
   .controls { position: absolute; right: 0; bottom: 2.05rem; display: flex; gap: 1.1rem; align-items: center; pointer-events: auto; }
   .controls button { width: 46px; height: 46px; display: grid; place-content: center; border-radius: 50%; border: 1px solid #ffffffa8; color: #fff; background: rgba(6,26,52,.46); transition: color .2s, background .2s; }
-  .controls button:hover { background: white; color: var(--primaryDark); }
-  .position { display: flex; align-items: center; gap: .7rem; font-size: .85rem; line-height: 1; font-weight: 550; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px #061a34; }
-  .progress { width: clamp(2.4rem, 4vw, 4rem); height: 2px; background: #ffffff70; }
+  .controls button:is(:hover,:focus-visible) { background: white; color: var(--primaryDark); }
+  .scene { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .35rem .75rem; width: 11.5rem; line-height: 1.1; text-shadow: 0 1px 5px #061a34; }
+  .scene svg { grid-row: span 2; color: #70effa; }
+  .caption { font-size: 1rem; font-weight: 650; }
+  .position { display: flex; align-items: center; gap: .55rem; font-size: .72rem; line-height: 1; font-weight: 550; font-variant-numeric: tabular-nums; }
+  .progress { flex: 1; height: 2px; background: #ffffff70; }
   .progress::before { content: ''; display: block; height: 100%; background: var(--primaryLight); transform-origin: left; transform: scaleX(var(--progress)); transition: transform .5s var(--ui-ease); }
   @media (min-width: 68rem) and (max-width: 88rem) { .controls { right: 1.4rem; } }
   @media (min-width: 105rem) { .frame img { object-position: var(--focus) 41%; } }
   @media (max-width: 67.99rem) {
     .controls { bottom: 1.25rem; gap: .7rem; }
     .cs-text { max-width: 42ch; }
-    .field-content { min-height: 33rem; }
+    .field-content { min-height: 33rem; padding-bottom: 5.75rem; }
     .photos::after { background: linear-gradient(90deg, #05182ef5, #05182edb 36%, #05182e99 54%, #05182e38 78%), linear-gradient(0deg, #05182e9c, transparent 38%); }
     .frame:first-child img { object-position: 91% center; }
   }
   @media (max-width: 47.99rem) {
     .field { --photo: clamp(14.6rem, 64vw, 21rem); }
     .photos { height: calc(var(--photo) + 3.25rem); }
-    .photos::after { background: linear-gradient(0deg, #061a34 1%, rgba(6,26,52,.91) 12%, rgba(6,26,52,.22) 40%, transparent 70%); }
+    .photos::after { background: linear-gradient(0deg, #061a34 1%, rgba(6,26,52,.92) 16%, rgba(6,26,52,.64) 32%, transparent 66%); }
     .frame:first-child img { object-position: 95% 40%; }
     .field-content { min-height: 0; padding-top: var(--photo); padding-bottom: 2rem; }
     .pitch { width: 100%; }
@@ -128,12 +179,20 @@ const images = [
     .cs-text { font-size: 1rem; max-width: 52ch; line-height: 1.55; }
     .controls { left: 0; top: calc(var(--photo) - 3.6rem); right: auto; bottom: auto; gap: .65rem; }
     .controls button { width: 44px; height: 44px; background: #061a34a6; }
-    .position { gap: .4rem; font-size: .78rem; }
-    .progress { width: 1.9rem; }
+    .scene { width: 9.6rem; gap: .28rem .45rem; }
+    .caption { font-size: .85rem; }
+    .scene svg { width: 23px; }
+    .position { gap: .38rem; font-size: .66rem; }
     .hero-actions { margin-top: 1.5rem; column-gap: 1.3rem; }
     .action { font-size: 1rem; min-height: 3.4rem; }
     .results-link { font-size: .95rem; }
   }
-  @media (max-width: 23.99rem) { .position { display: none; } }
-  @media (max-width: 29.99rem) { .hero-actions { justify-content: center; gap: .45rem; } .action { width: 100%; } .field-content { padding-bottom: 1.2rem; } }
+  @media (max-width: 29.99rem) {
+    .controls { width: min(100%, 19rem); gap: .8rem; }
+    .scene { width: auto; flex: 1; }
+    .hero-actions { justify-content: center; gap: .45rem; }
+    .action { width: 100%; }
+    .field-content { padding-bottom: 1.2rem; }
+  }
+  @media (max-width: 22rem) { .action { padding-inline: .9rem; font-size: .95rem; gap: .6rem; } }
 </style>

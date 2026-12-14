@@ -1,10 +1,69 @@
 # Audit setup, costs and authorization — 2026-11-05
 
-## Release sequence
+## Homepage release, December 14, 2026
 
-Updated December 14, 2026. The current release permits only the fictional
-sample and local browser print or PDF. A separate local fixture server exercises
-the full scanner and local outbox. No production settings changed.
+Matt approved a private Netlify draft first. After reviewing the three-site
+results, he separately approved public URL scans, publication of all site
+changes, the exact production origin and both activation switches. The scope
+is a single synchronous homepage check on R&R’s existing Netlify Pro project.
+No subscription, external scan API, paid data collection, automated email or
+CRM integration is part of this release. Matt handles optional personal
+requests in the existing Netlify Forms inbox.
+
+### Acceptance evidence
+
+- Netlify reported Functions and Forms enabled, form detection on, an existing
+  site-wide submission email notification and no exceeded usage limits.
+  The plan reported 125,000 included function calls and 1,000 included
+  GB-hours. These are shared plan allowances. Other workloads and overages
+  remain possible. No account or billing settings changed.
+- The [restricted draft](https://app.netlify.com/projects/remediationrestorationmarketing/deploys/6b205f36da5fa9ffbe98c2a4)
+  allowed only the three approved homepages. Both the page and API required
+  an expiring private header on the exact deploy hostname. The test used
+  deployment-specific storage. Anonymous page and API requests returned 404.
+  The temporary code was outside the Git checkout. Production remained on
+  `1ef5868` during testing.
+- Each real website returned a completed report with 12 checks and three
+  actions. All individual findings matched evaluation of the same local build.
+  R&R took 2.05 seconds, Kristy Hicks 0.82 seconds and Kayla Pugh 0.62 seconds
+  in this run. Those timings are observations, not a service promise.
+  Each three-page PDF contained all 12 checks and three actions without
+  the submitted tracking parameters or draft contact information.
+- A fourth scan with a fresh session received 429. Missing tickets returned
+  401, another origin returned 403, extra fields and an unapproved target
+  returned 422. Local tests covered concurrent admission at the global limit,
+  ticket replay, expiry, simultaneous scans, failed writes and UTC rollover.
+  No form submission or email was sent in these tests.
+
+### Production checks and rollback
+
+1. Run `npm run validate`. Use `npm run audit:preflight -- --homepage`
+   with the production configuration to check shape offline. Without those
+   settings the local check intentionally exits 2. It never grants permission.
+2. The [versioned homepage decision](../netlify/functions/lib/audit/release-policy.mjs)
+   requires the production deployment context and canonical Netlify project
+   URL. Only production functions receive `AUDIT_ENABLED=true`,
+   `AUDIT_LAUNCH_VERIFIED=true` and
+   `AUDIT_ORIGIN=https://remediationrestorationmarketing.com`.
+   The other worker and report authorizations remain false.
+3. Verify that the canonical `/.netlify/functions/website-audit` returns
+   `mode: homepage`, `enabled: true` and `reportEnabled: false`.
+   Verify a permitted URL and the full report, print flow, registered
+   `Website Review Request` form, disabled worker, noindex and sitemap
+   exclusion. A real lead test requires an approved recipient and submission.
+4. Quotas use [Netlify Blobs conditional writes](https://docs.netlify.com/build/data-and-storage/netlify-blobs/)
+   with strong reads and [Netlify rate limiting](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/).
+   No storage token goes into public code. Do not reset counters on deploy.
+5. For an authorized rollback, turn off the production scan switch and
+   redeploy the affected runtime. Confirm `mode: disabled`, the example,
+   print and the separate personal review path. Keep the worker held and
+   preserve the current ledger.
+
+## Multi-page worker and delivery release sequence
+
+The requirements below apply to the separately held background workflow.
+The November 5 account snapshot is historical. The December 14 account and
+acceptance evidence above supersedes it for the synchronous homepage feature.
 
 1. Run `npm run validate` as the repository gate. Use `npm run audit:preview`
    for fixture checks. The [local preview guide](website-audit-local-preview.md)
@@ -50,7 +109,7 @@ Unsupported options fail preflight. Confirm the actual provider TLS and
 authentication behavior in staging. See [node-postgres TLS configuration](https://node-postgres.com/features/ssl)
 and [Netlify background functions](https://docs.netlify.com/build/functions/background-functions/).
 
-## Original scope and account checks
+## Original scope and account checks on November 5
 
 Matt approved **USD $5/day and $50/month for scan metered work only**. These are
 hard admission ceilings in `budget-policy.mjs`, checked by both configuration and
@@ -63,7 +122,7 @@ a production page/example release. Live scanning/delivery stays held in
 `release-policy.mjs` independently of environment flags; credentials, provider
 charges and live work remain unapproved.
 
-## What is already available
+## November 5 account inventory
 
 | Service | Evidence available in this task | What remains unverified |
 | --- | --- | --- |
@@ -80,7 +139,7 @@ here. Do not run interactive login or create an account to fill that gap without
 separate authorization. HubSpot also reports onboarding incomplete; it was not
 started and no record or account setting was changed.
 
-## Current published provider costs
+## Published provider costs on November 5
 
 Prices below were checked against official sources on 2026-11-05. They are
 public plan prices, not verified charges on Matt's existing accounts. Taxes,
@@ -113,7 +172,7 @@ review, not selected services. [Neon pricing](https://neon.com/pricing),
 [Supabase pricing](https://supabase.com/pricing), [Resend pricing](https://resend.com/pricing),
 [HubSpot add-ons](https://legal.hubspot.com/hubspot-product-and-services-catalog/add-ons).
 
-## Existing Netlify hosting is a separate decision
+## Legacy proposals for background hosting
 
 Current standard credit plans list Free $0/300 credits, Personal $9/month/1,000
 credits, and Pro base $20/month/3,000 credits. Metering is 10 credits/GB-hour

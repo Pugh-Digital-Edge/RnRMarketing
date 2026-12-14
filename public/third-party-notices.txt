@@ -170,3 +170,43 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Motion and interaction components
+
+Morphicons 2.0.2 (DOM driver for the photo and navigation icons)
+https://github.com/guillermolg00/morphicons
+Copyright (c) 2026 Guillermo
+
+SmoothUI (adaptations of Mask Reveal Up, Stripes and Number Flow)
+https://github.com/educlopez/smoothui/tree/c3f0c815a544cec5a99938a8e4d9931883ec9fe6
+Copyright (c) 2024 Eduardo Calvo
+
+UI Layouts (position slider and clip-path interaction adapted for local rankings)
+https://github.com/ui-layouts/uilayouts/tree/9fc82686b4252048201f9276728634daa8f9a8a0
+Copyright (c) 2024 UI LAYOUT
+
+Pattern Craft (adapted masked grid with dots)
+https://github.com/megh-bari/pattern-craft/tree/1550af7903f50b4f19a1b44786f27ca01f3ef6ab
+Copyright (c) 2025 Megh Bari
+
+The following terms apply to each of the four projects above.
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

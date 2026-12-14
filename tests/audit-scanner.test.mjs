@@ -302,6 +302,39 @@ test('failed homepage does not invent missing contact, service, trust, or second
   assert.match(report.fixes[0].title, /Retry/);
 });
 
+test('empty and JavaScript-only homepages stay unscored and explain when to retry', async () => {
+  for (const route of [
+    { body: '' }, { body: '  \n\t' }, { status: 204 }, { status: 205 },
+    { body: '<title>Restorer</title><meta name="viewport" content="width=device-width"><div id="root"></div><script src="/app.js"></script><noscript>Enable JavaScript</noscript>' },
+    { body: '<div id="root">Loading…</div><script src="/app.js"></script>' },
+    { body: '<main>Please enable JavaScript to continue.</main><script src="/app.js"></script>' },
+    { body: '<section hidden>Water damage restoration in Austin</section><template>Our team</template>' },
+  ]) {
+    const h = harness({ '/': route });
+    const report = await scanWebsite(input, h.deps);
+    assert.equal(h.requests.length, 1);
+    assert.equal(report.pages[0].status, 'unavailable');
+    assert.match(report.pages[0].reason, /no page content|no readable page text/i);
+    assert.equal(report.score, null);
+    assert.ok(report.checks.every(item => item.status === 'unknown'));
+    assert.equal(report.fixes.length, 3);
+    assert.match(report.fixes[0].action, /5 minutes.*daily limit/);
+  }
+});
+
+test('an unreadable secondary page preserves homepage evidence without penalizing missing sitewide checks', async () => {
+  const h = harness({
+    '/': { body: '<title>Company</title><h1>Water damage restoration</h1><a href="/about/">About</a>' },
+    '/about/': { body: '<main id="root"></main><script src="/app.js"></script>' },
+  });
+  const report = await scanWebsite(input, h.deps);
+  assert.deepEqual(report.pages.map(page => page.status), ['checked', 'unavailable']);
+  assert.equal(check(report, 'service-clarity').status, 'pass');
+  assert.equal(check(report, 'page-title').status, 'pass');
+  assert.equal(check(report, 'company-information').status, 'unknown');
+  assert.equal(check(report, 'tap-to-call').status, 'unknown');
+});
+
 test('a successful sparse homepage produces evidence-backed failures and exactly three prioritized fixes', async () => {
   const h = harness({ '/': { body: minimal } });
   const report = await scanWebsite(input, h.deps);
@@ -408,6 +441,37 @@ test('service and area presence use visible words and bounded input, not URLs or
   const fire = await scanWebsite({ ...input, service: 'Fire & smoke restoration', area: '' }, h.deps);
   assert.equal(check(fire, 'service-clarity').status, 'pass');
   assert.equal(check(fire, 'area-clarity').status, 'unknown');
+});
+
+test('a same-named city in an explicitly different US state does not earn location credit', async () => {
+  for (const [area, text] of [
+    ['Austin, TX', 'Austin, Minnesota'], ['Austin, Texas', 'Austin MN'],
+    ['Austin TX', 'Serving Austin homeowners. Our crew serves Austin, MN 55912.'],
+    ['Portland, OR', 'Portland, Maine'], ['Springfield, Illinois', 'Springfield, Massachusetts'],
+    ['Charleston, West Virginia', 'Charleston, SC'], ['Burlington, Vermont', 'Burlington, North Carolina'],
+  ]) {
+    const h = harness({ '/': { body: `<h1>Restoration in ${text}</h1>` } });
+    const location = check(await scanWebsite({ ...input, area }, h.deps), 'area-clarity');
+    assert.equal(location.status, 'fail', `${area} in ${text}`);
+    assert.match(location.evidence[0].text, /The page names .*You selected/);
+  }
+});
+
+test('location evidence prefers an explicit match across pages and distinguishes everyday words from state codes', async () => {
+  for (const text of ['Austin in the spring', 'Austin or Dallas', 'Austin, Texas', 'Austin TX', 'Austin, MN and Austin, TX']) {
+    const h = harness({ '/': { body: `<h1>${text}</h1>` } });
+    assert.equal(check(await scanWebsite(input, h.deps), 'area-clarity').status, 'pass', text);
+  }
+  const h = harness({
+    '/': { body: '<h1>Austin, MN</h1><a href="/service-area/">Locations</a>' },
+    '/service-area/': { body: '<h1>Austin, Texas</h1>' },
+  });
+  const result = check(await scanWebsite(input, h.deps), 'area-clarity');
+  assert.equal(result.status, 'pass');
+  assert.equal(result.evidence[0].url, ORIGIN + '/service-area/');
+  assert.match(result.evidence[0].text, /Austin, Texas/);
+  const partial = harness({ '/': { body: '<h1>Austin, MN</h1><a href="/service-area/">More locations</a>' }, '/service-area/': { status: 503 } });
+  assert.equal(check(await scanWebsite(input, partial.deps), 'area-clarity').status, 'unknown');
 });
 
 test('caller-provided test limits can only lower hard ceilings', async () => {

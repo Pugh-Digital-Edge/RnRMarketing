@@ -171,7 +171,11 @@ Embla Carousel with Fade switches photos on drag, arrow buttons or arrow keys wh
 
 The 1200 × 630 link previews in `public/assets/images/share/` use the original wordmark. Match each case study preview and its `shareAlt` to the current chart if the reporting period or figures change. Resource articles use their own cover image for link previews.
 
-The opening photograph settles over 1.8 seconds. Chart bars rise once on entry. With reduced motion, CSS transitions, animations and smooth scrolling stop, Embla switches immediately and charts display their final values. Local notices for Onest, Lucide and Embla are in `public/third-party-notices.txt`.
+The R&R mark's horizontal stripes inform a short opening sweep. The three headline lines settle within 820 ms and the active photograph settles over 1.4 seconds. Visitors control every photo change. The caption, progress line and Lucide scene icon identify the selection. Each small homepage chart plots the same monthly counts as its linked report, normalized to its own maximum.
+
+Use Morphicons for the scene and mobile menu icons. Keep the native SVG paths usable without that module. The reveal and calculator's rolling digits adapt SmoothUI with CSS and browser animation APIs. The case studies use a masked Pattern Craft grid. With reduced motion, CSS transitions, animations and smooth scrolling stop, Embla switches immediately and charts display their final values. Credits and licenses are in `public/third-party-notices.txt`.
+
+The Chicago comparison adapts the UI Layouts slider and clipping approach. Align the original June and August maps and keep the drag handle above the first ranking row. The native range supports touch, keyboard and mouse input. Keep the individual June, July and August reports accessible without JavaScript.
 
 ### Disclosures and forms
 

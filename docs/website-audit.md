@@ -1,31 +1,64 @@
 # Restoration website audit
 
-## Current release, December 14, 2026
+## Release on December 14, 2026
 
-The public page opens a fictional water damage report. A visitor can expand
-all checks, print the evidence or save it as a PDF, and book a free strategy
-call. These actions require no audit account, scanner or email provider. The
-disabled scan form stays hidden. The versioned
-[release policy](../netlify/functions/lib/audit/release-policy.mjs) still blocks
-real scans and email delivery independently of environment flags. The
-[worker](../netlify/functions/audit-worker.mjs) remains synchronous and returns
-403 while held.
+The [website audit](https://remediationrestorationmarketing.com/website-audit/) accepts a
+single website address. **Scan my website** requests the public homepage and
+returns 12 checks, four category scores and three recommended actions in the
+browser. Visitors can print or save a PDF without entering an email address.
+The sample uses the same checks against fixed fictional content at build time.
 
-| Mode | Available | Requirements |
+**Personal review** is a separate Netlify form named `Website Review Request`.
+A scan pre-fills the company website. Only an explicit review request sends the
+normalized origin and reply address to the form inbox. Matt owns follow-up.
+The scan never adds a lead, requests marketing consent or contacts a CRM.
+
+The audit is linked from the header, footer and Resources. It remains
+`noindex` and outside the sitemap as required by the separate indexing gate.
+
+### Synchronous scan
+
+- Browser and server both normalize the site to its origin. No pasted path,
+  query or fragment enters the scan. The scanner accepts public HTTP and HTTPS
+  domains. It rejects credentials, explicit ports, IP literals, local networks
+  and mixed public/private DNS answers. Each hop uses an approved address and
+  checks the hostname again. Only the homepage, an HTTPS upgrade or its matching
+  HTTPS www/apex homepage can be read. At most four requests, 400,000 bytes of
+  HTML and ten seconds are allowed. The scanner never follows page links,
+  executes page scripts, loads assets or submits forms.
+- The server only returns predefined findings from the page. Blocked, empty or
+  unreadable pages get an error with a personal review option. Findings include
+  mobile contact, service and area wording, customer trust and search signals.
+  Scores use equally weighted categories. A reader can still check the layout,
+  actual response and delivery. No traffic, rankings or call volume are inferred.
+- A same-origin request obtains an anonymous security cookie and a single-use
+  ticket. The server verifies the trusted Netlify IP, origin and session before
+  reserving work. Netlify applies a burst limit of 18 requests per minute per
+  domain and IP. Strongly consistent conditional writes to a private Netlify
+  Blobs record enforce three scans per network, session and site, 50 total
+  per UTC day and two simultaneous scans. A lost completion leaves a 30-second
+  lease. Uncertain admission fails closed. Failed scans count toward the limits.
+- Daily counters use keyed digests. The next day’s first ticket replaces the
+  old record after any remaining leases expire. No raw IP, domain, HTML, report
+  or email is saved in that record. The browser keeps the last response for
+  five minutes in memory to avoid duplicate requests. Editing the address hides
+  the old report immediately.
+- For approval, preflight, staging evidence and recovery, see
+  [the release guide](website-audit-setup.md). The production handler uses
+  [the release policy](../netlify/functions/lib/audit/release-policy.mjs)
+  independently from the dormant job system.
+
+### Separate multi-page and delivery features
+
+The following features belong to the local fixture workflow or a future,
+separately approved multi-page launch. They are disabled in the public app.
+The [worker](../netlify/functions/audit-worker.mjs) returns 403 while held.
+
+| Mode | Purpose | Requirements |
 | --- | --- | --- |
-| Public sample | Fictional example, print or PDF, existing booking link | Current page-only release |
 | Local fixture preview | Real HTML checks on three fictional sites, queue, cache and local outbox | A local build and `npm run audit:preview` |
-| Authorized scan pilot | HTML scan, evidence, print and PDF without collecting a prospect email | Approved hosting, exact hostname, PostgreSQL, Turnstile, signing key, separate private staging and release checks |
-| Optional report delivery | Requested report via Resend and a dedicated HubSpot contact update | Separately authorized credentials, sender, property and workflow review, consent review and pilot send |
-
-The audit is integrated into the existing Astro site at `/website-audit/`, using
-the shared site header/footer. It is linked from the desktop/mobile navigation,
-footer and the first Resources entry. It remains `noindex` and excluded from the
-sitemap while the live-service setup is incomplete. Existing booking and lead
-flows are preserved; no marketing enrollment, deal creation or production setting
-is changed.
-
-## What works
+| Multi-page pilot | Up to five pages, service and area comparison, saved reports | Approved hosting, exact hostname, PostgreSQL, Turnstile, signing key, private staging and a new release decision |
+| Optional report delivery | Requested email and a dedicated HubSpot contact update | Separate sender, credentials, workflow and consent review, approved pilot send |
 
 - Responsive intake, queued/running/error states, an explicitly fictional sample,
   evidence, a readiness score, three next actions, and the existing booking link.
@@ -70,9 +103,9 @@ store writes only to a private OS temporary directory outside the checkout; its
 path is printed. Production environments reject this adapter. See
 [functional local preview](website-audit-local-preview.md) for transfer and Windows notes.
 
-## Cost, concurrency and abuse boundary
+## Multi-page jobs, costs and limits
 
-The only production state adapter is PostgreSQL. Manually apply
+The queued job system requires PostgreSQL. Manually apply
 [`schema.sql`](../netlify/functions/lib/audit/schema.sql) to a **dedicated** audit
 database with an existing approved account. No database or paid resource has
 been provisioned. The control-row `SELECT ... FOR UPDATE` transaction is intentional
@@ -83,7 +116,7 @@ There is no process-memory fallback. TLS certificate validation stays enabled.
 Defaults are 3 fresh scans per IP and anonymous signed-cookie session per UTC
 day, one active fresh job per session, 50 globally per UTC day, eight queued jobs
 and two running jobs. Identical normalized website/service/area requests share
-one queued/running job and reuse complete results for 24 hours. Cached reuse
+one queued/running job and reuse complete results for 24 hours. When the homepage is unreadable, another scan can be admitted after five minutes, subject to the same quotas and spending checks. The original report stays accessible for its full lifetime. Cached reuse
 does not consume another fresh-scan quota or reservation. IP/session quotas are
 abuse controls, not proof of identity; changing networks or clearing cookies can
 evade individual limits, while global limits still apply.
@@ -129,7 +162,7 @@ If a worker already claimed it, the lease remains valid. Failure never releases
 reserved spend, retries the provider or starts an inline scan. A queue receipt
 only confirms admission.
 
-## Public fetching and personal details
+## Multi-page fetching and personal details
 
 Only HTTP(S) domain homepages are accepted; IP literals, explicit ports,
 credentials and local/reserved hosts are rejected. Every connection and redirect
@@ -141,7 +174,7 @@ through text nodes; email HTML escapes page text and validates link protocols.
 
 Cache/control state contains audit inputs, public findings, HMAC IP/session
 identifiers, and opaque delivery IDs, never prospect email addresses or consent.
-Completed results are cached for 24 hours; control records have bounded capacity
+Completed results remain available for 24 hours, with the shorter reuse period for unreadable homepages described above. Control records have bounded capacity
 and at most seven days' retention (expired results can be evicted sooner). Budget
 counters outlive the relevant current accounting period. The cookie is signed,
 Secure, HttpOnly and SameSite=Strict. Report reads require a signed capability.
@@ -152,7 +185,7 @@ page strips it before analytics at initial load and on same-tab navigation.
 The CRM contact context excludes that fragment. Capabilities expire and should
 never be logged or shared.
 
-Email details go directly to the configured email and CRM adapters only after
+For automated delivery, email details go directly to the configured email and CRM adapters only after
 the visitor explicitly requests the report. Only a contact is created/updated;
 unrelated properties and existing name/consent values are preserved. No deals,
 subscriptions or workflows are invoked. Audit writes use **dedicated custom
@@ -163,7 +196,7 @@ An affirmative box records a request separately; it does not subscribe anyone.
 Existing privacy documentation must be reviewed for these processors and retention
 before launch. No legal-policy text has been silently changed.
 
-## Configuration and launch gates
+## Multi-page configuration and launch gates
 
 See [`website-audit.env.example`](website-audit.env.example). Supply values through
 the host's separately approved secret settings; never commit real credentials or set them in
@@ -255,7 +288,7 @@ Provider references: [Netlify background functions](https://docs.netlify.com/bui
 [HubSpot contacts](https://developers.hubspot.com/docs/api-reference/2026-03/crm/objects/contacts/guide),
 [Resend idempotency](https://resend.com/docs/dashboard/emails/idempotency-keys).
 
-## Local verification, December 14, 2026
+## Local fixture verification, December 14, 2026
 
 The focused audit suite ran 189 tests on Windows. 187 passed. Two conditional
 tests skipped the disposable PostgreSQL harness and POSIX-only storage behavior.

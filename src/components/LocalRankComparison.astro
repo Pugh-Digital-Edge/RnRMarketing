@@ -1,4 +1,6 @@
 ---
+import { ChevronsLeftRight, Columns2 } from '@lucide/astro';
+
 // Original, lossless report frames from chicago-gbp-heatmap.gif. The dates
 // here belong to the map snapshots, independent of the lead reporting period.
 const snapshots = [
@@ -7,7 +9,7 @@ const snapshots = [
   { month: 'August', alt: 'August 2. The listing appears in the first three positions across a wider part of the northern half of the grid.' },
 ];
 ---
-<section class="map-study" aria-labelledby="map-heading">
+<section class="map-study" id="ranking-comparison" aria-labelledby="map-heading">
   <div class="shell">
     <div class="copy">
       <h2 id="map-heading">How did local rankings change in Chicago?</h2>
@@ -21,19 +23,49 @@ const snapshots = [
             <span>{month} 2</span>
           </label>
         ))}
+        <label class="compare" hidden>
+          <input type="radio" name="chicago-map-month" value="Compare" />
+          <span><Columns2 size={18} aria-hidden="true" /> Compare June and August</span>
+        </label>
       </fieldset>
     </div>
     <div class="maps">
       {snapshots.map(({month, alt}) => (
         <img src={`/assets/images/case-studies/chicago-${month.toLowerCase()}-2026.webp`} alt={alt}
-          width="1000" height="1045" loading="lazy" decoding="async" />
+          data-month={month} width="1000" height="1045" loading="lazy" decoding="async" />
       ))}
+      <div class="split">
+        <div class="dates" aria-hidden="true"><b>June 2, 2026</b><b>August 2, 2026</b></div>
+        <input type="range" min="0" max="100" value="46" step="1" aria-label="Compare June and August maps" aria-describedby="map-instructions" />
+        <div class="seam" aria-hidden="true"><span><ChevronsLeftRight size={24} /></span></div>
+      </div>
     </div>
+    <p id="map-instructions">Drag the divider or use the arrow keys to compare the same locations.</p>
   </div>
 </section>
 
+<script>
+  // UI Layouts' position slider and clip-path technique, using a native range.
+  // Single-month views work with CSS alone. Both reports share the same map grid.
+  const study = document.querySelector<HTMLElement>('.map-study');
+  if (study && CSS.supports('selector(:has(input:checked))') && CSS.supports('clip-path: inset(0)')) {
+    const range = study.querySelector<HTMLInputElement>('.split input')!;
+    const option = study.querySelector<HTMLInputElement>('.compare input')!;
+    const maps = study.querySelector<HTMLElement>('.maps')!;
+    const position = () => {
+      const left = range.valueAsNumber;
+      maps.style.setProperty('--split', left + '%');
+      range.setAttribute('aria-valuetext', `June covers ${left}% of the map, August covers ${100 - left}%`);
+    };
+    range.addEventListener('input', position);
+    position();
+    option.closest('label')!.hidden = false;
+    option.checked = true;
+  }
+</script>
+
 <style>
-  .map-study { padding-block: var(--space); }
+  .map-study { padding-block: var(--space); scroll-margin-top: 3.5rem; }
   .shell { display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); gap: clamp(2rem, 7vw, 8rem); align-items: center; }
   h2 { font-size: var(--headerFontSize); max-width: 19ch; line-height: 1.06; }
   p { max-width: 52ch; margin-block: 1.35rem; font-size: var(--bodyFontSize); }
@@ -41,23 +73,54 @@ const snapshots = [
   legend { padding: 0; margin-bottom: .7rem; font-size: .98rem; font-weight: 650; color: var(--headerColor); }
   label { position: relative; min-width: 0; }
   input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-  span { display: grid; place-items: center; font-size: clamp(.85rem, 2vw, 1rem); font-weight: 660; background: var(--surfaceMuted); min-height: 48px; color: var(--primary); border-radius: .45rem; }
+  label span { display: flex; justify-content: center; align-items: center; gap: .55rem; font-size: clamp(.85rem, 2vw, 1rem); font-weight: 660; background: var(--surfaceMuted); min-height: 48px; color: var(--primary); border-radius: .45rem; transition: background-color .18s, color .18s; }
+  .compare { grid-column: 1 / -1; }
   label:hover span { background: #dceaf8; }
   input:checked + span { color: white; background: var(--primary); }
   input:focus-visible + span { outline: 3px solid var(--primary); outline-offset: 3px; }
-  .maps { width: 100%; max-width: 35rem; justify-self: center; }
-  img { display: block; width: 100%; height: auto; border: 1px solid var(--borderColor); border-radius: var(--radiusM); }
+  .shell { row-gap: .9rem; }
+  .maps { position: relative; display: grid; width: 100%; max-width: 35rem; justify-self: center; border: 1px solid var(--borderColor); border-radius: var(--radiusM); overflow: hidden; isolation: isolate; container-type: inline-size; }
+  img { display: block; width: 100%; height: auto; }
+  .split, #map-instructions { display: none; }
+  .split { --date-height: clamp(1.6rem, 8%, 2.25rem); --handle: 32px; position: absolute; inset: 0; z-index: 2; }
+  @supports (width: 1cqw) { .split { --handle: clamp(32px, 11.5cqw, 46px); } }
+  /* Replace the two colliding report headers only in split view. */
+  .dates { display: flex; align-items: center; justify-content: space-between; height: var(--date-height); padding-inline: 4%; background: var(--primaryDark); color: white; font-size: clamp(.75rem, 1vw, .9rem); }
+  .split input { appearance: none; padding: 0; border: 0; cursor: ew-resize; touch-action: pan-y pinch-zoom; }
+  .split input::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; }
+  .split input::-moz-range-thumb { width: 1px; height: 100%; border: 0; }
+  /* The first data row starts 23% down the original frame. Keep the grip
+     above the dots, and fully visible even at either end of the range. */
+  .seam { position: absolute; inset: var(--date-height) 0 0; pointer-events: none; }
+  .seam::before { content: ''; position: absolute; inset: 0 auto 0 var(--split); width: 3px; transform: translateX(-50%); background: white; box-shadow: 1px 0 3px #071a427d, -1px 0 3px #071a4259; }
+  .seam span {
+    --inset: calc(var(--handle) / 2 + 3px);
+    position: absolute; top: 8%; left: clamp(var(--inset), var(--split), 100% - var(--inset));
+    width: var(--handle); height: var(--handle); display: grid; place-items: center; transform: translate(-50%,-50%);
+    background: var(--primary); border-radius: 50%; border: 2px solid white; color: white;
+    box-shadow: 0 .2rem .6rem #071a4259; transition: background-color .18s;
+  }
+  .split input:is(:focus-visible,:active) + .seam span { color: var(--primaryDark); background: var(--accent); outline: 3px solid var(--primaryDark); }
+  #map-instructions { grid-column: 2; text-align: center; margin: 0 auto; font-size: .9rem; color: var(--secondary); }
   @supports selector(:has(input:checked)) {
     fieldset { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .45rem; max-width: 26rem; }
-    .maps img { display: none; }
-    .shell:has(input[value="June"]:checked) img:first-child,
-    .shell:has(input[value="July"]:checked) img:nth-child(2),
-    .shell:has(input[value="August"]:checked) img:last-child { display: block; }
+    .maps img { display: none; grid-area: 1 / 1; }
+    .shell:has(input[value="June"]:checked) [data-month="June"],
+    .shell:has(input[value="July"]:checked) [data-month="July"],
+    .shell:has(input[value="August"]:checked) [data-month="August"],
+    .shell:has(.compare input:checked) :is([data-month="June"],[data-month="August"],.split,#map-instructions) { display: block; }
+    .shell:has(.compare input:checked) [data-month="June"] { z-index: 1; clip-path: inset(0 calc(100% - var(--split)) 0 0); }
   }
   @media (max-width: 47.99rem) {
     .shell { grid-template-columns: minmax(0,1fr); text-align: center; }
     fieldset, h2, p { margin-inline: auto; }
     legend { width: 100%; }
+    .maps { margin-top: .75rem; }
+    #map-instructions { grid-column: 1; }
   }
-  @media (forced-colors: active) { input:checked + span { border: 3px solid Highlight; } }
+  @media (forced-colors: active) {
+    input:checked + span { border: 3px solid Highlight; }
+    .seam::before { border-left: 2px solid CanvasText; }
+    .split input:focus-visible + .seam span { outline-color: Highlight; }
+  }
 </style>

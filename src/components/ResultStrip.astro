@@ -9,7 +9,12 @@ import { caseStudies } from '@data/caseStudies.js';
       const growth = Math.round((counts[2] / counts[0] - 1) * 100);
       return (
         <a href={`/case-studies/${study.slug}/`}>
-          <strong>+{growth}%</strong>
+          <div class="growth">
+            <div class="months" role="img" aria-label={`${counts[0]} in May, ${counts[1]} in June, ${counts[2]} in July`}>
+              {counts.map((count, i) => <i style={`height:${count / Math.max(...counts) * 100}%`} title={`${count} in ${['May', 'June', 'July'][i]}`}></i>)}
+            </div>
+            <strong>+{growth}%</strong>
+          </div>
           <span>{label} <ArrowUpRight size={16} stroke-width={2.3} aria-hidden="true" /><small>{study.market} <span>· May–Jul 2026</span></small></span>
         </a>
       );
@@ -20,25 +25,34 @@ import { caseStudies } from '@data/caseStudies.js';
 <style>
   .strip { background: white; border-bottom: 1px solid var(--borderColor); }
   .shell { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; padding-block: clamp(2.1rem, 3.25vw, 3.4rem); }
-  a { display: flex; align-items: center; justify-content: center; gap: clamp(.75rem, 1.25vw, 1.45rem); text-decoration: none; color: var(--headerColor); font-weight: 690; line-height: 1.25; font-size: clamp(.88rem, 1.12vw, 1.12rem); }
+  a { display: flex; align-items: center; justify-content: center; gap: clamp(.72rem, 1.05vw, 1.25rem); text-decoration: none; color: var(--headerColor); font-weight: 690; line-height: 1.25; font-size: clamp(.88rem, 1.08vw, 1.08rem); }
   a + a { border-left: 1px solid #c7d4e0; }
-  strong { color: var(--primary); font-size: clamp(2.2rem, 3.85vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+  .growth { display: flex; gap: .22em; align-items: center; color: var(--primary); font-size: clamp(2.2rem, 3.4vw, 3.7rem); line-height: 1; }
+  strong { font-weight: 800; letter-spacing: -.04em; }
+  .months { display: flex; gap: .068em; height: .74em; align-items: end; }
+  .months i { width: .16em; border-radius: .028em .028em 0 0; background: var(--primary); transform-origin: bottom; animation: plot .5s .38s var(--ui-ease) backwards; }
+  .months i:nth-child(2) { animation-delay: .46s; }
+  .months i:last-child { background: #008895; animation-delay: .54s; }
+  @keyframes plot { from { transform: scaleY(.12); } }
   svg { display: inline-block; vertical-align: -.14em; color: var(--primary); transition: transform .2s var(--ui-ease); }
-  a:hover svg { transform: translate(2px, -2px); }
+  a:is(:hover,:focus-visible) svg { transform: translate(2px, -2px); }
   small { display: block; color: var(--secondary); font-weight: 510; font-size: clamp(.74rem, .9vw, .87rem); margin-top: .32rem; }
-  a:hover > span { color: var(--primary); text-decoration: underline; }
+  a:is(:hover,:focus-visible) > span { color: var(--primary); text-decoration: underline; text-decoration-color: var(--primaryLight); }
   p { display: none; }
   @media(min-width: 75rem) { a:first-child { justify-content: flex-start; } }
   @media(max-width: 84rem) { svg { display: none; } }
   @media(max-width: 74.99rem) {
     a { flex-direction: column; text-align: center; padding-inline: .6rem; gap: .6rem; align-self: stretch; justify-content: flex-start; }
-    strong { font-size: clamp(2.1rem, 4.8vw, 3.4rem); }
+    .growth { font-size: clamp(2.1rem, 4.8vw, 3.4rem); }
   }
   @media(max-width: 47.99rem) {
     .shell { padding-block: 1.5rem .8rem; width: 96%; }
-    strong { font-size: clamp(1.4rem, 6.6vw, 2.5rem); }
+    .growth { font-size: clamp(1.2rem, 6.55vw, 2.5rem); gap: .16em; }
     a { font-size: clamp(.75rem, 2.95vw, .94rem); text-wrap: balance; gap: .5rem; padding-inline: .32rem; }
+    a > span { display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
     small { font-size: .73rem; } small span { display: none; }
     p { display: block; margin: 0; text-align: center; color: var(--secondary); font-size: .75rem; padding-bottom: 1.25rem; }
   }
+  @media(max-width: 22rem) { .months { display: none; } }
+  @media(forced-colors: active) { .months i { background: LinkText; } }
 </style>

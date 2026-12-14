@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import CaseStudyChart from './CaseStudyChart.astro';
 const { compact = false, id } = Astro.props;
 ---
-<section id={id} class:list={["case-teaser", { compact }]} aria-labelledby="case-teaser-title">
+<section id={id} class:list={["case-teaser", "report-grid", { compact }]} aria-labelledby="case-teaser-title">
   <div class="shell">
     <div class="teaser-intro">
       <h2 id="case-teaser-title">Restoration marketing in action</h2>

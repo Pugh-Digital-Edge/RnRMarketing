@@ -1,10 +1,17 @@
+import { strokeIcon } from '../../scripts/stroke-icon';
+
 const header = document.querySelector('#cs-navigation');
 if (header) {
     const button = header.querySelector('.cs-toggle');
+    const desktop = window.matchMedia('(min-width: 68rem)');
+    const icon = button.querySelector('path[data-close]');
+    const menuPath = icon.getAttribute('d');
+    let setIcon = desktop.matches ? null : strokeIcon(icon);
     const menus = header.querySelectorAll('nav details');
     const setMenu = (open) => {
         button.setAttribute('aria-expanded', String(open));
         button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        setIcon?.(open ? icon.dataset.close : menuPath);
         if (!open) menus.forEach((menu) => { menu.open = false; });
     };
     button.addEventListener('click', () => setMenu(button.getAttribute('aria-expanded') !== 'true'));
@@ -45,5 +52,8 @@ if (header) {
             else (at === -1 ? links.at(-1) : links[at - 1] || summary).focus();
         });
     });
-    window.matchMedia('(min-width: 68rem)').addEventListener('change', () => setMenu(false));
+    desktop.addEventListener('change', () => {
+        if (!desktop.matches) setIcon ??= strokeIcon(icon);
+        setMenu(false);
+    });
 }

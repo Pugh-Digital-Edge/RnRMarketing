@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { APPROVED_SCAN_BUDGET } from './budget-policy.mjs';
+import { reusableReport } from './report-policy.mjs';
 
 const DAY_MS = 86_400_000;
 const SCHEMA_VERSION = 2;
@@ -62,6 +63,7 @@ function assertJob(job, id) {
   if (job.status === 'queued' && !nonnegative(job.queueExpiresAt)) throw error('STORE_UNAVAILABLE', 'Invalid persisted queue entry.');
   if (job.status === 'running' && (!storedString(job.leaseToken) || !nonnegative(job.leaseExpiresAt))) throw error('STORE_UNAVAILABLE', 'Invalid persisted worker lease.');
   if (!ACTIVE.has(job.status) && !nonnegative(job.finishedAt)) throw error('STORE_UNAVAILABLE', 'Invalid persisted audit result.');
+  if (Object.hasOwn(job, 'homepageUnavailable') && (job.status !== 'complete' || job.homepageUnavailable !== true)) throw error('STORE_UNAVAILABLE', 'Invalid audit report metadata.');
 }
 
 function assertState(state) {
@@ -131,6 +133,7 @@ function publicJob(job) {
   delete result.leaseToken;
   delete result.ipHash;
   delete result.sessionHash;
+  delete result.homepageUnavailable;
   return result;
 }
 
@@ -194,7 +197,7 @@ class AuditStore {
     return this.transact((state, now) => {
       const jobs = Object.values(state.jobs);
       const existing = jobs.find((job) => job.key === key && ACTIVE.has(job.status))
-        ?? jobs.filter((job) => job.key === key && job.status === 'complete' && job.finishedAt + this.config.cacheMs > now).sort((a, b) => b.finishedAt - a.finishedAt)[0];
+        ?? jobs.filter((job) => job.key === key && reusableReport(job, now, this.config.cacheMs)).sort((a, b) => b.finishedAt - a.finishedAt)[0];
       if (existing) return { job: publicJob(existing), cached: existing.status === 'complete', deduplicated: true };
       if (jobs.some((job) => job.sessionHash === sessionHash && ACTIVE.has(job.status))) throw error('ACTIVE_SESSION');
       const { day } = periods(now);
@@ -262,6 +265,9 @@ class AuditStore {
       }
       job.status = 'complete';
       job.finishedAt = now;
+      // Reports live in separate PostgreSQL rows. Retain this one bit in the
+      // ledger so admission can decide reuse without reading the report table.
+      if (safeReport?.pages?.[0]?.status === 'unavailable') job.homepageUnavailable = true;
       job.report = safeReport;
       delete job.leaseToken;
       delete job.leaseExpiresAt;

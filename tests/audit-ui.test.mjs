@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { sampleAuditReport } from '../src/data/audit-example.mjs';
 
 const source = readFileSync(new URL('../src/scripts/website-audit.ts', import.meta.url), 'utf8');
 const script = ts.transpileModule(source, {
@@ -38,7 +39,7 @@ class Element {
 }
 
 const selectors = [
-  '[data-audit-form]', '[data-audit-submit]', '[data-audit-availability]', '[data-audit-error]', '#audit-url',
+  '[data-audit-example]', '[data-audit-form]', '[data-audit-submit]', '[data-audit-availability]', '[data-audit-error]', '#audit-url',
   '[data-audit-progress]', '#audit-progress-title', '[data-audit-progress-text]', '[data-audit-resume]',
   '[data-audit-resume-text]', '[data-audit-check-again]', '[data-audit-report]', '#audit-report-title',
   '[data-audit-email-form]', '[data-audit-email-submit]', '[data-audit-email-status]', '[data-audit-email-error]',
@@ -46,7 +47,7 @@ const selectors = [
   '[data-report-kind]', '[data-report-demo]', '[data-report-context]', '[data-report-score]',
   '[data-report-score-caption]', '[data-report-categories]', '[data-report-fixes]', '[data-report-checks]',
   '[data-report-pages]', '[data-report-limitations]', '[data-report-delivery-note]',
-  '#audit-service', '#audit-area', '[data-audit-fixture]', '[data-report-local]',
+  '#wa-website', '#audit-service', '#audit-area', '[data-audit-fixture]', '[data-report-local]',
   '[data-audit-local-banner]', '[data-audit-fixture-field]', '[data-audit-form-title]',
   '[data-audit-form-copy]', '[data-audit-intro-note]', '[data-audit-url-label]', '#audit-url-help',
   '#audit-email-title', '[data-audit-email-label]', '#audit-email', '[data-audit-marketing-field]',
@@ -65,6 +66,7 @@ const response = (data, { status = 200, retryAfter } = {}) => ({
 
 function setup({ enabled = false, reportEnabled = true, reportLink, config, configurationResponse, hostname = 'agency.example', handle = () => response({}) } = {}) {
   const elements = new Map(selectors.map(selector => [selector, new Element()]));
+  elements.get('[data-audit-example]').textContent = JSON.stringify(sampleAuditReport);
   const app = new Element(); app.querySelector = selector => elements.get(selector) ?? null;
   const document = { querySelector: selector => selector === '[data-website-audit]' ? app : null,
     createElement: tag => new Element(tag), head: new Element('head') };
@@ -121,7 +123,7 @@ async function scan(ui) {
 }
 
 function completeReport(ui, overrides = {}) {
-  return { ...structuredClone(ui.exports.sampleAuditReport), url: 'https://real.example/', generatedAt: '2026-11-05T12:00:00Z', ...overrides };
+  return { ...structuredClone(sampleAuditReport), url: 'https://real.example/', generatedAt: '2026-11-05T12:00:00Z', ...overrides };
 }
 
 test('homepage input accepts a bare domain and rejects credential-bearing or non-HTTP URLs', () => {
@@ -202,7 +204,7 @@ test('disabled setup offers a fixed fictional sample without submitting or colle
   const ui = setup(); await drain();
   assert.equal(ui.get('[data-audit-form]').hidden, true);
   assert.equal(ui.get('[data-audit-submit]').disabled, true);
-  assert.match(ui.get('[data-audit-availability]').textContent, /not available/);
+  assert.match(ui.get('[data-audit-availability]').textContent, /temporarily unavailable/);
   await ui.get('[data-audit-form]').dispatch('submit');
   await ui.get('[data-audit-sample]').dispatch('click');
   assert.equal(ui.requests.length, 1);
@@ -263,38 +265,40 @@ test('expired report links stop polling and same-tab private links are consumed 
   assert.equal(ui.requests.length, 2);
 });
 
-test('static production preview explains the hold before the disabled inputs and promises no delivery', () => {
+test('audit form starts with a URL and leaves the personal review separate', () => {
   const page = readFileSync(new URL('../src/pages/website-audit.astro', import.meta.url), 'utf8');
-  assert.match(page, /description="Explore a fictional restoration website audit[^"\n]*Live scanning is not available yet\."/);
-  assert.match(page, /data-audit-form-title>Preview the website audit\.<\/h2>/);
-  assert.match(page, /data-audit-intro-note>Preview only\. No website is scanned and no email is collected\./);
-  const availability = page.match(/<p\b[^>]*data-audit-availability[^>]*>([^<]+)<\/p>/)?.[0];
-  assert.ok(availability);
-  assert.ok(page.indexOf(availability) < page.indexOf('<form data-audit-form'), 'hold is visible before the form, including on mobile');
-  assert.match(availability, /No website will be scanned and no email address is collected/);
-  assert.match(availability, /Live scanning and email delivery are not available yet/);
-  assert.match(page, /data-audit-form aria-describedby="audit-availability"/);
-  for (const id of ['audit-url', 'audit-service', 'audit-area']) {
-    assert.match(page.match(new RegExp(`<(?:input|select)\\b[^>]*id="${id}"[^>]*>`))?.[0] ?? '', /\sdisabled(?:\s|\/?>)/);
-  }
-  assert.match(page, /data-audit-submit disabled><span>Live scanning unavailable<\/span>/);
-  assert.match(page, /data-audit-sample>Explore the fictional sample /);
-  assert.match(page, /id="audit-email-title">About report delivery\.<\/h3>/);
+  assert.match(page, /description="Check your restoration homepage[^"\n]*without entering an email\."/);
+  assert.match(page, /data-audit-form-title>Scan your homepage\.<\/h2>/);
+  assert.match(page, /data-audit-intro-note>See your results here\. No email required\./);
+  assert.doesNotMatch(page, /<textarea|type="file"|data-snapshot|paste your homepage|HTML file/i);
+  const form = page.match(/<form data-audit-form[\s\S]+?<\/form>/)?.[0];
+  assert.match(form, /id="audit-url"[^>]*inputmode="url"/);
+  assert.doesNotMatch(form, /type="email"|data-netlify/);
+  assert.equal((form.match(/data-audit-detail hidden/g)||[]).length, 2);
+  assert.match(form, /data-audit-submit disabled><span>Scan my website<\/span>/);
+  assert.equal((form.match(/\sdisabled\b/g)||[]).length, 4);
+  assert.ok(page.indexOf("data-website-review") > page.indexOf("data-report-fixes"));
+  assert.match(page, /data-audit-sample>View a sample report /);
 });
 
-test('pending, disabled, incomplete live config, and failed setup all retain honest preview copy', async () => {
+test('pending, disabled, incomplete and failed configurations cannot start remote work', async () => {
   let finishConfiguration;
   const pending = setup({ configurationResponse: new Promise(resolve => { finishConfiguration = resolve; }) });
   for (const ui of [pending, setup(),
     setup({ config: { enabled: true, reportEnabled: true, mode: 'live' } }),
+    setup({ config: { enabled: true, reportEnabled: true, mode: 'homepage' } }),
     setup({ config: { enabled: false, reportEnabled: true, mode: 'live', botSiteKey: 'public-key' } }),
     setup({ configurationResponse: response({ message: 'Service unavailable' }, { status: 503 }) })]) {
     await drain();
-    assert.equal(ui.get('[data-audit-form-title]').textContent, 'Preview the website audit.');
-    assert.match(ui.get('[data-audit-form-copy]').textContent, /fictional report/);
-    assert.match(ui.get('[data-audit-intro-note]').textContent, /No website is scanned and no email is collected/);
-    assert.match(ui.get('[data-audit-availability]').textContent, /No website will be scanned and no email address is collected/);
-    assert.equal(ui.get('[data-audit-submit]').firstElementChild.textContent, 'Live scanning unavailable');
+    if (ui === pending) {
+      assert.equal(ui.get('[data-audit-form-title]').textContent, 'Scan your homepage.');
+      assert.match(ui.get('[data-audit-availability]').textContent, /Connecting/);
+    } else {
+      assert.equal(ui.get('[data-audit-form-title]').textContent, 'See a sample report.');
+      assert.match(ui.get('[data-audit-availability]').textContent, /temporarily unavailable/);
+      assert.equal(ui.get('[data-audit-form]').hidden, true);
+    }
+    assert.match(ui.get('[data-audit-intro-note]').textContent, /No email required/);
     assert.equal(ui.get('[data-audit-submit]').disabled, true);
     for (const selector of ['#audit-url', '#audit-service', '#audit-area']) assert.equal(ui.get(selector).disabled, true);
     await ui.get('[data-audit-form]').dispatch('submit');
@@ -303,12 +307,72 @@ test('pending, disabled, incomplete live config, and failed setup all retain hon
   finishConfiguration(response({ enabled: false, reportEnabled: false, mode: 'disabled' })); await drain();
 });
 
+const homepageConfig = { enabled: true, reportEnabled: false, mode: 'homepage' };
+test('URL alone runs a full homepage check and prefills only the separate optional review', async () => {
+  const url = 'https://your-restoration.com/';
+  const ui = setup({ config: homepageConfig, handle: (endpoint, options) => {
+    if (endpoint.endsWith('?challenge=1')) return response({ token: 'once' });
+    assert.equal(options.headers['X-Audit-Token'], 'once');
+    assert.deepEqual(JSON.parse(options.body), { url });
+    return response({ status: 'complete', report: completeReport(ui, { url, pages: [{ url, status: 'checked' }] }) });
+  } });
+  await drain();
+  ui.get('[data-audit-form]').fields.clear();
+  ui.get('#audit-url').value = 'your-restoration.com/blog?param=private#details';
+  assert.equal(ui.get('[data-audit-form]').hidden, false);
+  assert.equal(ui.get('[data-audit-submit]').disabled, false);
+  assert.equal(ui.get('#audit-service').disabled, true);
+  assert.equal(ui.get('#audit-area').disabled, true);
+  assert.equal(ui.get('#wa-website').value, '');
+  await ui.get('[data-audit-form]').dispatch('submit');
+  assert.equal(ui.widgets.size, 0);
+  assert.equal(ui.requests.length, 3);
+  assert.equal(ui.get('#audit-report-title').textContent, 'Your homepage audit.');
+  assert.equal(ui.get('[data-audit-email-form]').hidden, true);
+  assert.equal(ui.get('#wa-website').value, 'https://your-restoration.com');
+  assert.equal(ui.get('[data-audit-submit]').disabled, false);
+  assert.equal(ui.get('[data-audit-submit]').firstElementChild.textContent, 'Scan my website');
+  await ui.get('[data-audit-form]').dispatch('submit');
+  assert.equal(ui.requests.length, 3, 'immediate repeat is served from this tab');
+  ui.get('#audit-url').value = 'bad new input';
+  await ui.get('#audit-url').dispatch('input');
+  assert.equal(ui.get('[data-audit-report]').hidden, true);
+  assert.equal(ui.get('#wa-website').value, '');
+  await ui.get('[data-audit-form]').dispatch('submit');
+  assert.equal(ui.requests.length, 3);
+  assert.equal(ui.get('[data-audit-report]').hidden, true);
+});
+
+test('a blocked homepage never receives a fictional score and the address can be corrected', async () => {
+  const ui = setup({ config: homepageConfig, handle: path => path.endsWith('?challenge=1')
+    ? response({token:'once'}) : response({code:'UNAVAILABLE',error:'Please check the homepage address.'},{status:422}) });
+  await drain();
+  await ui.get('[data-audit-form]').dispatch('submit');
+  assert.match(ui.get('[data-audit-error]').textContent, /check the homepage/);
+  assert.equal(ui.get('[data-audit-report]').hidden, true);
+  assert.equal(ui.get('[data-audit-submit]').disabled, false);
+  assert.equal(ui.get('#audit-url').readOnly, false);
+  assert.equal(ui.requests.length, 3);
+});
+
+test('opening a sample while a ticket is pending cancels the scan before any URL leaves', async () => {
+  let resolve;
+  const ui = setup({ config: homepageConfig, handle: () => new Promise(r => {resolve = r;}) });
+  await drain();
+  const post = ui.get('[data-audit-form]').dispatch('submit');
+  await drain();
+  await ui.get('[data-audit-sample]').dispatch('click');
+  resolve(response({ token:'late' })); await post;
+  assert.equal(ui.requests.length, 2);
+  assert.equal(ui.get('#audit-report-title').textContent, 'Sample website snapshot.');
+});
+
 test('working scan copy and fields are restored only after confirmed live configuration', async () => {
   let finishConfiguration, ui;
   ui = setup({ configurationResponse: new Promise(resolve => { finishConfiguration = resolve; }), handle: () => response({
     jobId: 'job_live', accessToken: 'live_token', status: 'complete', report: completeReport(ui),
   }) });
-  assert.equal(ui.get('[data-audit-submit]').firstElementChild.textContent, 'Live scanning unavailable');
+  assert.equal(ui.get('[data-audit-submit]').firstElementChild.textContent, 'Scan my website');
   finishConfiguration(response({ enabled: true, reportEnabled: true, mode: 'live', botSiteKey: 'public-key' })); await drain();
   assert.equal(ui.get('[data-audit-form-title]').textContent, 'Start with your homepage.');
   assert.equal(ui.get('[data-audit-form]').hidden, false);

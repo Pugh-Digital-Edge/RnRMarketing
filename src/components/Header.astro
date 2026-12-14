@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { ArrowUpRight, ChevronDown, Menu, Phone, X } from '@lucide/astro';
+import { ArrowUpRight, ChevronDown, Phone } from '@lucide/astro';
 import CustomChat from './CustomChat.astro';
 import logo from '@assets/images/svg/rr-marketing-logo.svg';
 import client from '@data/client.json';
@@ -30,7 +30,9 @@ const links = [
       <img src={logo.src} alt={client.name} width="600" height="200" />
     </a>
     <button type="button" class="cs-toggle" aria-expanded="false" aria-controls="main-links" aria-label="Open menu">
-      <Menu aria-hidden="true" /><X aria-hidden="true" />
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 5h16 M4 12h16 M4 19h16" data-close="M18 6L6 18 M6 6L18 18" />
+      </svg>
     </button>
     <nav id="main-links" class="cs-nav" aria-label="Main">
       {links.map(link => link.children ? (
@@ -84,7 +86,6 @@ const links = [
     .masthead { gap: .5rem; }
     .brand { width: clamp(9.8rem, 43vw, 12rem); }
     .cs-toggle { display: flex; order: 3; width: 44px; justify-content: center; background: var(--primaryDark); color: white; border-radius: var(--radiusS); }
-    .cs-toggle[aria-expanded="false"] svg + svg, .cs-toggle[aria-expanded="true"] svg:first-child { display: none; }
     .actions { margin-left: auto; gap: 1rem; }
     .call { justify-content: center; min-width: 44px; }
     nav { position: absolute; inset: 100% 0 auto; display: none; align-items: stretch; flex-direction: column; gap: 0; padding: 1rem var(--gutter) 2rem; background: white; max-height: calc(100dvh - var(--masthead)); overflow-y: auto; overscroll-behavior: contain; box-shadow: var(--shadowM); }

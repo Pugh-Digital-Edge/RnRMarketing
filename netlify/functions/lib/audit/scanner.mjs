@@ -2,7 +2,8 @@ import http from 'node:http';
 import https from 'node:https';
 import { lookup as dnsLookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
-import { inspectHtml, analyzeWebsite } from './analyze.mjs';
+import { getDomain } from 'tldts';
+import { inspectHtml, analyzeHomepage, analyzeWebsite } from './analyze.mjs';
 
 // These are hard ceilings, including when dependency injection is used in tests.
 export const SCAN_LIMITS = Object.freeze({
@@ -13,6 +14,14 @@ export const SCAN_LIMITS = Object.freeze({
   maxTotalBytes: 1_500_000,
   requestTimeoutMs: 4_000,
   totalTimeoutMs: 15_000,
+});
+
+export const HOMEPAGE_LIMITS = Object.freeze({
+  ...SCAN_LIMITS,
+  maxPages: 1,
+  maxRequests: SCAN_LIMITS.maxRedirects + 1,
+  maxTotalBytes: SCAN_LIMITS.maxBytesPerPage,
+  totalTimeoutMs: 10_000,
 });
 
 class ScanError extends Error {
@@ -97,7 +106,8 @@ async function resolvePinned(url, ctx, timeoutMs) {
     }
     // This exact address, rather than a subsequent resolver answer, is used for
     // the connection. The hostname remains intact for Host and TLS validation.
-    const selected = { address: answers[0].address, family: Number(answers[0].family) };
+    const address = answers.find(answer => Number(answer.family) === 4) || answers[0];
+    const selected = { address: address.address, family: Number(address.family) };
     return (hostname, options, callback) => {
       if (typeof options === 'function') { callback = options; options = {}; }
       if (hostname !== url.hostname) return callback(new ScanError('Unexpected DNS hostname.', 'UNSAFE_DESTINATION'));
@@ -170,6 +180,10 @@ async function requestDocument(url, ctx) {
           return;
         }
         if (status < 200 || status >= 300) return fail(new ScanError(`The page returned HTTP ${Number.isInteger(status) ? status : 'an error'}.`));
+        if (status === 204 || status === 205) return fail(new ScanError('The server returned no page content.'));
+        if (ctx.homepageOnly && (status !== 200 || header(response.headers, 'content-range'))) {
+          return fail(new ScanError('The server did not return a complete homepage.'));
+        }
         if (!/^(?:text\/html|application\/xhtml\+xml)(?:\s*;|\s*$)/i.test(header(response.headers, 'content-type'))) return fail(new ScanError('The page did not return an HTML document.'));
         const encoding = header(response.headers, 'content-encoding').trim().toLowerCase();
         if (encoding && encoding !== 'identity') return fail(new ScanError('The server returned compressed content despite an HTML-only identity request.'));
@@ -202,6 +216,46 @@ function sameSiteRedirect(raw, current, root, allowUpgrade) {
   return next;
 }
 
+// A homepage check never follows a path, query, fragment or arbitrary subdomain.
+// Only an HTTPS upgrade or the registrable domain's exact www counterpart is
+// eligible. Shared hosting suffixes cannot be used to change tenants.
+function homepageRedirect(raw, current, root) {
+  const next = validateUrl(raw, current);
+  const denied = () => new ScanError('The redirect left the public homepage. Check the final address in your browser.', 'REDIRECT_SCOPE');
+  if (!/^(?:https:)?\/\/[^/?#]+\/?$/i.test(raw) || next.protocol !== 'https:' || next.pathname !== '/' || next.search) throw denied();
+  if (next.hostname !== root.hostname) {
+    const domain = getDomain(root.hostname, { allowPrivateDomains: true });
+    if (!domain || domain !== getDomain(root.hostname) || domain !== getDomain(next.hostname, { allowPrivateDomains: true })) throw denied();
+    const pair = [domain, 'www.' + domain];
+    if (!pair.includes(root.hostname) || !pair.includes(next.hostname)) throw denied();
+  }
+  return next;
+}
+
+function looksBlocked(facts, headers) {
+  const title = facts.title.trim();
+  const opening = facts.body.slice(0, 400);
+  // A phone number at the top of a US homepage can start with 404 or 503.
+  const status = /^(?:error (?:403|404|429|503)\b|(?:403|404|429|503)(?:$| *[-:|–—]? *(?:forbidden|(?:page )?not found|too many requests|service unavailable|error)\b))/i;
+  const blocked = /^(?:access denied|request (?:blocked|rejected)|forbidden|page not found|service unavailable|just a moment|attention required|security check|checking your browser|are you (?:a )?(?:human|robot)|verify (?:that )?you(?:'re| are) (?:a )?human|site (?:under construction|coming soon)|under maintenance)\b/i;
+  return /^challenge$/i.test(header(headers, 'cf-mitigated')) || [title, opening].some(value => blocked.test(value) || status.test(value)) ||
+    /\b(?:enable javascript and cookies to continue|checking (?:if )?your browser before accessing|verify (?:that )?you(?:'re| are) (?:a )?human|sorry, you have been blocked|performing security verification|you need to enable javascript to run this app)\b/i.test(opening);
+}
+
+// Bound tokenization work before parsing a remote homepage. A byte limit alone
+// still permits very large tag counts or a single huge list of attributes.
+function checkHomepageSource(html) {
+  if (html.includes('\0') || /^\s*(?:%PDF-|PK\x03\x04|GIF8[79]a)/.test(html)) {
+    throw new ScanError('The server did not return readable homepage HTML.');
+  }
+  let tags = 0;
+  for (const [tag] of html.matchAll(/<[a-z][^<>]*/gi)) {
+    if (++tags > 20_000 || (tag.length > 1024 && tag.split(/\s+/, 1026).length > 1025)) {
+      throw new ScanError('This homepage is too complex for the automatic check.');
+    }
+  }
+}
+
 function decodePath(path) {
   try {
     // Reject encoded separators and remaining percent signs rather than guess
@@ -222,11 +276,21 @@ async function readPage(initial, root, ctx, allowUpgrade = false) {
     const result = await requestDocument(url, ctx);
     if (result.redirect !== undefined) {
       if (!result.redirect || redirects === ctx.limits.maxRedirects) throw new ScanError('The redirect limit was reached.');
-      url = sameSiteRedirect(result.redirect, url, root, allowUpgrade);
+      url = ctx.homepageOnly ? homepageRedirect(result.redirect, url, root) : sameSiteRedirect(result.redirect, url, root, allowUpgrade);
       continue;
     }
-    const facts = inspectHtml(result.html, result.headers);
+    if (ctx.homepageOnly) checkHomepageSource(result.html);
+    const facts = inspectHtml(result.html, result.headers, ctx.homepageOnly ? 128 : undefined);
     budget(ctx);
+    // A successful HTTP response can still be a blank document or an
+    // application shell. Treat it as missing evidence, including on subpages.
+    const placeholder = /^(?:loading(?: (?:page|site|app|website))?|please wait|(?:please )?enable javascript(?: to (?:continue|run this app|view this (?:page|site|website)))?|javascript is required)[.!…\s]*$/i;
+    if (!/[\p{L}\p{N}]/u.test(facts.body) || placeholder.test(facts.body)) {
+      throw new ScanError('No readable page text was available in the HTML. The page may require JavaScript.');
+    }
+    if (ctx.homepageOnly && looksBlocked(facts, result.headers)) {
+      throw new ScanError('The website returned a verification or error page instead of a readable homepage.');
+    }
     return { url: url.href, status: 'checked', facts };
   }
   throw new ScanError('The redirect limit was reached.');
@@ -260,12 +324,13 @@ function candidates(homepage, ctx) {
  * Dependency injection is server-side/test-only. No dependency or limit is read
  * from HTTP input. Requests never execute JS, fetch subresources or submit forms.
  */
-export async function scanWebsite(input, dependencies = {}) {
-  const target = normalizeTarget(input?.url);
-  const limits = Object.fromEntries(Object.entries(SCAN_LIMITS).map(([key, maximum]) => [key,
+function scanContext(dependencies, homepageOnly) {
+  const ceiling = homepageOnly ? HOMEPAGE_LIMITS : SCAN_LIMITS;
+  const limits = Object.fromEntries(Object.entries(ceiling).map(([key, maximum]) => [key,
     Number.isFinite(dependencies.limits?.[key]) ? Math.max(1, Math.min(maximum, Math.floor(dependencies.limits[key]))) : maximum,
   ]));
-  const ctx = {
+  return {
+    homepageOnly,
     limits,
     lookup: dependencies.lookup || dnsLookup,
     request: dependencies.request || ((options, callback) => (options.protocol === 'https:' ? https : http).request(options, callback)),
@@ -273,6 +338,29 @@ export async function scanWebsite(input, dependencies = {}) {
     requests: 0,
     bytes: 0,
   };
+}
+
+/** One public homepage only. Never schedule a crawl or follow links in its HTML. */
+export async function scanHomepage(url, dependencies = {}) {
+  const ctx = scanContext(dependencies, true);
+  const target = normalizeTarget(url);
+  const root = new URL(target);
+  if (!getDomain(root.hostname, { allowPrivateDomains: true })) throw invalidTarget();
+  const generatedAt = () => new Date(dependencies.now ? dependencies.now() : Date.now()).toISOString();
+  try {
+    const page = await readPage(root, root, ctx);
+    const report = analyzeHomepage(page, generatedAt());
+    budget(ctx);
+    return report;
+  } catch (error) {
+    const reason = error instanceof ScanError ? error.message : 'The homepage could not be read.';
+    return analyzeHomepage({ url: target, status: 'unavailable', reason }, generatedAt());
+  }
+}
+
+export async function scanWebsite(input, dependencies = {}) {
+  const target = normalizeTarget(input?.url);
+  const ctx = scanContext(dependencies, false);
   const root = new URL(target);
   const pages = [];
   let homepage;

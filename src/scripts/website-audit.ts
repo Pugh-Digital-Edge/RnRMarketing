@@ -7,7 +7,7 @@ export type AuditReport = { version: 1; url: string; service: string; area: stri
 type Job = { jobId: string; accessToken: string };
 type JobResponse = Partial<Job> & { status?: "queued" | "running" | "complete" | "failed"; cached?: boolean; report?: unknown; message?: string; error?: string };
 type Fixture = { url: string; label: string; service: string; area: string };
-type Config = { enabled: boolean; reportEnabled: boolean; botSiteKey?: string; mode: "disabled" | "live" | "local"; localPreview?: boolean; fixtures?: Fixture[]; csrfToken?: string; message?: string };
+type Config = { enabled: boolean; reportEnabled: boolean; botSiteKey?: string; mode: "disabled" | "live" | "local" | "homepage"; localPreview?: boolean; fixtures?: Fixture[]; csrfToken?: string; message?: string };
 type BotOptions = { sitekey: string; action: string; size: string; callback: (token: string) => void; "expired-callback": () => void; "timeout-callback": () => void; "error-callback": () => void };
 type BotAPI = { render: (container: HTMLElement, options: BotOptions) => string; reset: (id: string) => void; remove?: (id: string) => void };
 type AuditWindow = Window & { turnstile?: BotAPI; rrAuditBotReady?: () => void; rrAuditReportLink?: { jobId: string; accessToken: string } };
@@ -17,7 +17,7 @@ const REPORT_ENDPOINT = "/.netlify/functions/audit-report";
 const MAX_POLL_ATTEMPTS = 24;
 const POLL_DEADLINE_MS = 120_000;
 const LOCAL_BOT_TOKEN = "local-preview";
-const PUBLIC_PREVIEW_NOTICE = "Preview only. No website will be scanned and no email address is collected. Live scanning and email delivery are not available yet.";
+const PUBLIC_PREVIEW_NOTICE = "The scanner is temporarily unavailable. Try again shortly, see a sample or request a personal review below.";
 
 /** A server flag alone must never enable the local bypass on a public hostname. */
 export function isTrustedLocalPreview(hostname: string, value: unknown): boolean {
@@ -91,37 +91,6 @@ export function parseAuditReport(value: unknown): AuditReport {
     limitations: arrayValue(report.limitations, 20).map(item => stringValue(item, 1600)),
   };
 }
-
-/** Intentionally fixed fictional content: never substituted with visitor input. */
-export const sampleAuditReport: AuditReport = {
-  version: 1, url: "https://example.test/", service: "water damage restoration", area: "Example City, FL", generatedAt: "", score: 69,
-  categories: [
-    { id: "mobile-contact", label: "Mobile contact HTML", score: 50, summary: "1 of 2 checked HTML signals passed. 1 could not be checked." },
-    { id: "service-location", label: "Service & location clarity", score: 50, summary: "1 of 2 checked HTML signals passed." },
-    { id: "trust", label: "Visible trust cues", score: 100, summary: "1 of 1 checked HTML signals passed. 1 could not be checked." },
-    { id: "search-technical", label: "Basic search signals", score: 75, summary: "3 of 4 checked HTML signals passed." },
-  ],
-  checks: [
-    { id: "tap-to-call", category: "mobile-contact", label: "Telephone link present", status: "fail", evidence: [{ url: "https://example.test/", text: "Fictional HTML includes a phone number as plain text, with no tel: link." }], recommendation: "Make the published business phone number a tel: link so a visitor can open their calling app." },
-    { id: "viewport", category: "mobile-contact", label: "Device-width viewport declared", status: "pass", evidence: [{ url: "https://example.test/", text: "Fictional HTML contains a viewport meta tag with width=device-width." }], recommendation: "This HTML signal is present. A real-device review is still needed to assess the mobile experience." },
-    { id: "contact-route", category: "mobile-contact", label: "Contact route present", status: "unknown", evidence: [{ url: "https://example.test/contact/", text: "The contact page is intentionally unavailable in this fictional example." }], recommendation: "Review the contact route manually; this report cannot judge a page it did not inspect." },
-    { id: "service-clarity", category: "service-location", label: "Selected service named in page text", status: "pass", evidence: [{ url: "https://example.test/", text: "Fictional homepage heading: Water Damage Restoration." }], recommendation: "Keep the service description specific and useful for property owners." },
-    { id: "area-clarity", category: "service-location", label: "Selected area named in page text", status: "fail", evidence: [{ url: "https://example.test/", text: "Example City is not named in this fictional homepage text." }], recommendation: "State the actual city or service area in useful page text. Confirm the business truly serves that area before adding it." },
-    { id: "company-information", category: "trust", label: "Company information present", status: "pass", evidence: [{ url: "https://example.test/", text: "Fictional homepage includes an About Our Team section." }], recommendation: "Keep company information accurate. Text presence does not independently verify business identity." },
-    { id: "trust-cues", category: "trust", label: "Trust wording present", status: "unknown", evidence: [{ url: "https://example.test/contact/", text: "Some sample page HTML is unavailable, so trust wording cannot be fully checked." }], recommendation: "Review the site's credentials, experience, and customer evidence manually; verify accuracy before publication." },
-    { id: "https", category: "search-technical", label: "Homepage served over HTTPS", status: "pass", evidence: [{ url: "https://example.test/", text: "The fictional homepage address uses HTTPS." }], recommendation: "An HTTPS connection is one signal; it is not a full security assessment." },
-    { id: "page-title", category: "search-technical", label: "Homepage title present", status: "fail", evidence: [{ url: "https://example.test/", text: "The fictional homepage HTML has no nonempty title element." }], recommendation: "Give the homepage a clear, accurate title identifying the business and primary offering." },
-    { id: "primary-heading", category: "search-technical", label: "Homepage primary heading present", status: "pass", evidence: [{ url: "https://example.test/", text: "Fictional HTML H1: Water Damage Restoration." }], recommendation: "Keep the heading clear and useful. Its visual presentation is unverified." },
-    { id: "indexing-directive", category: "search-technical", label: "No homepage noindex directive observed", status: "pass", evidence: [{ url: "https://example.test/", text: "No noindex directive is included in the fictional homepage metadata." }], recommendation: "Verify actual indexing with the owner's search data; this HTML signal does not establish visibility." },
-  ],
-  fixes: [
-    { title: "Make the phone number a direct next step.", why: "A property owner dealing with water damage needs a clear way to reach your team.", action: "Add a tel: link to the existing business number and use clear emergency-contact wording where it accurately reflects your availability.", evidence: [{ url: "https://example.test/", text: "Sample finding: a plain-text phone number has no click-to-call link." }] },
-    { title: "Explain where your team works.", why: "Property owners need to know whether the business serves their area.", action: "If the business serves Example City, add useful, accurate service-area information to the homepage.", evidence: [{ url: "https://example.test/", text: "Sample finding: the selected service area is not named in the homepage text." }] },
-    { title: "Give the homepage a useful title.", why: "The document title helps identify the page in browser tabs and other contexts.", action: "Add a concise title that accurately identifies the business and its primary offering.", evidence: [{ url: "https://example.test/", text: "Sample finding: the homepage title element is empty or absent." }] },
-  ],
-  pages: [{ url: "https://example.test/", status: "checked" }, { url: "https://example.test/contact/", status: "unavailable", reason: "Intentionally unavailable in this fictional sample." }],
-  limitations: ["This entire report is fictional and demonstrates the format. No website was requested or scanned.", "An HTML check cannot establish whether a design looks good, works on a real mobile device, or converts visitors.", "Rankings, Google Business Profile, analytics, Core Web Vitals, and lead quality are not measured.", "Unknown checks are excluded from scoring. A limited set of public pages does not represent every page on a website."],
-};
 
 class AuditRequestError extends Error {
   constructor(message: string, public retryAfter = 0, public status = 0, public code = "") { super(message); }
@@ -212,11 +181,26 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   };
   const showError = (element: HTMLElement, message = "") => { element.textContent = message; element.hidden = !message; };
   const localMode = () => config.mode === "local";
+  const homepageMode = () => config.mode === "homepage";
+  // Keep one result for repeat clicks in this tab. No browser storage or analytics.
+  let lastScan: { url: string; report: AuditReport; expires: number } | undefined;
+  const reviewWebsite = app.querySelector<HTMLInputElement>("#wa-website");
+  let prefilledWebsite = "";
+  const offerReview = (url: string) => {
+    if (!reviewWebsite || (reviewWebsite.value && reviewWebsite.value !== prefilledWebsite)) return;
+    prefilledWebsite = new URL(url).origin;
+    reviewWebsite.value = prefilledWebsite;
+  };
   const postHeaders = (): Record<string, string> => ({ "Content-Type": "application/json", ...(localMode() && config.csrfToken ? { "X-Audit-Preview-CSRF": config.csrfToken } : {}) });
   const selectedFixture = () => config.fixtures?.[Number(fixtureInput.value)];
   const updateButtons = () => {
     sampleButton.disabled = emailBusy;
-    scanButton.disabled = !config.enabled || !scanToken || scanBusy || emailBusy || Date.now() < scanReadyAt || (localMode() && !selectedFixture());
+    if (homepageMode()) {
+      scanButton.setAttribute("aria-busy", String(scanBusy));
+      scanButton.firstElementChild!.textContent = scanBusy ? "Scanning your homepage…" : "Scan my website";
+      urlInput.readOnly = scanBusy;
+    }
+    scanButton.disabled = !config.enabled || (!homepageMode() && !scanToken) || scanBusy || emailBusy || Date.now() < scanReadyAt || (localMode() && !selectedFixture());
     emailButton.disabled = showingSample || !job || !config.reportEnabled || !reportToken || emailBusy || emailDelivered || emailUnconfirmed || Date.now() < emailReadyAt;
     emailInput.disabled = emailBusy || emailUnconfirmed;
     consentInput.disabled = localMode() || emailBusy || emailUnconfirmed;
@@ -367,22 +351,23 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     app.dataset.hasEmail = String(!sample && config.reportEnabled);
     try { evidenceOrigin = new URL(report.url).origin; } catch { evidenceOrigin = ""; }
     reportPanel.hidden = false;
-    reportHeading.textContent = sample ? "Sample website snapshot." : localMode() ? "Local fixture website snapshot." : "Your website snapshot.";
+    reportHeading.textContent = sample ? "Sample website snapshot." : homepageMode() ? "Your homepage audit." : localMode() ? "Local fixture website snapshot." : "Your website snapshot.";
     get("#audit-email-title").textContent = sample || !config.reportEnabled ? "About report delivery." : localMode() ? "Keep a local report copy." : "Send the report to your inbox.";
-    get("[data-report-kind]").textContent = sample ? "Sample report / fictional website" : localMode() ? "Local fixture scan / actual HTML" : "Website audit / public HTML";
+    get("[data-report-kind]").textContent = sample ? "Sample report / fictional website" : homepageMode() ? "" : localMode() ? "Local fixture scan / actual HTML" : "Website audit / public HTML";
     get("[data-report-demo]").hidden = !sample;
     get("[data-report-local]").hidden = sample || !localMode();
     const date = report.generatedAt ? new Date(report.generatedAt) : null;
-    get("[data-report-context]").textContent = [report.url, `${report.service} · ${report.area}`, date && !Number.isNaN(date.valueOf()) ? `Checked ${date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}` : ""].filter(Boolean).join("\n");
+    get("[data-report-context]").textContent = [report.url, [report.service,report.area].filter(Boolean).join(" · "), date && !Number.isNaN(date.valueOf()) ? `Checked ${date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}` : ""].filter(Boolean).join("\n");
     get("[data-report-score]").textContent = report.score === null ? "—" : String(report.score);
     const checked = report.checks.filter(check => check.status !== "unknown").length;
     const unknown = report.checks.length - checked;
-    get("[data-report-score-caption]").textContent = report.score === null ? "Not enough evidence to score." : `${checked} checks assessed · ${unknown} unknown`;
+    get("[data-report-score-caption]").textContent = report.score === null ? "Not enough evidence to score." : unknown ? `${checked} checks assessed · ${unknown} unknown` : `${checked} checks assessed`;
     const categories = get("[data-report-categories]"); categories.replaceChildren();
     for (const category of report.categories) {
       const article = node("article", "", "wa-category");
       const heading = node("div", "", "wa-category-heading");
-      heading.append(node("h3", category.label), node("span", category.score === null ? "Unknown" : String(category.score), "wa-category-score"));
+      heading.append(node("h3", category.label));
+      heading.append(node("span", category.score === null ? "Unknown" : String(category.score), "wa-category-score"));
       const bar = node("div", "", "wa-category-bar"); bar.setAttribute("aria-hidden", "true");
       const fill = node("span"); fill.style.width = `${category.score ?? 0}%`; bar.append(fill);
       article.append(heading, node("p", category.summary), bar); categories.append(article);
@@ -415,7 +400,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     get("[data-report-delivery-note]").textContent = sample ? "Report delivery is unavailable for the sample. No email address is needed to explore it." : localMode() ? config.reportEnabled ? "Save this report to the local outbox to test the complete workflow. No email is sent and no HubSpot contact is created." : "Local report saving is not available in this setup. Your report is still available above." : config.reportEnabled ? "Get a copy of this report by email. Marketing updates are a separate, optional choice." : "Email delivery is not available in this setup. Your report is still available above.";
     if (!emailForm.hidden) resetBot("report");
     updateButtons();
-    if (!sample && config.reportEnabled) void mountBot("report");
+    if (!emailForm.hidden) void mountBot("report");
     focusReport();
   };
 
@@ -506,7 +491,9 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       pauseWithJob("Your scan may still be running. Check its status to return to your own report.", Math.max(0, resumeAt - Date.now()));
     } else { stopPolling(); job = null; resume.hidden = true; }
     showError(error);
-    renderReport(sampleAuditReport, true);
+    const example = get("[data-audit-example]").textContent;
+    try { renderReport(parseAuditReport(JSON.parse(example || "")), true); }
+    catch { showError(error, "The example couldn’t load. Please refresh this page."); }
   });
   stopButton.addEventListener("click", () => {
     pauseWithJob("Automatic status checks are paused. Your scan may continue on the server. Check again when you are ready.");
@@ -530,11 +517,19 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     showError(error); urlInput.removeAttribute("aria-invalid"); urlInput.removeAttribute("aria-errormessage"); updateButtons();
   };
   fixtureInput.addEventListener("change", applyFixture);
-  urlInput.addEventListener("input", () => { urlInput.removeAttribute("aria-invalid"); urlInput.removeAttribute("aria-errormessage"); showError(error); });
+  urlInput.addEventListener("input", () => {
+    urlInput.removeAttribute("aria-invalid");
+    urlInput.removeAttribute("aria-errormessage");
+    showError(error);
+    if (!homepageMode()) return;
+    reportPanel.hidden = true;
+    if (reviewWebsite && reviewWebsite.value === prefilledWebsite) reviewWebsite.value = prefilledWebsite = "";
+    delete app.dataset.offerReview;
+  });
   areaInput.addEventListener("input", () => { areaInput.removeAttribute("aria-invalid"); areaInput.removeAttribute("aria-errormessage"); showError(error); });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (scanBusy || emailBusy || !config.enabled || !scanToken || Date.now() < scanReadyAt || !form.reportValidity()) return;
+    if (scanBusy || emailBusy || !config.enabled || (!homepageMode() && !scanToken) || Date.now() < scanReadyAt || !form.reportValidity()) return;
     let url: string;
     try {
       if (localMode()) {
@@ -546,12 +541,21 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     catch (cause) { showError(error, cause instanceof Error ? cause.message : "Enter a valid website URL."); urlInput.setAttribute("aria-invalid", "true"); urlInput.setAttribute("aria-errormessage", "audit-client-error"); error.id = "audit-client-error"; urlInput.focus(); return; }
     const values = new FormData(form);
     const area = String(values.get("area") || "").trim();
-    if (area.length < 2 || /@|https?:\/\//i.test(area)) {
+    if (!homepageMode() && (area.length < 2 || /@|https?:\/\//i.test(area))) {
       showError(error, "Enter your service city and state, such as Tampa, FL. Leave out email addresses and links.");
       areaInput.setAttribute("aria-invalid", "true");
       areaInput.setAttribute("aria-errormessage", "audit-client-error");
       areaInput.focus();
       return;
+    }
+    if (homepageMode()) {
+      offerReview(url);
+      app.dataset.offerReview = "true";
+      if (lastScan?.url === url && lastScan.expires > Date.now()) {
+        showError(error);
+        renderReport(lastScan.report, false);
+        return;
+      }
     }
     stopPolling(); job = null; scanBusy = true; showingSample = false; reportPanel.hidden = true; resume.hidden = true; resumeAt = 0; showError(error); clearDelivery(); emailForm.hidden = true;
     stopButton.hidden = true;
@@ -561,6 +565,32 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     const currentSequence = sequence;
     requestController = new AbortController();
     try {
+      if (homepageMode()) {
+        updateButtons();
+        progressTitle.textContent = "Checking your homepage";
+        progressText.textContent = "Looking for ways to call, service areas, customer proof and search details.";
+        const controller = requestController;
+        const ticket = await request<{ token: string }>(AUDIT_ENDPOINT + "?challenge=1",
+          { headers: { "X-Audit-Action": "homepage" } }, controller, 8000);
+        if (currentSequence !== sequence) return;
+        if (!ticket.data?.token || typeof ticket.data.token !== "string") throw new AuditRequestError(PUBLIC_PREVIEW_NOTICE);
+        const { data } = await request<JobResponse>(AUDIT_ENDPOINT, {
+          method: "POST", headers: { ...postHeaders(), "X-Audit-Token": ticket.data.token },
+          body: JSON.stringify({ url }),
+        }, controller);
+        if (currentSequence !== sequence) return;
+        if (data?.status !== "complete") throw new AuditRequestError(PUBLIC_PREVIEW_NOTICE);
+        const report = parseAuditReport(data.report);
+        const siteKey = (value: string) => new URL(value).hostname.replace(/^www\./, "");
+        if (siteKey(report.url) !== siteKey(url) || report.pages.length !== 1 ||
+            report.pages[0].status !== "checked" || report.score === null) {
+          throw new AuditRequestError("We couldn’t confirm a report for this homepage. Please check the address.");
+        }
+        lastScan = { url, report, expires: Date.now() + 300_000 };
+        stopPolling();
+        renderReport(report, false);
+        return;
+      }
       const { data, retryAfter } = await request<JobResponse>(AUDIT_ENDPOINT, { method: "POST", headers: postHeaders(), body: JSON.stringify({ url, service: String(values.get("service") || ""), area, botToken: token }) }, requestController);
       if (currentSequence !== sequence) return;
       if (typeof data?.jobId !== "string" || !/^[a-zA-Z0-9_-]{1,160}$/.test(data.jobId) || typeof data.accessToken !== "string" || !/^[a-zA-Z0-9._-]{1,1200}$/.test(data.accessToken)) throw new AuditRequestError("The scanner did not provide a job receipt. Please try again.");
@@ -578,8 +608,11 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       if (delay > 0) { scanReadyAt = Date.now() + delay; if (cooldownTimer !== undefined) window.clearTimeout(cooldownTimer); cooldownTimer = window.setTimeout(updateButtons, Math.min(delay, 2_147_483_647)); }
       if (job) pauseWithJob("A scan receipt was received, but its report could not be displayed. You can check the status again.", delay);
     } finally {
-      scanButton.firstElementChild!.textContent = localMode() ? "Scan fixture website" : config.enabled ? "Check my website" : "Live scanning unavailable";
-      resetBot("scan");
+      if (homepageMode()) updateButtons();
+      else {
+        scanButton.firstElementChild!.textContent = localMode() ? "Scan fixture website" : config.enabled ? "Check my website" : "Live scanning unavailable";
+        resetBot("scan");
+      }
     }
   });
   emailForm.addEventListener("submit", async (event) => {
@@ -626,7 +659,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   });
 
   const openPrivateReport = (reportLink: Job) => {
-    if (!config.enabled) { showError(error, "This report link cannot be opened while live scanning is unavailable. Try again when the service is available."); return; }
+    if (!config.enabled || homepageMode()) { showError(error, "This report link cannot be opened while live scanning is unavailable. Try again when the service is available."); return; }
     if (emailBusy) { showError(error, "A report request is in progress. Reopen your private link after it finishes."); return; }
     job = reportLink;
     showingSample = false;
@@ -646,17 +679,21 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     else openPrivateReport(link);
   });
   const loadConfiguration = async () => {
-    // Begin with the same held state as the static HTML, including failed config requests.
-    get("[data-audit-form-title]").textContent = "Preview the website audit.";
-    get("[data-audit-form-copy]").textContent = "See how a fictional report flags a phone number that visitors can read but can’t tap to call.";
-    get("[data-audit-intro-note]").textContent = "Preview only. No website is scanned and no email is collected.";
-    availability.textContent = PUBLIC_PREVIEW_NOTICE;
-    scanButton.firstElementChild!.textContent = "Live scanning unavailable";
+    get("[data-audit-form-title]").textContent = "Scan your homepage.";
+    get("[data-audit-form-copy]").textContent = "Enter your website address to see what could be costing you calls.";
+    get("[data-audit-intro-note]").textContent = "See your results here. No email required.";
+    availability.textContent = "Connecting to the scanner…";
+    scanButton.firstElementChild!.textContent = "Scan my website";
     urlInput.disabled = true; serviceInput.disabled = true; areaInput.disabled = true;
     updateButtons();
     try {
       const { data } = await request<Config>(AUDIT_ENDPOINT);
-      if (isTrustedLocalPreview(browser.location.hostname, data)) {
+      if (data?.enabled === true && data.mode === "homepage" && data.reportEnabled === false) {
+        config = { enabled: true, mode: "homepage", reportEnabled: false };
+        availability.textContent = "";
+        availability.hidden = true;
+        scanBot.hidden = true; reportBot.hidden = true;
+      } else if (isTrustedLocalPreview(browser.location.hostname, data)) {
         config = { enabled: true, reportEnabled: data.reportEnabled === true, mode: "local", localPreview: true, fixtures: previewFixtures(data.fixtures), csrfToken: stringValue(data.csrfToken, 500) };
         get("[data-audit-local-banner]").hidden = false;
         get("[data-audit-fixture-field]").hidden = false;
@@ -698,10 +735,31 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       if (config.enabled) {
         app.dataset.auditMode = config.mode;
         form.hidden = false;
-        urlInput.disabled = false; serviceInput.disabled = false; areaInput.disabled = false;
-        void mountBot("scan");
+        urlInput.disabled = false;
+        if (!homepageMode()) {
+          availability.hidden = false;
+          const coverage = app.querySelector<HTMLElement>("[data-coverage-note]");
+          if (coverage) coverage.textContent = "The scanner reads the homepage and up to four linked pages. Each finding shows the page and the evidence behind it.";
+          for (const field of [serviceInput, areaInput]) {
+            const wrapper = field.closest?.<HTMLElement>("[data-audit-detail]");
+            if (wrapper) wrapper.hidden = false;
+            field.disabled = false;
+          }
+          void mountBot("scan");
+        }
       }
-    } catch { availability.textContent = PUBLIC_PREVIEW_NOTICE; }
+    } catch {
+      config = { enabled: false, mode: "disabled", reportEnabled: false };
+      availability.textContent = PUBLIC_PREVIEW_NOTICE;
+    }
+    if (!config.enabled) {
+      app.dataset.auditMode = "disabled";
+      get("[data-audit-form-title]").textContent = "See a sample report.";
+      get("[data-audit-form-copy]").textContent = "See the checks and next steps for an example restoration company.";
+      form.hidden = true;
+      availability.hidden = false;
+      urlInput.disabled = serviceInput.disabled = areaInput.disabled = true;
+    }
     updateButtons();
     configurationReady = true;
     const reportLink = initialReportLink;

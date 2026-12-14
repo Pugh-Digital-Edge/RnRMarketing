@@ -173,6 +173,60 @@ test('cache hits bypass quota and budget and expire after 24 hours', async () =>
   assert.notEqual(fresh.job.id, first.job.id);
 });
 
+const retryWindow = 5 * 60_000;
+const unavailable = { version: 1, score: null, pages: [{ status: 'unavailable' }] };
+
+test('unreadable homepage results can be retried after five minutes without dropping the original report or double booking a retry', async () => {
+  const { store, advance } = memory();
+  const first = await store.submit(request('temporary'));
+  const lease = await store.claim(first.job.id);
+  await store.complete(first.job.id, unavailable, { leaseToken: lease.leaseToken, actualCostMicros: 100 });
+  advance(retryWindow - 1);
+  const hit = await store.submit(request('temporary'));
+  assert.equal(hit.cached, true);
+  assert.equal(hit.job.id, first.job.id);
+  advance(1);
+  const attempts = await Promise.all(Array.from({ length: 5 }, () => store.submit(request('temporary'))));
+  assert.equal(attempts.filter(entry => !entry.deduplicated).length, 1);
+  assert.equal(new Set(attempts.map(entry => entry.job.id)).size, 1);
+  assert.notEqual(attempts[0].job.id, first.job.id);
+  assert.deepEqual((await store.read(first.job.id)).report, unavailable);
+  assert.equal(Object.values(store.state.daily)[0].global, 2);
+  assert.equal(Object.values(store.state.daily)[0].reservedMicros, 200);
+  await finish(store, attempts[0]);
+  advance(retryWindow + 1);
+  assert.equal((await store.submit(request('temporary'))).job.report.score, 88);
+});
+
+test('a fresh retry still requires available quota and budget and respects shorter cache configurations', async () => {
+  for (const [overrides, denial] of [
+    [{ ipDaily: 1 }, 'IP_QUOTA'], [{ sessionDaily: 1 }, 'SESSION_QUOTA'], [{ globalDaily: 1 }, 'GLOBAL_QUOTA'],
+    [{ dailyBudgetMicros: 100 }, 'DAILY_BUDGET'], [{ monthlyBudgetMicros: 100 }, 'MONTHLY_BUDGET'],
+  ]) {
+    const { store, advance } = memory({ ...overrides, cacheMs: 60_000 });
+    const first = await store.submit(request('temporary'));
+    const lease = await store.claim(first.job.id);
+    await store.complete(first.job.id, unavailable, { leaseToken: lease.leaseToken, actualCostMicros: 100 });
+    advance(59_999);
+    assert.equal((await store.submit(request('temporary'))).cached, true);
+    advance(1);
+    await rejectsCode(store.submit(request('temporary')), denial);
+    assert.equal(Object.values(store.state.daily)[0].global, 1);
+    assert.equal(Object.values(store.state.daily)[0].reservedMicros, 100);
+  }
+});
+
+test('a partial report with a readable homepage still gets the full cache lifetime even without a score', async () => {
+  const { store, advance } = memory();
+  const first = await store.submit(request('partial'));
+  const lease = await store.claim(first.job.id);
+  await store.complete(first.job.id, { score: null, pages: [{ status: 'checked' }, { status: 'unavailable' }] }, { leaseToken: lease.leaseToken });
+  advance(DAY - 1);
+  assert.equal((await store.submit(request('partial'))).cached, true);
+  advance(1);
+  assert.equal((await store.submit(request('partial'))).cached, false);
+});
+
 test('daily counters reset without resetting the current monthly reservation', async () => {
   const { store, advance } = memory({ ipDaily: 1, sessionDaily: 1, dailyBudgetMicros: 100, monthlyBudgetMicros: 200 });
   await fail(store, await store.submit(request(1)));
@@ -646,6 +700,27 @@ test('PostgreSQL reports are atomic external rows while cache and read contracts
   assert.equal(cached.job.id, submitted.job.id);
   assert.deepEqual(cached.job.report, report);
   await rejectsCode(store.submit(request('fresh')), 'DAILY_BUDGET');
+});
+
+test('PostgreSQL admission remembers an unavailable homepage after the report is moved out of the control row', async () => {
+  const pool = new FakePool();
+  let now = START;
+  const open = () => new PostgresAuditStore({ pool, config: config(), clock: () => now });
+  const store = open();
+  const first = await store.submit(request('unavailable'));
+  const lease = await store.claim(first.job.id);
+  await store.complete(first.job.id, unavailable, { leaseToken: lease.leaseToken, actualCostMicros: 100 });
+  assert.equal(Object.hasOwn(pool.state.jobs[first.job.id], 'report'), false);
+  assert.equal(pool.state.jobs[first.job.id].homepageUnavailable, true);
+  now += retryWindow - 1;
+  const reopened = open();
+  assert.equal((await reopened.submit(request('unavailable'))).cached, true);
+  now++;
+  const next = await reopened.submit(request('unavailable'));
+  assert.equal(next.cached, false);
+  assert.notEqual(next.job.id, first.job.id);
+  assert.deepEqual((await reopened.read(first.job.id)).report, unavailable);
+  assert.equal(Object.values(pool.state.daily)[0].reservedMicros, 200);
 });
 
 test('PostgreSQL report write failures roll back the job and verified cost release together', async () => {

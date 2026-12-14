@@ -42,11 +42,38 @@ const numbers = [
   import { jobCost } from '../libs/job-cost.mjs';
 
   const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+
+  // SmoothUI Number Flow, adapted for currency. Only the new price is ever
+  // present in the live region. Align by cents when the dollar count changes.
+  function price(output: HTMLElement) {
+    let previous: number | null = null;
+    return (amount: number | null) => {
+      const value = amount === null ? '—' : usd.format(amount);
+      const old = output.textContent || '';
+      const from = previous;
+      previous = amount;
+      if (old === value) return;
+      if (!motion.matches || from === null || amount === null || value.length > 14) {
+        output.textContent = value;
+        return;
+      }
+      const digits = Array.from(value, (digit, index) => {
+        if (!/\d/.test(digit) || old[index + old.length - value.length] === digit) return digit;
+        const slot = document.createElement('span');
+        slot.textContent = digit;
+        slot.className = amount > from ? 'roll-up' : 'roll-down';
+        return slot;
+      });
+      output.replaceChildren(...digits);
+    };
+  }
+
   document.querySelectorAll<HTMLElement>('[data-cost-tool]').forEach(tool => {
     const controls = tool.querySelector<HTMLElement>('[data-cost-controls]')!;
     const fields = Array.from(tool.querySelectorAll<HTMLInputElement>('[data-amount]'));
-    const lead = tool.querySelector<HTMLElement>('[data-lead-cost]')!;
-    const job = tool.querySelector<HTMLElement>('[data-job-cost]')!;
+    const lead = price(tool.querySelector<HTMLElement>('[data-lead-cost]')!);
+    const job = price(tool.querySelector<HTMLElement>('[data-job-cost]')!);
     const summary = tool.querySelector<HTMLElement>('[data-cost-summary]')!;
     const error = tool.querySelector<HTMLElement>('#cost-error')!;
     const update = () => {
@@ -57,12 +84,13 @@ const numbers = [
       error.hidden = !invalid;
       error.textContent = result.error || (invalid ? 'Enter the campaign cost in dollars and cents.' : '');
       if (invalid || result.perLead === undefined) {
-        lead.textContent = job.textContent = '—';
+        lead(null);
+        job(null);
         summary.textContent = '';
         return;
       }
-      lead.textContent = usd.format(result.perLead);
-      job.textContent = result.perJob == null ? '—' : usd.format(result.perJob);
+      lead(result.perLead);
+      job(result.perJob ?? null);
       const example = fields.every(field => field.value === field.defaultValue);
       summary.textContent = bookings === 0
         ? 'No bookings yet. Add the first job to see what it cost to win.'
@@ -99,6 +127,10 @@ const numbers = [
   dt { color: white; font-size: .91rem; margin-bottom: .45rem; }
   dd { font-weight: 740; letter-spacing: -.04em; font-size: clamp(1.45rem, 2.7vw, 2.5rem); color: white; line-height: 1.12; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   dl div:last-child dd { color: var(--accent); }
+  dd { overflow: clip; }
+  dd :global(span) { display: inline-block; animation: roll .26s cubic-bezier(.22,1,.36,1); }
+  dd :global(.roll-down) { --from: -80%; }
+  @keyframes roll { from { opacity: .18; transform: translateY(var(--from, 80%)); } }
   .math [data-cost-summary] { margin: 1.2rem 0 0; overflow-wrap: anywhere; }
   @media(max-width: 58rem) { .shell { grid-template-columns: minmax(0,1fr); } }
   @media(max-width: 37rem) {
