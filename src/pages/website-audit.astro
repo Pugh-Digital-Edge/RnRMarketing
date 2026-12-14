@@ -1,6 +1,22 @@
 ---
 import BaseLayout from "src/layouts/BaseLayout.astro";
 import { bookingUrl } from "@data/booking.js";
+import { ArrowRight, CircleCheck, CircleQuestionMark, CircleMinus, Printer } from "@lucide/astro";
+import { sampleAuditReport } from "@scripts/website-audit";
+
+const previewChecks = [
+  { id: "service-clarity", label: "Water damage service" },
+  { id: "tap-to-call", label: "Tap-to-call link" },
+  { id: "contact-route", label: "Contact page" },
+].map(({ id, label }) => {
+  const status = sampleAuditReport.checks.find(check => check.id === id)?.status ?? "unknown";
+  const [Icon, result] = ({
+    pass: [CircleCheck, "Present"],
+    fail: [CircleMinus, "Missing"],
+    unknown: [CircleQuestionMark, "Unknown"],
+  } as const)[status];
+  return { label, status, Icon, result };
+});
 ---
 
 <BaseLayout
@@ -10,43 +26,51 @@ import { bookingUrl } from "@data/booking.js";
 >
   <script is:inline slot="before-tracking">
     (() => {
-      const fragment = new URLSearchParams(window.location.hash.slice(1));
-      if (!fragment.has('report') && !fragment.has('token')) return;
-      const jobId = fragment.get('report') || '';
-      const accessToken = fragment.get('token') || '';
-      // Remove private link credentials before analytics or third-party scripts run.
-      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
-      if (/^[a-zA-Z0-9_-]{1,160}$/.test(jobId) && /^[a-zA-Z0-9._-]{1,1200}$/.test(accessToken)) {
-        window.rrAuditReportLink = { jobId, accessToken };
-      }
+      const capturePrivateLink = () => {
+        const fragment = new URLSearchParams(window.location.hash.slice(1));
+        if (!fragment.has('report') && !fragment.has('token')) return;
+        const jobId = fragment.get('report') || '';
+        const accessToken = fragment.get('token') || '';
+        // Remove private credentials before tracking on initial and same-document visits.
+        window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+        if (/^[a-zA-Z0-9_-]{1,160}$/.test(jobId) && /^[a-zA-Z0-9._-]{1,1200}$/.test(accessToken)) {
+          window.rrAuditReportLink = { jobId, accessToken };
+        }
+      };
+      capturePrivateLink();
+      window.addEventListener?.('hashchange', capturePrivateLink);
     })();
   </script>
-  <div class="wa" data-website-audit>
-    <div class="wa-local-banner" data-audit-local-banner hidden role="status"><div class="wa-container"><strong>Local preview only.</strong> The scanner reads the included fixture websites. Reports are saved to a local outbox; no email is sent and no HubSpot contact is created. Public website scanning is unavailable in this mode.</div></div>
+  <div class="wa" data-website-audit data-audit-mode="preview">
+    <div class="wa-local-banner" data-audit-local-banner hidden role="status"><div class="wa-container"><strong>Local preview only.</strong> This scanner reads the included test sites. Reports stay on this device. No email is sent or HubSpot contact created.</div></div>
     <section class="wa-hero" aria-labelledby="audit-title">
       <div class="wa-container wa-hero-grid">
         <div class="wa-intro">
-          <p class="wa-eyebrow"><span aria-hidden="true"></span> Restoration website audit</p>
-          <h1 id="audit-title">Find the gaps.<br />Make the next<br /><em>call easier.</em></h1>
-          <p class="wa-lede" data-audit-lede>Explore a fictional restoration website report to see how HTML evidence can point to clearer next steps for property owners.</p>
+          <h1 id="audit-title">Restoration website <em>audit.</em></h1>
+          <p class="wa-lede" data-audit-lede>When a basement floods, can the homeowner see that you serve their city and call you in one tap?</p>
           <ul class="wa-benefits" aria-label="What the audit report includes">
-            <li><span aria-hidden="true">01</span> A score with the evidence behind it</li>
-            <li><span aria-hidden="true">02</span> Checks built around restoration services</li>
-            <li><span aria-hidden="true">03</span> Three practical fixes to start with</li>
+            <li>See which services and locations the page names.</li>
+            <li>Check for a phone link and a way to request help.</li>
+            <li>Get three next steps with the evidence behind them.</li>
           </ul>
           <p class="wa-intro-note" data-audit-intro-note>Preview only. No website is scanned and no email is collected.</p>
         </div>
 
         <div class="wa-scan-panel">
-          <div class="wa-panel-top"><span class="wa-eyebrow" data-audit-panel-eyebrow>Website audit / preview</span><span class="wa-panel-mark" aria-hidden="true">R&amp;R</span></div>
+          <span class="sr-only" data-audit-panel-eyebrow>Website audit preview</span>
           <h2 data-audit-form-title>Preview the website audit.</h2>
-          <p class="wa-panel-copy" data-audit-form-copy>Explore a fictional report. Live scanning and email delivery are not available yet.</p>
+          <p class="wa-panel-copy" data-audit-form-copy>See how a fictional report flags a phone number that visitors can read but can’t tap to call.</p>
+          <ul class="wa-preview-checks" aria-label="Three findings from the fictional sample">
+            {previewChecks.map(({ label, status, Icon, result }) => (
+              <li><span>{label}</span><strong class={`wa-state-${status}`}><Icon aria-hidden="true" size={17} />{result}</strong></li>
+            ))}
+          </ul>
           <p id="audit-availability" class="wa-setup" data-audit-availability role="status">Preview only. No website will be scanned and no email address is collected. Live scanning and email delivery are not available yet.</p>
-          <form data-audit-form aria-describedby="audit-availability">
+          <form data-audit-form aria-describedby="audit-availability" hidden>
             <div class="wa-field" data-audit-fixture-field hidden><label for="audit-fixture">Preview website</label><select id="audit-fixture" data-audit-fixture aria-describedby="audit-fixture-help"></select><p id="audit-fixture-help" class="wa-help">Choose an included website. Its actual fixture HTML will be scanned locally.</p></div>
             <div class="wa-field">
               <label for="audit-url" data-audit-url-label>Website homepage</label>
-              <input id="audit-url" name="url" type="text" inputmode="url" autocomplete="url" placeholder="https://yourcompany.com" required maxlength="2048" aria-describedby="audit-url-help" disabled />
+              <input id="audit-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="https://yourcompany.com" required maxlength="2048" aria-describedby="audit-url-help" disabled />
               <p id="audit-url-help" class="wa-help">These fields become available when scanning is enabled.</p>
             </div>
             <div class="wa-field">
@@ -63,68 +87,72 @@ import { bookingUrl } from "@data/booking.js";
             </div>
             <div class="wa-field">
               <label for="audit-area">Primary service area</label>
-              <input id="audit-area" name="area" type="text" autocomplete="address-level2" placeholder="City and state, e.g. Tampa, FL" required minlength="2" maxlength="120" disabled />
+              <input id="audit-area" name="area" type="text" autocomplete="off" placeholder="Tampa, FL" required minlength="2" maxlength="120" aria-describedby="audit-area-help" disabled />
+              <p id="audit-area-help" class="wa-help">Use the city and state your crew serves. Leave out addresses and customer details.</p>
             </div>
             <div data-audit-bot="scan" class="wa-bot" hidden></div>
             <button class="wa-button wa-button-primary" type="submit" data-audit-submit disabled><span>Live scanning unavailable</span><svg class="wa-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></button>
-            <p class="wa-form-error" data-audit-error role="alert" hidden></p>
           </form>
-          <div class="wa-sample-action"><span>See the report format.</span><button type="button" data-audit-sample>Explore the fictional sample <span aria-hidden="true">→</span></button></div>
-          <noscript><p class="wa-setup">JavaScript is needed to open the fictional sample report. Live scanning and email delivery are unavailable. You can still <a href={bookingUrl}>book a free strategy call</a>.</p></noscript>
+          <p class="wa-form-error" id="audit-client-error" data-audit-error role="alert" tabindex="-1" hidden></p>
+          <button type="button" class="wa-text-button" data-audit-retry-scan hidden>Retry verification</button>
+          <div class="wa-sample-action"><button type="button" aria-controls="audit-report" data-audit-sample>Explore the fictional sample <ArrowRight aria-hidden="true" size={20} /></button></div>
+          <noscript><p class="wa-setup">Enable JavaScript to open the full sample. You can also <a href={bookingUrl}>book a free strategy call</a>.</p></noscript>
         </div>
       </div>
-      <div class="wa-container wa-scope-line"><span>PUBLIC HTML SIGNALS</span><p>Lead capture <i aria-hidden="true">/</i> Service relevance <i aria-hidden="true">/</i> Local signals <i aria-hidden="true">/</i> Technical basics</p></div>
     </section>
 
-    <section class="wa-progress-section wa-container" data-audit-progress hidden aria-labelledby="audit-progress-title" aria-busy="true">
+    <section class="wa-progress-section wa-container" data-audit-progress hidden aria-labelledby="audit-progress-title" aria-busy="true" tabindex="-1">
       <div class="wa-progress-icon" aria-hidden="true"></div>
-      <div><p class="wa-eyebrow">Website check</p><h2 id="audit-progress-title">Your scan is queued.</h2><p data-audit-progress-text role="status" aria-live="polite">Waiting for the scanner to start.</p></div>
+      <div><h2 id="audit-progress-title">Your scan is queued.</h2><p data-audit-progress-text role="status" aria-live="polite">Waiting for the scanner to start.</p></div>
       <button type="button" class="wa-text-button" data-audit-stop>Stop waiting</button>
     </section>
-    <div class="wa-container wa-resume" data-audit-resume hidden><p data-audit-resume-text role="status"></p><button type="button" class="wa-button wa-button-secondary" data-audit-check-again>Check scan status again</button></div>
+    <div class="wa-container wa-resume" data-audit-resume hidden tabindex="-1"><p data-audit-resume-text role="status"></p><button type="button" class="wa-button wa-button-secondary" data-audit-check-again>Check scan status again</button></div>
 
-    <section class="wa-report wa-container" data-audit-report hidden aria-labelledby="audit-report-title">
+    <section class="wa-report wa-container" id="audit-report" data-audit-report hidden aria-labelledby="audit-report-title">
+      <p class="wa-print-brand">R&amp;R Marketing · Restoration website audit</p>
       <div class="wa-report-heading">
-        <div><p class="wa-eyebrow" data-report-kind></p><h2 id="audit-report-title" tabindex="-1">Sample website snapshot.</h2></div>
+        <div><h2 id="audit-report-title" tabindex="-1">Sample website snapshot.</h2><p class="wa-report-kind" data-report-kind></p></div>
         <p class="wa-report-context" data-report-context></p>
+        <button type="button" class="wa-button wa-button-secondary wa-print" data-audit-print><Printer size={18} aria-hidden="true" /> Print or save PDF</button>
       </div>
-      <p class="wa-demo-note" data-report-demo hidden><strong>Fictional sample.</strong> This illustrates the report format for example.test. It is not a scan of the website entered above.</p>
+      <p class="wa-demo-note" data-report-demo hidden><strong>Fictional sample.</strong> These findings illustrate how the audit works for example.test. No website was scanned.</p>
       <p class="wa-demo-note" data-report-local hidden><strong>Local fixture scan.</strong> These findings come from the included website’s HTML, read by the local scanner. They do not describe a public business. No external email or CRM service is used.</p>
       <div class="wa-overview">
         <div class="wa-score-panel"><p class="wa-eyebrow">Website signal score</p><p class="wa-score"><strong data-report-score>—</strong><span>/ 100</span></p><p data-report-score-caption></p><p class="wa-score-note">Based on checked HTML signals. Unknown checks do not count toward the score. This is not a ranking or lead forecast.</p></div>
         <div class="wa-categories" data-report-categories></div>
       </div>
-      <div class="wa-section-heading"><div><p class="wa-eyebrow">Your next moves</p><h3>Start with these three fixes.</h3></div><p>Each recommendation points back to something the report found.</p></div>
+      <div class="wa-section-heading"><div><h3>Three next steps</h3></div><p>Start with the first finding. Use the evidence under each step to check the page yourself.</p></div>
       <ol class="wa-fixes" data-report-fixes></ol>
-      <div class="wa-section-heading wa-checks-heading"><div><p class="wa-eyebrow">Show your work</p><h3>The checks behind your score.</h3></div><p>Open any check to see its evidence and suggested action.</p></div>
-      <div class="wa-checks" data-report-checks></div>
+      <div class="wa-section-heading wa-checks-heading"><div><h3>What the audit found</h3></div><button type="button" class="wa-text-button" data-audit-expand aria-controls="audit-checks">Expand all checks</button></div>
+      <div class="wa-checks" id="audit-checks" data-report-checks></div>
       <details class="wa-scope-details"><summary>Pages checked &amp; report limitations</summary><div class="wa-scope-body"><h4>Page coverage</h4><ul data-report-pages></ul><h4>What this report can tell you</h4><ul data-report-limitations></ul></div></details>
 
       <div class="wa-report-bottom">
         <section class="wa-email-panel" aria-labelledby="audit-email-title">
-          <p class="wa-eyebrow">Report access</p><h3 id="audit-email-title">About report delivery.</h3>
+          <h3 id="audit-email-title">About report delivery.</h3>
           <p data-report-delivery-note>Report delivery is unavailable for the sample. No email address is needed to explore it.</p>
           <form data-audit-email-form hidden>
             <div class="wa-field"><label for="audit-email" data-audit-email-label>Email address</label><input id="audit-email" name="email" type="email" autocomplete="email" maxlength="254" required /></div>
             <label class="wa-consent" for="audit-marketing" data-audit-marketing-field><input id="audit-marketing" name="marketingConsent" type="checkbox" /><span>I’d also like occasional restoration marketing tips and offers. Optional.</span></label>
-            <p class="wa-help" data-audit-email-privacy>Requesting your report does not subscribe you to marketing. We use your email to deliver this report. <a href="/privacy/">Privacy policy</a></p>
+            <p class="wa-help" data-audit-email-privacy>We’ll save your email and report details in HubSpot and send the report through Resend. Requesting a report does not subscribe you to marketing. <a href="/privacy/">Privacy policy</a></p>
             <p class="wa-help" data-audit-local-delivery-help hidden>Use a test address, such as owner@example.test. It is recorded only in the local outbox to exercise the report workflow. No email is sent, no CRM contact is created, and no marketing is requested.</p>
             <div data-audit-bot="report" class="wa-bot" hidden></div>
             <button type="submit" class="wa-button wa-button-primary" data-audit-email-submit disabled><span data-audit-email-button-label>Email my report</span><span aria-hidden="true">→</span></button>
           </form>
           <p class="wa-delivery-status" data-audit-email-status role="status" aria-live="polite"></p>
-          <p class="wa-form-error" data-audit-email-error role="alert" hidden></p>
+          <p class="wa-form-error" data-audit-email-error role="alert" tabindex="-1" hidden></p>
+          <button type="button" class="wa-text-button" data-audit-retry-report hidden>Retry verification</button>
         </section>
-        <aside class="wa-call-panel" aria-labelledby="audit-call-title"><p class="wa-eyebrow">Put the findings to work</p><h3 id="audit-call-title">A clearer plan for your next move.</h3><p>Talk through your website, service area, and lead flow with Matt Pugh. Bring the report and your questions.</p><a href={bookingUrl} class="wa-button wa-button-light" data-booking-placement="audit_report">Book a free strategy call <svg class="wa-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></a><p class="wa-call-note">30 minutes · Google Meet · Nothing to prepare</p></aside>
+        <aside class="wa-call-panel" aria-labelledby="audit-call-title"><div><h3 id="audit-call-title">Where could your site be losing calls?</h3><p>Talk through your website and service area with founder Matt Pugh. Decide which changes to tackle first.</p></div><div><a href={bookingUrl} class="wa-button wa-button-light" data-booking-placement="audit_report">Book a free strategy call <svg class="wa-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg></a><p class="wa-call-note">30 minutes · Google Meet</p></div></aside>
       </div>
     </section>
 
     <section class="wa-method wa-container" aria-labelledby="audit-method-title">
-      <div><p class="wa-eyebrow">A useful first look</p><h2 id="audit-method-title">Clarity before<br />a bigger commitment.</h2><p>Use the report to spot specific opportunities on your own website, then decide what deserves a closer look.</p></div>
+      <div><h2 id="audit-method-title">How to read the report</h2><p>Start with the pages a property owner would use to reach your team. Then check the details on a phone and make a test call yourself.</p></div>
       <div class="wa-method-items">
-        <div><span aria-hidden="true">01 /</span><h3>Public pages. Specific evidence.</h3><p>The check reads a limited set of public pages. Findings include the page and HTML signal behind them.</p></div>
-        <div><span aria-hidden="true">02 /</span><h3>Unknown means unknown.</h3><p>Blocked or unavailable pages are identified. Missing evidence is never presented as a confirmed defect.</p></div>
-        <div><span aria-hidden="true">03 /</span><h3>A starting point, with limits.</h3><p>This is an automated HTML review. It does not visually inspect layouts, test real devices, verify rankings, or measure Core Web Vitals.</p></div>
+        <div><h3>Which pages count?</h3><p>The scanner reads the homepage and up to four other public pages. Each finding names the page and shows the evidence in its HTML.</p></div>
+        <div><h3>How does scoring work?</h3><p>Four categories carry equal weight. Unknown checks are excluded. If a whole category lacks evidence, the report leaves the overall score blank.</p></div>
+        <div><h3>What needs a closer look?</h3><p>A phone link can appear in the HTML and still be hard to find on a phone. The scanner can’t judge layouts, place calls, submit forms, measure rankings or predict leads.</p></div>
       </div>
     </section>
   </div>
@@ -138,7 +166,7 @@ import { bookingUrl } from "@data/booking.js";
 </script>
 
 <style is:global>
-  .wa { --wa-ink:#071a42; --wa-blue:#0b4aa2; --wa-paper:#fbfcf8; --wa-muted:#edf2f5; --wa-line:rgba(8,22,50,.17); background:var(--wa-paper); color:var(--wa-ink); font-family:Poppins,Arial,sans-serif; padding-top:8.5rem; }
+  .wa { --wa-ink:#071a42; --wa-blue:#0b4aa2; --wa-paper:#fbfcf8; --wa-muted:#edf2f5; --wa-line:rgba(8,22,50,.17); background:var(--wa-paper); color:var(--wa-ink); font-family:var(--type); }
   .wa *, .wa *::before, .wa *::after { box-sizing:border-box; }
   .wa [hidden] { display:none !important; }
   .wa p,.wa li,.wa a { color:inherit; }
@@ -155,29 +183,25 @@ import { bookingUrl } from "@data/booking.js";
 
 
 
-
-
-  .wa-hero { color:#fbfcf8; background-color:var(--wa-blue); background-image:linear-gradient(rgba(255,255,255,.065) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.065) 1px,transparent 1px); background-size:calc(100% / 8) 140px; padding-top:clamp(3rem,5.2vw,5rem); }
+  .wa-hero { color:#fbfcf8; background:var(--wa-ink); padding-top:clamp(3rem,5.2vw,5rem); }
   .wa-hero-grid { display:grid; grid-template-columns:1.05fr 1fr; align-items:start; gap:clamp(2rem,5.5vw,5rem); }
+  .wa-hero-grid>*, .wa-report-heading>*, .wa-report-bottom>*, .wa-fix, .wa-category-heading>*, .wa-check summary>* { min-width:0; overflow-wrap:anywhere; }
   .wa-eyebrow { display:flex; align-items:center; gap:.7rem; font-size:.66rem; line-height:1.5; letter-spacing:.14em; text-transform:uppercase; font-weight:700; }
-  .wa-intro>.wa-eyebrow span { width:22px; height:3px; background:#efb43f; }
-  .wa h1 { color:#fff !important; font-size:clamp(3rem,5.6vw,5.1rem); font-weight:800 !important; line-height:1.04; letter-spacing:-.06em !important; margin:1.4rem 0 1.5rem; }
+  .wa h1 { color:#fff !important; font-size:clamp(3rem,5.6vw,5.1rem); font-weight:800 !important; line-height:1.04; letter-spacing:-.04em !important; margin:0 0 1.5rem; text-wrap:balance; }
   .wa h1 em { font-style:normal; color:#efb43f; }
   .wa-lede { max-width:31rem; font-size:clamp(.95rem,1.2vw,1.05rem); line-height:1.85; color:#e8effa !important; }
   .wa-benefits { list-style:none; padding:0; margin-top:1.9rem !important; display:grid; gap:.8rem; font-size:.81rem; }
   .wa-benefits li { display:flex; align-items:center; gap:.9rem; }
-  .wa-benefits span { color:#8edce3; font-size:.65rem; font-weight:700; }
+  .wa-benefits li::before { content:""; flex:none; width:.44rem; height:.44rem; border-radius:50%; background:var(--primaryLight); }
   .wa-intro-note { font-size:.72rem; margin-top:2rem !important; color:#d7e5f7 !important; }
   .wa-scan-panel { background:var(--wa-paper); padding:clamp(1.4rem,3vw,2.5rem); border-radius:.65rem; color:var(--wa-ink); box-shadow:0 1.3rem 3rem rgba(7,26,66,.18); margin-bottom:2.8rem; }
-  .wa-panel-top { display:flex; justify-content:space-between; gap:1rem; align-items:center; border-bottom:1px solid var(--wa-line); padding-bottom:1rem; margin-bottom:1.3rem; }
-  .wa-panel-top .wa-eyebrow { font-size:.59rem; }
-  .wa-panel-mark { font-size:.71rem; font-weight:800; color:var(--wa-blue); }
+  .wa-report-kind { color:var(--secondary); margin-top:.75rem !important; font-size:1rem; }
   .wa-scan-panel h2 { font-size:clamp(1.4rem,2.5vw,1.8rem); line-height:1.25; font-weight:800 !important; }
   .wa-panel-copy { font-size:.8rem; line-height:1.8; margin-top:.55rem !important; color:#42516a !important; }
   .wa form { display:grid; gap:1rem; margin-top:1.45rem; }
   .wa-field { display:grid; gap:.4rem; }
   .wa-field label { font-size:.73rem; font-weight:700; line-height:1.5; }
-  .wa-field input,.wa-field select { display:block; width:100%; min-width:0; height:3.25rem; border:1px solid #a5afbc; border-radius:.3rem; padding:.7rem .85rem; background:#fff; color:var(--wa-ink); font-size:.82rem; line-height:1.4; }
+  .wa-field input,.wa-field select { display:block; width:100%; min-width:0; min-height:3.25rem; border:1px solid #a5afbc; border-radius:.3rem; padding:.7rem .85rem; background:#fff; color:var(--wa-ink); font-size:.82rem; line-height:1.4; }
   .wa-field input::placeholder { color:#637086; opacity:1; }
   .wa-field input:focus,.wa-field select:focus { outline:3px solid rgba(11,74,162,.2); border-color:var(--wa-blue); }
   .wa-field input[aria-invalid="true"] { border-color:#9e2d20; }
@@ -192,15 +216,22 @@ import { bookingUrl } from "@data/booking.js";
   .wa-button-light:hover { background:#ffd175; }
   .wa .wa-setup { font-size:.68rem; line-height:1.7; color:#42516a; }
   .wa-scan-panel>[data-audit-availability] { margin-top:1rem; padding:.75rem .85rem; border:1px solid #c6ced7; border-radius:.3rem; background:var(--wa-muted); }
-  .wa .wa-form-error { font-size:.75rem; line-height:1.7; color:#9e2d20; border-left:3px solid #9e2d20; padding:.6rem .75rem; background:#fff0ed; border-radius:.15rem; }
+  .wa .wa-form-error { font-size:.75rem; line-height:1.7; color:#9e2d20; border:1px solid #dbaba6; padding:.6rem .75rem; background:#fff0ed; border-radius:.15rem; margin-top:1rem; }
+  .wa-preview-checks { padding:0; list-style:none; margin:1.25rem 0 0 !important; border-top:1px solid var(--wa-line); }
+  .wa-preview-checks li { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; padding:.8rem 0; font-size:.9375rem; border-bottom:1px solid var(--wa-line); }
+  .wa-preview-checks strong { display:flex; gap:.35rem; align-items:center; font-size:.875rem; }
+  .wa:not([data-audit-mode="preview"]) .wa-preview-checks, .wa[data-audit-mode="preview"] .wa-intro-note { display:none; }
+  .wa[data-audit-mode="preview"] .wa-scan-panel>[data-audit-availability] { padding:0; border:0; background:transparent; line-height:1.6; }
+  .wa[data-audit-mode="preview"] .wa-sample-action { padding:0; border:0; }
   .wa-sample-action { border-top:1px solid var(--wa-line); margin-top:1.25rem; padding-top:1rem; display:grid; gap:.2rem; }
   .wa-sample-action>span { font-size:.65rem; color:#536178; }
   .wa-sample-action button,.wa-text-button { border:0; background:none; padding:.35rem 0; min-height:44px; color:var(--wa-blue); font-weight:700; font-size:.75rem; text-align:left; cursor:pointer; text-decoration:underline; text-underline-offset:4px; }
-  .wa-sample-action button span { margin-left:.4rem; }
-  .wa-scope-line { display:flex; align-items:center; gap:2rem; border-top:1px solid rgba(255,255,255,.22); padding-block:1.3rem; }
-  .wa-scope-line>span { font-size:.58rem; font-weight:700; letter-spacing:.14em; color:#d7e5f7; flex-shrink:0; }
-  .wa-scope-line p { font-size:.69rem; line-height:1.7; }
-  .wa-scope-line i { margin:0 .9rem; font-style:normal; color:#8edce3; }
+  .wa .wa-sample-action button { display:flex; gap:.7rem; align-items:center; }
+  .wa .wa-sample-action svg { flex:none; transition:transform .22s ease-out; }
+  .wa .wa-sample-action button:hover svg { transform:translateX(.2rem); }
+  .wa[data-audit-mode="preview"] .wa-sample-action button { justify-content:space-between; border-radius:.3rem; padding:1rem 1.15rem; background:#efb43f; color:var(--wa-ink); text-decoration:none; font-size:1rem; transition:background-color .15s; }
+  .wa[data-audit-mode="preview"] .wa-sample-action button:hover { background:#ffce69; }
+  .wa-progress-section,.wa-resume,.wa-form-error,.wa input,.wa select { scroll-margin-top:1rem; }
   .wa-progress-section { display:flex; align-items:center; gap:1.5rem; padding-block:2.5rem; border-bottom:1px solid var(--wa-line); }
   .wa-progress-section h2 { font-size:1.25rem; margin-top:.35rem; }
   .wa-progress-section [role="status"] { font-size:.8rem; line-height:1.75; margin-top:.5rem; }
@@ -208,8 +239,12 @@ import { bookingUrl } from "@data/booking.js";
   .wa-progress-icon { width:2rem; height:2rem; border:3px solid #cbd8eb; border-top-color:var(--wa-blue); border-radius:50%; flex-shrink:0; animation:wa-spin 1.2s linear infinite; }
   .wa-resume { padding-block:2rem; display:flex; flex-wrap:wrap; align-items:center; gap:1.5rem; }
   .wa-resume p { flex:1 1 300px; font-size:.8rem; line-height:1.8; }
-  .wa-report { padding-block:clamp(3rem,6vw,5rem); scroll-margin-top:9rem; }
-  .wa-report-heading { display:flex; justify-content:space-between; align-items:end; gap:2rem; margin-bottom:1.5rem; }
+  .wa-report { padding-block:clamp(3rem,6vw,5rem); }
+  .wa-report-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem; margin-bottom:1.5rem; }
+  .wa-print-brand { display:none; }
+  .wa .wa-print { min-height:44px; font-size:.9rem; gap:.6rem; justify-content:center; }
+  .wa .wa-print:hover { background:var(--wa-muted); }
+  .wa .wa-text-button { font-size:.9rem; }
   .wa-report-heading h2,.wa-method h2 { font-size:clamp(2rem,4vw,3.4rem); line-height:1.13; font-weight:800 !important; margin-top:.7rem; }
   .wa-report-context { font-size:.7rem; line-height:1.8; max-width:26rem; overflow-wrap:anywhere; white-space:pre-line; }
   .wa-demo-note { padding:1rem 1.2rem; border:1px solid #b7c9df; background:#edf3fa; margin-bottom:1.5rem !important; font-size:.75rem; line-height:1.8; }
@@ -250,7 +285,7 @@ import { bookingUrl } from "@data/booking.js";
   .wa-check summary::-webkit-details-marker { display:none; }
   .wa-check summary::after { content:'+'; font-size:1.35rem; margin-left:auto; font-weight:400; }
   .wa-check[open] summary::after { content:'−'; }
-  .wa-check-state { min-width:6.5rem; font-size:.6rem; text-transform:uppercase; letter-spacing:.05em; font-weight:700; }
+  .wa-check-state { min-width:7rem; font-size:.8rem; font-weight:700; }
   .wa-state-pass { color:#14613d; }
   .wa-state-fail { color:#8b3a16; }
   .wa-state-unknown { color:#536178; }
@@ -265,21 +300,24 @@ import { bookingUrl } from "@data/booking.js";
   .wa-report-bottom { display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-top:3.5rem; }
   .wa-email-panel { padding:2rem; border:1px solid var(--wa-line); border-radius:.5rem; }
   .wa-email-panel h3,.wa-call-panel h3 { font-size:clamp(1.4rem,2.5vw,1.9rem); line-height:1.3; font-weight:800 !important; margin:.7rem 0; }
-  .wa-email-panel>p:not(.wa-eyebrow):not(.wa-form-error),.wa-call-panel>p:not(.wa-eyebrow) { font-size:.75rem; line-height:1.9; color:#42516a; }
+  .wa-email-panel>p:not(.wa-eyebrow):not(.wa-form-error),.wa-call-panel p { font-size:.875rem; line-height:1.7; color:#42516a; }
   .wa-consent { display:flex; align-items:start; gap:.7rem; font-size:.68rem; line-height:1.8; cursor:pointer; }
   .wa .wa-consent input { width:1.1rem; min-width:1.1rem; height:1.1rem; min-height:1.1rem; margin:.18rem 0 0; padding:0; accent-color:var(--wa-blue); appearance:auto; }
   .wa-call-panel { padding:2.5rem; background:var(--wa-ink); color:#fff; border-radius:.5rem; align-self:start; }
-  .wa-call-panel .wa-eyebrow { color:#8edce3; }
   .wa-call-panel h3 { color:#fff !important; }
-  .wa-call-panel>p:not(.wa-eyebrow) { color:#d5dfed; }
+  .wa .wa-call-panel p { color:#d5dfed; }
+  .wa[data-has-email="false"] .wa-email-panel { display:none; }
+  .wa[data-has-email="false"] .wa-call-panel { grid-column:1/-1; display:grid; grid-template-columns:1fr auto; align-items:center; gap:clamp(1rem,5vw,5rem); }
+  .wa[data-has-email="false"] .wa-call-panel h3,.wa[data-has-email="false"] .wa-button-light { margin-top:0; }
+  .wa .wa-call-panel .wa-button-light { font-size:1rem; }
+  .wa .wa-call-panel .wa-button-light:focus-visible { outline-color:#fff; }
   .wa-call-panel .wa-call-note { font-size:.61rem !important; margin-top:1rem; }
   .wa-delivery-status:not(:empty) { margin-top:1rem; }
   .wa-email-panel .wa-form-error { margin-top:1rem; }
   .wa-method { display:grid; grid-template-columns:1fr 1fr; gap:clamp(2rem,8vw,7rem); padding-block:clamp(3.5rem,6vw,6rem); }
   .wa-method>div>p:not(.wa-eyebrow) { font-size:.83rem; color:#536178; line-height:1.9; margin-top:1.3rem; max-width:28rem; }
   .wa-method-items { display:grid; gap:1.5rem; }
-  .wa-method-items>div { position:relative; padding:0 0 1.5rem 3rem; border-bottom:1px solid var(--wa-line); }
-  .wa-method-items span { position:absolute; top:.1rem; left:0; color:var(--wa-blue); font-weight:700; font-size:.68rem; }
+  .wa-method-items>div { padding:0 0 1.5rem; border-bottom:1px solid var(--wa-line); }
   .wa-method-items h3 { font-size:.9rem; line-height:1.5; }
   .wa-method-items p { font-size:.74rem; line-height:1.9; color:#536178; margin-top:.6rem; }
 
@@ -294,7 +332,7 @@ import { bookingUrl } from "@data/booking.js";
   @media (prefers-reduced-motion:reduce) { .wa *, .wa *::before,.wa *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
   /* Keep body evidence readable and form controls zoom-safe on phones. */
   .wa .wa-field input,.wa .wa-field select { font-size:1rem; }
-  .wa .wa-field label,.wa .wa-help,.wa .wa-setup,.wa .wa-form-error,
+  .wa .wa-benefits,.wa .wa-panel-copy,.wa .wa-field label,.wa .wa-help,.wa .wa-setup,.wa .wa-form-error,
   .wa .wa-intro-note,.wa .wa-sample-action>span,.wa .wa-sample-action button,
   .wa .wa-report-context,.wa .wa-demo-note,.wa .wa-score-note,
   .wa .wa-category h3,.wa .wa-category p,.wa .wa-section-heading>p,
@@ -304,4 +342,65 @@ import { bookingUrl } from "@data/booking.js";
   .wa .wa-call-panel>p:not(.wa-eyebrow) { font-size:.875rem; }
   .wa .wa-call-panel .wa-call-note { font-size:.875rem !important; }
   .wa .wa-arrow { display:block; width:1.1em; height:1.1em; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .wa .wa-category-heading { flex-wrap:wrap; gap:.45rem; }
+  .wa .wa-check summary, .wa .wa-scope-details summary, .wa .wa-scope-body h4 { font-size:1rem; }
+  .wa .wa-check-state { min-width:6.1rem; font-size:.875rem; }
+  .wa .wa-scan-panel, .wa form, .wa .wa-field, .wa .wa-sample-action, .wa .wa-email-panel { min-width:0; grid-template-columns:minmax(0,1fr); }
+  .wa .wa-button { overflow-wrap:anywhere; }
+  .wa [data-audit-print] svg { flex-shrink:0; }
+  @media (max-width:900px) {
+    .wa[data-has-email="false"] .wa-call-panel { grid-template-columns:1fr; }
+    .wa .wa-check summary { flex-wrap:wrap; }
+    .wa .wa-check summary span:nth-child(2) { flex:1; }
+    .wa .wa-check-body { padding-left:0; }
+  }
+  @media (max-width:700px) {
+    .wa h1 { font-size:clamp(2.15rem,10.5vw,4.5rem); margin-top:0; }
+    .wa .wa-benefits { display:none; }
+    .wa[data-audit-mode="preview"] .wa-scan-panel { display:grid; }
+    .wa .wa-preview-checks { order:1; }
+    .wa .wa-lede, .wa .wa-panel-copy, .wa .wa-fix p, .wa .wa-method-items p, .wa .wa-method>div>p:not(.wa-eyebrow) { font-size:1rem; line-height:1.6; }
+    .wa .wa-hero-grid { gap:1.65rem; }
+    .wa .wa-report-heading, .wa .wa-section-heading { grid-template-columns:minmax(0,1fr); gap:.85rem; }
+    .wa .wa-section-heading .wa-text-button { justify-self:start; }
+    .wa .wa-check summary { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.3rem .8rem; }
+    .wa .wa-check summary::after { grid-column:2; grid-row:1/3; }
+    .wa .wa-score-panel { grid-template-columns:minmax(0,auto) 1fr; }
+    .wa .wa-score strong { font-size:clamp(3rem,13vw,4.7rem); }
+    .wa .wa-category { padding:1rem; }
+    .wa .wa-category-heading { align-items:start; flex-direction:column; }
+  }
+  @media (max-width:420px) {
+    .wa .wa-score-panel { grid-template-columns:1fr; padding:1.25rem; }
+    .wa .wa-score { grid-row:auto; }
+    .wa .wa-scan-panel { padding:1.15rem; }
+    .wa .wa-call-panel { padding:1.2rem; }
+  }
+  @media (scripting:none) { .wa-sample-action { display:none; } }
+  @media print {
+    body.route-website-audit:has([data-audit-report]:not([hidden])) { padding:0 !important; color:#071a42; background:white; }
+    body.route-website-audit:has([data-audit-report]:not([hidden])) > :not(main),
+    .wa:has([data-audit-report]:not([hidden])) > :not(.wa-report),
+    .wa .wa-report .wa-report-bottom,.wa .wa-report button,.wa .wa-check summary::after,.wa .wa-category-bar { display:none !important; }
+    .wa .wa-report { width:100%; padding:0; margin:0; }
+    .wa .wa-print-brand { display:block; border-bottom:1.5pt solid #0b4aa2; padding-bottom:6pt; color:#00487c !important; font-weight:700; }
+    .wa .wa-report, .wa .wa-report * { background:none !important; color:#071a42 !important; box-shadow:none !important; overflow:visible; }
+    .wa .wa-report :is(p,li,h4,a,summary,summary span,.wa-category h3,.wa-category-score) { font-size:10pt !important; line-height:1.4 !important; }
+    .wa .wa-report .wa-report-heading { display:flex; align-items:center; margin:8pt 0; }
+    .wa .wa-report .wa-report-heading h2 { font-size:19pt !important; }
+    .wa .wa-section-heading { margin:14pt 0 6pt; break-after:avoid; }
+    .wa .wa-section-heading h3 { font-size:14pt !important; }
+    .wa .wa-score-panel,.wa .wa-category,.wa .wa-demo-note { display:block; padding:8pt; border-radius:0; }
+    .wa .wa-report .wa-score strong { font-size:23pt; }
+    .wa .wa-score-note { margin-top:3pt !important; padding-top:3pt; }
+    .wa .wa-report .wa-overview { display:grid; grid-template-columns:1fr 2fr; border-radius:0; break-inside:avoid; }
+    .wa .wa-report .wa-categories { display:grid; grid-template-columns:1fr 1fr; }
+    .wa .wa-report .wa-category-heading { flex-direction:row; }
+    .wa .wa-report .wa-fixes { display:block; }
+    .wa .wa-report .wa-fix,.wa .wa-report .wa-check,.wa .wa-report .wa-scope-details { break-inside:avoid; padding:7pt 0; border-left:0; }
+    .wa .wa-fix-number { display:inline; float:left; margin:0 6pt 0 0; font-size:10pt; }
+    .wa .wa-report .wa-fix p,.wa .wa-report .wa-evidence,.wa .wa-report .wa-category p { margin-top:3pt !important; }
+    .wa .wa-report summary,.wa .wa-report .wa-check-body,.wa .wa-report .wa-scope-body { display:block; padding:0; }
+    .wa .wa-check-state { margin-right:8pt; }
+  }
 </style>

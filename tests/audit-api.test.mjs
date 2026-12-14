@@ -62,6 +62,17 @@ test('server requires exact Origin and runtime IP, ignores spoofed forwarding he
   assert.equal(bots, 0);
 });
 
+test('unapproved preview hosts keep the sample even with a valid configuration for the main site', async () => {
+  const store = new Proxy({}, { get() { assert.fail('A different host must not access the audit store'); } });
+  const { api } = make({ store });
+  const alternate = 'https://preview.example/.netlify/functions/website-audit';
+  assert.equal((await (await api.website(new Request(alternate), context)).json()).enabled, false);
+  const copy = () => new Request(alternate, { method: 'POST', headers: { Origin: config.origin } });
+  assert.equal((await api.website(copy(), context)).status, 403);
+  assert.equal((await api.report(copy(), context)).status, 403);
+  assert.equal((await api.worker(copy())).status, 403);
+});
+
 test('bot verification precedes admission; provider failure and hostname/action/replay rejection fail closed', async () => {
   const { api, store } = make({ bot: async () => { throw Object.assign(new Error('bot'), { code: 'BOT_CHECK', status: 403 }); } });
   assert.equal((await api.website(post(fields()), context)).status, 403);
@@ -88,6 +99,7 @@ test('concurrent identical submissions share one reservation and public reports 
   assert.equal(Object.keys(store.state.jobs).length, 1);
   assert.equal(Object.values(store.state.daily)[0].reservedMicros, 10);
   assert.ok(dispatches > 0);
+  assert.equal(dispatches, 1, 'duplicated requests share the same background dispatch');
   const body = bodies[0];
   const url = `${config.origin}/.netlify/functions/website-audit?jobId=${body.jobId}`;
   assert.equal((await api.website(new Request(url), context)).status, 401);
@@ -103,6 +115,54 @@ test('concurrent identical submissions share one reservation and public reports 
   assert.equal(cached.cached, true);
   assert.equal(Object.values(store.state.daily)[0].global, 1);
   assert.equal(Object.values(store.state.daily)[0].reservedMicros, 0);
+});
+
+test('an undispatched job releases session capacity and retains the full reservation without an inline scan', async () => {
+  let attempts = 0;
+  const { api, store } = make({ dispatch: async () => { if (++attempts === 1) throw new Error('dispatch unavailable'); }, scan: () => assert.fail('no inline scan') });
+  const cookie = (await api.website(new Request(config.origin), context)).headers.get('set-cookie').split(';')[0];
+  const failed = await api.website(post(fields(), { Cookie: cookie }), context);
+  assert.equal(failed.status, 503);
+  assert.equal((await failed.json()).code, 'DISPATCH_UNAVAILABLE');
+  assert.equal(Object.values(store.state.jobs)[0].status, 'failed');
+  assert.equal(Object.values(store.state.daily)[0].reservedMicros, 10);
+  assert.equal(await store.claimNext(), null);
+  const retried = await api.website(post(fields(), { Cookie: cookie }), context);
+  assert.equal(retried.status, 202);
+  assert.equal(Object.values(store.state.daily)[0].reservedMicros, 20);
+});
+
+test('a lost dispatch acknowledgement cannot cancel an already claimed job', async () => {
+  let claim;
+  const { api, store } = make({ dispatch: async () => {
+    claim = await store.claimNext();
+    throw new Error('acknowledgement lost');
+  } });
+  const receipt = await api.website(post(fields()), context);
+  assert.equal(receipt.status, 202);
+  assert.equal((await store.read(claim.job.id)).status, 'running');
+  await store.complete(claim.job.id, report, { leaseToken: claim.leaseToken, actualCostMicros: 0 });
+  assert.equal(await store.failUndispatched(claim.job.id), false);
+  assert.equal((await store.read(claim.job.id)).status, 'complete');
+});
+
+test('rate failures honor the actual reset time and do not reflect driver errors', async () => {
+  const blocked = make({ store: { consumeRate: async () => ({ allowed: false, resetAt: Date.now() + 7200000 }) } });
+  const response = await blocked.api.website(post(fields()), context);
+  assert.equal(response.status, 429);
+  assert.ok(Number(response.headers.get('retry-after')) >= 7199);
+  const broken = make({ store: { consumeRate: async () => { throw Object.assign(new Error('private details'), { code: 'private-driver', status: 200 }); } } });
+  const failure = await broken.api.website(post(fields()), context);
+  assert.equal(failure.status, 503);
+  assert.doesNotMatch(await failure.text(), /private/);
+});
+
+test('public service area and service text cannot contain submitted emails or links', async () => {
+  const { api, store } = make({ bot: () => assert.fail('invalid inputs must stop before verification') });
+  for (const invalid of [{ area: 'someone@example.com' }, { service: 'https://example.com/a-link' }]) {
+    assert.equal((await api.website(post(fields(invalid)), context)).status, 422);
+  }
+  assert.equal(Object.keys(store.state.jobs).length, 0);
 });
 
 test('shared budget stops fresh work before dispatch even under concurrent requests', async () => {
@@ -208,6 +268,7 @@ test('worker dispatch uses fixed configured origin, short signed authorization a
 });
 
 test('JSON request bounds reject oversized and malformed payloads before providers', async () => {
+  await assert.rejects(readJson(post({}, { 'Content-Type': 'application/json-other' })), { code: 'INVALID_PAYLOAD', status: 415 });
   await assert.rejects(readJson(post({ junk: 'a'.repeat(9000) })), { code: 'INVALID_PAYLOAD' });
   await assert.rejects(readJson(new Request(config.origin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' })), { code: 'INVALID_PAYLOAD' });
 });
@@ -215,6 +276,7 @@ test('JSON request bounds reject oversized and malformed payloads before provide
 test('Unicode token signatures fail authorization cleanly without byte-length exceptions', () => {
   const valid = signToken(config.signingSecret, 'report', { exp: Date.now() + 10000 });
   const data = valid.split('.')[0];
+  assert.throws(() => verifyToken(config.signingSecret, 'report', valid + '.'), { code: 'UNAUTHORIZED', status: 401 });
   assert.throws(() => verifyToken(config.signingSecret, 'report', `${data}.${'é'.repeat(64)}`), { code: 'UNAUTHORIZED', status: 401 });
 });
 

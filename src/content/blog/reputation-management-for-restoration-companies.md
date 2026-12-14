@@ -1,6 +1,6 @@
 ---
-title: "Reputation Management for Restoration Companies: A Practical Review Workflow"
-description: "Build a restoration review workflow around genuine feedback, clear ownership, useful responses, privacy, software fit, and accountable follow-through."
+title: "How to Manage Customer Reviews for a Restoration Company"
+description: "Build a review process for your restoration company. Decide who asks for feedback, who replies, and how to respond to concerns while protecting privacy."
 author: Matt Pugh
 date: 2026-10-30T20:30:00.000Z
 image: src/assets/images/blog/reputation-management-for-restoration-companies.webp

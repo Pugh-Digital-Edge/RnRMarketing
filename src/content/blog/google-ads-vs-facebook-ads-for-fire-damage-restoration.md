@@ -1,6 +1,6 @@
 ---
 title: "Google Ads vs Facebook Ads for Fire Damage Restoration Leads"
-description: "Use a practical worksheet to compare paid search and paid social for fire restoration opportunities, response capacity, and measurable outcomes."
+description: "Use a worksheet to compare Google and Facebook ads for fire damage leads. Choose a budget based on the work you want and the calls your team can handle."
 author: Matt Pugh
 date: 2026-11-13T22:26:56.000Z
 image: src/assets/images/blog/google-ads-vs-facebook-ads-fire-restoration.png

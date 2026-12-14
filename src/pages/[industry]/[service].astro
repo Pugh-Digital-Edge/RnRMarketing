@@ -1,4 +1,5 @@
 ---
+import { specialties } from "@data/specialties";
 import BaseLayout from "src/layouts/BaseLayout.astro";
 import { getCollection } from 'astro:content';
 import Articles from "@components/Articles.astro";
@@ -8,13 +9,14 @@ import CTA from "@components/CTA.astro";
 import AnswerBlock from "@components/AnswerBlock.astro";
 import MarketingFramework from "@components/MarketingFramework.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
+import JobCost from "@components/JobCost.astro";
 import ServiceSchema from "@components/ServiceSchema.astro";
 import { Image } from 'astro:assets';
 
 export async function getStaticPaths() {
   const services = await getCollection('services');
   const industries = await getCollection('industries');
-  
+
   return services.flatMap(service =>
     industries.map(industry => ({
       params: { 
@@ -37,18 +39,17 @@ if (!service || !industry) {
 
 // Optimize landing image
 import { getOptimizedImage } from "@libs/utils";
-import landingImage from "@assets/images/landing/oregan.jpg";
 import ServicesDisplay from "@components/ServicesDisplay.astro";
 import Icon from "node_modules/astro-icon/components/Icon.astro";
-const optimizedImage = await getOptimizedImage(landingImage);
+const optimizedImage = await getOptimizedImage(industry.data.Image);
 const pagePath = `/${industry.data.Name}/${service.data.Name}/`;
 const isWaterDamagePpc = industry.data.Name === "water-damage-restoration" && service.data.Name === "ppc";
-const pageTitle = isWaterDamagePpc
-  ? "Water Damage Restoration PPC & LSA Campaigns"
+const specialty = specialties[industry.data.Name];
+const pageTitle = service.data.Name === 'ppc'
+  ? `${industry.data.FormalName} PPC & Local Services Ads`
   : `${service.data.FormalName} for ${industry.data.FormalName}`;
-const pageDescription = isWaterDamagePpc
-  ? "Water damage restoration PPC and Local Service Ads campaigns built to capture urgent calls, control lead costs, and support qualified booked jobs."
-  : `Specialized ${service.data.FormalName} services designed specifically for ${industry.data.FormalName} companies. Drive more emergency restoration leads and grow your ${industry.data.Name} business.`;
+const pageDescription = specialty?.descriptions[service.data.Name]
+  ?? `${pageTitle}. ${service.data.ShortDescription}`;
 ---
 
 <BaseLayout
@@ -57,8 +58,8 @@ const pageDescription = isWaterDamagePpc
   preloadedImage={optimizedImage}
 >
 <ServiceSchema
-    name={`${service.data.FormalName} for ${industry.data.FormalName}`}
-    description={`Specialized ${service.data.FormalName} for ${industry.data.FormalName} companies, aligned with qualified leads and booked restoration jobs.`}
+    name={pageTitle}
+    description={pageDescription}
     path={pagePath}
     serviceType={service.data.FormalName}
 />
@@ -71,121 +72,87 @@ const pageDescription = isWaterDamagePpc
 
 <!-- Primary Service Section -->
 <section id="RTsbs-1365">
-    <div class="cs-container">
+    <div class="shell">
         <div class="cs-image-group">
             <Image 
                 src={service.data.Image}
                 alt={`${service.data.FormalName} for ${industry.data.FormalName}`}
                 width="690" 
                 height="690"
-                class="cs-background"
+                class="cs-background" loading="lazy" format="webp" widths={[360, 560, 690]} sizes="(min-width: 880px) 40vw, 90vw"
             />
         </div>
         <div class="cs-content">
-            <span class="cs-topper">{industry.data.FormalName} EXPERTS</span>
             <h2 class="cs-title">{service.data.Title1}</h2>
             <p class="cs-text">
-                {industry.data.Description}
+                {pageDescription}
             </p>
             {isWaterDamagePpc && (
                 <p class="cs-text">
-                    Water-damage PPC needs its own campaign structure: urgent search terms, service-area controls, call-focused landing pages, and Local Service Ads that support fast response. For broader restoration advertising across service lines, see our <a href="/services/ppc/">PPC and Local Service Ads service</a>.
+                    A search for “water extraction near me” calls for a different ad than a request for a plumbing repair. We review the actual search terms and the calls your crew took. For campaigns across multiple trades, see our <a href="/services/ppc/">restoration PPC services</a>.
                 </p>
             )}
-            <p class="cs-text">
-                <div set:html={service.data.Description1}></div>
-            </p>           
-            <a href="/schedule/" class="cs-button-solid mt-3">Request Your Free Acceleration Session</a>
+            <div class="cs-text" set:html={service.data.Description1}></div>
+            <a href="/schedule/" class="cs-button-solid mt-3">Request a free strategy call</a>
         </div>
     </div>
-    <div class="cs-bubbles" aria-hidden="true"></div>
 </section>
+
+{isWaterDamagePpc && <JobCost />}
 
 <!-- Industry-Specific Benefits -->
 <section id="RTsbsr-1365">
-    <div class="cs-container">
+    <div class="shell">
         <div class="cs-image-group">
             <Image 
                 src={industry.data.Image}
                 alt={`${service.data.FormalName} Benefits for ${industry.data.FormalName}`}
                 width="690" 
                 height="690"
-                class="cs-background"
+                class="cs-background" loading="lazy" format="webp" widths={[360, 560, 690]} sizes="(min-width: 880px) 40vw, 90vw"
             />
         </div>
         <div class="cs-content">
-            <span class="cs-topper">SPECIALIZED SOLUTIONS</span>
             <h2 class="cs-title">{service.data.Title2}</h2>
-            <AnswerBlock question="What is specialized restoration marketing for this service?" as="h3">
-                <p>
-                    <strong>{service.data.FormalName} marketing for {industry.data.FormalName} companies</strong> combines specialized search visibility, paid promotion, and conversion-focused content to help restoration contractors reach property owners and commercial partners when they need qualified help. Remediation & Restoration Marketing builds these campaigns around the service, emergency intent, and market being served.
-                </p>
+            <AnswerBlock question={specialty?.question ?? "Which customers do you want to reach?"} as="h3">
+                <p>{specialty?.context ?? industry.data.Description}</p>
             </AnswerBlock>
-            <p class="cs-text">
-                <div set:html={service.data.Description2}></div>
-            </p>   
-            <ul id="list-1405" class="cs-ul mt-3">
-                <li class="cs-li">
-                    <Icon class="cs-icon" aria-hidden="true" name="black-check" width="24" height="24"/>
-                    <p><span class="font-bold">24/7 Emergency Focus:</span> Capture urgent {industry.data.FormalName} calls when property owners need immediate help</p>
-                </li>
-                <li class="cs-li">
-                    <Icon class="cs-icon" aria-hidden="true" name="black-check" width="24" height="24"/>
-                    <p><span class="font-bold">Industry Expertise:</span> Specialized {service.data.FormalName} strategies for {industry.data.FormalName} companies</p>
-                </li>
-                <li class="cs-li">
-                    <Icon class="cs-icon" aria-hidden="true" name="black-check" width="24" height="24"/>
-                    <p><span class="font-bold">Quality Lead Generation:</span> Target property owners and insurance partners, not unqualified leads</p>
-                </li>
-            </ul>               
-            
-            <a href="/schedule/" class="cs-button-solid">Request Your Free Acceleration Session</a>
+            <div class="cs-text" set:html={service.data.Description2}></div>
+            {specialty && (
+                <ul class="cs-ul mt-3">
+                    {specialty.focus.map((item) => (
+                        <li class="cs-li">
+                            <Icon class="cs-icon" aria-hidden="true" name="black-check" width="24" height="24"/>
+                            <p>{item}</p>
+                        </li>
+                    ))}
+                </ul>
+            )}
         </div>
     </div>
-    <div class="cs-bubbles" aria-hidden="true"></div>
 </section>
 
 <!-- Complete Solution -->
 <section id="RTsbst-1365">
-    <div class="cs-container">
+    <div class="shell">
         <div class="cs-image-group">
             <Image 
                 src={service.data.Image2}
                 alt={`Complete ${service.data.FormalName} Solution`}
                 width="690" 
                 height="690"
-                class="cs-background"
+                class="cs-background" loading="lazy" format="webp" widths={[360, 560, 690]} sizes="(min-width: 880px) 40vw, 90vw"
             />
         </div>
         <div class="cs-content">
-            <span class="cs-topper">COMPLETE SOLUTION</span>
-            <h2 class="cs-title">Get More {industry.data.FormalName} Jobs</h2>
+            <h2 class="cs-title">Which jobs did your crew book?</h2>
             <p class="cs-text">
-                We build {service.data.FormalName} around the way {industry.data.Name} companies actually operate. The plan accounts for urgent searches, your service area, the jobs you want, and how quickly your team can respond. It is designed to help you:
-            </p>            
-            <ul id="list-1405" class="cs-ul">
-                <li class="cs-li">
-                    <Icon class="cs-icon" aria-hidden="true" name="black-check" width="24" height="24"/>
-                    <p><span class="font-bold">Capture more emergency calls</p>
-                </li>
-                <li class="cs-li">
-                    <Icon class="cs-icon" aria-hidden="true" name="black-check" width="24" height="24"/>
-                    <p><span class="font-bold">Build relationships with insurance partners</p>
-                </li>
-                <li class="cs-li">
-                    <Icon class="cs-icon" aria-hidden="true" name="black-check" width="24" height="24"/>
-                    <p><span class="font-bold">Establish local market authority</p>
-                </li>
-                <li class="cs-li">
-                    <Icon class="cs-icon" aria-hidden="true" name="black-check" width="24" height="24"/>
-                    <p><span class="font-bold">Track and improve marketing ROI</p>
-                </li>
-            </ul>
-
-            <a href="/schedule/" class="cs-button-solid">Request Your Free Acceleration Session</a>
+                {industry.data.Description}
+            </p>
+            <p class="cs-text">Think about your last few calls. We’ll look at where they came from, which ones fit your crew, and where to focus your budget.</p>
+            <a href="/schedule/" class="cs-button-solid">Review your calls with Matt</a>
         </div>
     </div>
-    <div class="cs-bubbles" aria-hidden="true"></div>
 </section>
 
 <MarketingFramework
@@ -201,400 +168,25 @@ const pageDescription = isWaterDamagePpc
 <Articles />
 <Contact />
 </BaseLayout>
-<style lang="less">
-    /*-- -------------------------- -->
-<---       Side By Side         -->
-<--- -------------------------- -*/
 
-/* Mobile - 360px */
-@media only screen and (min-width: 0rem) {
-    @keyframes floatAnimation {
-        0% {
-            transform: translateY(0);
-        }
-        50% {
-            transform: translateY(-2rem);
-        }
-        100% {
-            transform: translateY(0);
-        }
-    }
-
-    @keyframes floatAnimation2 {
-        0% {
-            transform: translateY(0);
-        }
-        50% {
-            transform: translateY(-3rem);
-        }
-        100% {
-            transform: translateY(0);
-        }
-    }
-
-    #RTsbs-1365,
-    #RTsbsr-1365,
-    #RTsbst-1365 {
-        padding: var(--sectionPadding);
-        position: relative;
-        overflow: hidden;
-        z-index: 1;
-
-        .cs-container {
-            width: 100%;
-            /* changes to 1280px at desktop */
-            max-width: (584/16rem);
-            margin: auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            /* 48px - 64px */
-            gap: clamp(3rem, 6vw, 4rem);
-        }
-
-        .cs-content {
-            /* set text align to left if content needs to be left aligned */
-            text-align: left;
-            width: 100%;
-            max-width: (630/16rem);
-            display: flex;
-            flex-direction: column;
-            /* centers content horizontally, set to flex-start to left align */
-            align-items: flex-start;
-        }
-
-        .cs-topper {
-            color: #767676;
-        }
-
-        .cs-title {
-            /* 23 characters wide including spaces */
-            max-width: 26ch;
-        }
-
-        .cs-text {
-            margin-bottom: (16/16rem);
-            &:last-of-type {
-                margin-bottom: (24/16rem);
-            }
-        }
-
-        .cs-card-group {
-            width: 100%;
-            max-width: (630/16rem);
-            margin: 0 0 (24/16rem) 0;
-            padding: 0;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(15.625rem, 1fr));
-            align-items: center;
-            gap: clamp(1rem, 2vw, 1.25rem);
-        }
-
-        .cs-item {
-            list-style: none;
-            /* 16px - 24px */
-            padding: clamp(1rem, 3vw, 1.5rem);
-            /* prevents padding from affecting height and width */
-            box-sizing: border-box;
-            background-color: #f7f7f7;
-            border-radius: (16/16rem);
-            border: 1px solid #e8e8e8;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: (12/16rem);
-        }
-
-        .cs-h3 {
-            font-size: (20/16rem);
-            line-height: 1.2em;
-            font-weight: 700;
-            margin: 0;
-            color: var(--headerColor);
-            display: flex;
-            justify-content: flex-start;
-            align-items: center;
-            gap: (8/16rem);
-        }
-
-        .cs-h3-icon {
-            width: (32/16rem);
-            height: auto;
-            display: block;
-        }
-
-        .cs-item-text {
-            font-size: (14/16rem);
-            line-height: 1.5em;
-            margin: 0;
-            color: var(--bodyTextColor);
-        }
-
-        .cs-ul {
-            width: 100%;
-            margin: 0 0 (24/16rem) 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: (12/16rem);
-        }
-
-        .cs-li {
-            font-size: var(--bodyFontSize);
-            list-style: none;
-            line-height: 1.5em;
-            width: 100%;
-            color: var(--bodyTextColor);
-            display: flex;
-            justify-content: flex-start;
-            /* push icon top the top so if the list item goes to two lines the icon stays at the top */
-            align-items: flex-start;
-            gap: (8/16rem);
-        }
-
-        .cs-icon {
-            width: (24/16rem);
-            height: auto;
-            /* adds extra space between the icon and top of parent so it's more centered */
-            margin-top: 1px;
-            display: block;
-        }
-
-        .cs-button-solid {
-            font-size: (16/16rem);
-            line-height: (56/16rem);
-            text-decoration: none;
-            font-weight: 700;
-            overflow: hidden;
-            margin: 0;
-            color: #fff;
-            padding: 0 (48/16rem);
-            border-radius: (30/16rem);
-            background-color: var(--primary);
-            display: inline-block;
-            position: relative;
-            z-index: 1;
-            transition: color 0.3s;
-
-            &:before {
-                content: "";
-                position: absolute;
-                display: block;
-                height: 100%;
-                width: 0%;
-                background: #1a1a1a;
-                opacity: 1;
-                top: 0;
-                left: 0;
-                z-index: -1;
-                transition: width 0.3s;
-            }
-
-            &:hover {
-                color: var(--primary);
-                &:before {
-                    width: 100%;
-                }
-            }
-        }
-
-        .cs-image-group {
-            width: 100%;
-            max-width: (586/16rem);
-            /* Changes to auto at desktop */
-            height: (520/16rem);
-            /* 32px - 48px */
-            border-radius: clamp(2rem, 4vw, 3rem);
-            /* clips the corners of the children around the border radius */
-            overflow: hidden;
-            position: relative;
-        }
-
-        .cs-background {
-            width: 100%;
-            height: 100%;
-            /* makes it cover the parent dimensions */
-            object-fit: cover;
-            display: block;
-
-            img {
-                width: 100%;
-                height: 100%;
-                /* makes it cover the parent like a backgorund image */
-                object-fit: cover;
-                display: block;
-            }
-        }
-
-        .cs-box {
-            text-align: left;
-            width: 100%;
-            max-width: (304/16rem);
-            padding: (32/16rem);
-            /* prevents padding from affecting height and width */
-            box-sizing: border-box;
-            background-color: var(--primary);
-            /* 48px - 80px */
-            border-radius: (32/16rem);
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: (24/16rem);
-            position: absolute;
-            /* 12px - 20px */
-            right: clamp(0.75rem, 1.9vw, 1.5rem);
-            /* 12px - 20px */
-            bottom: clamp(0.75rem, 1.9vw, 1.5rem);
-        }
-
-        .cs-box-icon {
-            width: (60/16rem);
-            height: auto;
-            display: block;
-        }
-
-        .cs-desc {
-            font-size: (20/16rem);
-            line-height: 1.2em;
-            text-align: inherit;
-            font-weight: 700;
-            width: 100%;
-            margin: 0;
-            color: var(--bodyTextColorWhite);
-        }
-
-        .cs-bubbles {
-            font-size: ~"min(2.5vw, .7em)";
-            width: (419/16em);
-            height: (427/16em);
-            position: absolute;
-            /* changes to 160px at larger desktop */
-            right: (-260/16em);
-            /* changes to 30px at large desktop */
-            bottom: (-50/16em);
-            z-index: -1;
-
-            &:before {
-                /* white border bubble */
-                content: "";
-                width: (330/16em);
-                height: (330/16em);
-                background: transparent;
-                border: 1px solid #1a1a1a;
-                border-radius: 50%;
-                opacity: 1;
-                position: absolute;
-                display: block;
-                top: 0;
-                right: 0;
-                animation-name: floatAnimation;
-                animation-duration: 5s;
-                animation-timing-function: ease-in-out;
-                animation-fill-mode: forwards;
-                animation-iteration-count: infinite;
-            }
-
-            &:after {
-                /* orange bubble */
-                content: "";
-                width: (260/16em);
-                height: (260/16em);
-                background: var(--primary);
-                opacity: 0.15;
-                border-radius: 50%;
-                display: block;
-                position: absolute;
-                bottom: 0;
-                left: 0;
-                z-index: -1;
-                animation-name: floatAnimation2;
-                animation-duration: 14s;
-                animation-timing-function: ease-in-out;
-                animation-fill-mode: forwards;
-                animation-iteration-count: infinite;
-            }
-        }
-    }
-}
-
-/* Small Desktop - 1024px */
-@media only screen and (min-width: 64rem) {
-    #RTsbs-1365,
-    #RTsbsr-1365,
-    #RTsbst-1365 {
-        .cs-container {
-            max-width: (1280/16rem);
-            flex-direction: row;
-            justify-content: space-between;
-            align-items: stretch;
-        }
-
-        .cs-content {
-            align-self: center;
-        }
-
-        .cs-image-group {
-            min-height: (600/16rem);
-            height: auto;
-        }
-
-        .cs-bubbles {
-            font-size: ~"min(2.5vw, 1em)";
-        }
-    }
-}
-
-/* Large Desktop 1600px */
-@media only screen and (min-width: 100rem) {
-    #RTsbs-1365,
-    #RTsbsr-1365,
-    #RTsbst-1365 {
-        .cs-bubbles {
-            margin-left: (650/16rem);
-            right: auto;
-            left: 50%;
-            bottom: (30/16rem);
-        }
-    }
-}
-
-/*-- -------------------------- -->
-<---   Side By Side Reverse     -->
-<--- -------------------------- -*/
-
-/* Mobile - 360px */
-@media only screen and (min-width: 0rem) {
-    #RTsbsr-1365 {
-        background-color: #f7f7f7;
-
-        .cs-item {
-            background-color: #fff;
-        }
-
-        .cs-image-group {
-            /* sends it to the right in the 2nd position */
-            order: 2;
-        }
-    }
-}
-
-/* Large Desktop 1600px */
-@media only screen and (min-width: 100rem) {
-    #RTsbsr-1365 {
-        .cs-box {
-            /* 12px - 20px */
-            left: clamp(0.75rem, 1.9vw, 1.5rem);
-            right: auto;
-        }
-
-        .cs-bubbles {
-            margin-right: (750/16rem);
-            left: auto;
-            right: 50%;
-            bottom: (30/16rem);
-        }
-    }
-}
-                                
+<style>
+  section { padding-block: var(--space); }
+  .shell { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); align-items: center; gap: 7%; }
+  #RTsbsr-1365 { background: var(--surfaceMuted); }
+  #RTsbsr-1365 .cs-image-group { order: 2; }
+  #RTsbsr-1365 .shell { grid-template-columns: minmax(0,1.14fr) minmax(0,.86fr); }
+  .cs-image-group img { display: block; width: 100%; object-fit: cover; aspect-ratio: 1; border-radius: var(--radiusM); }
+  .cs-text { margin-bottom: 1rem; }
+  .cs-title { font-size: clamp(2rem, 3.2vw, 3.2rem); }
+  .cs-content { overflow-wrap: anywhere; }
+  .cs-content :global(a:not(.cs-button-solid)) { text-decoration: underline; }
+  .cs-ul { margin-block: 1.5rem; display: grid; gap: 1rem; }
+  li { display: flex; align-items: flex-start; gap: .75rem; }
+  li svg { flex: none; width: 1.25rem; margin-top: .16rem; }
+  .cs-button-solid { margin-top: .7rem; }
+  @media(max-width: 55rem) {
+    .shell, #RTsbsr-1365 .shell { grid-template-columns: minmax(0,1fr); gap: 2rem; }
+    #RTsbsr-1365 .cs-image-group { order: 0; }
+    .cs-image-group img { aspect-ratio: 1.85; }
+  }
 </style>

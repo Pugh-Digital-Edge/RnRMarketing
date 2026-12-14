@@ -1,6 +1,6 @@
 ---
 FormalName: "Storm Damage Cleanup"
 Name: "storm-damage-cleanup"
-Description: "Storm damage restoration demands an agile digital marketing strategy that can scale with weather events. Our dynamic campaigns activate quickly during storms to capture surge demand, while maintaining consistent visibility year-round. We combine weather-triggered ads, social media monitoring, and local SEO to ensure property owners find your services exactly when devastating storms hit."
+Description: "When several towns are hit at once, the best call is one your crew can reach. We help you focus ads on areas you can serve, update local information, and track which calls lead to cleanup jobs."
 Image: "src/assets/images/industries/storm-damage-cleanup.jpg"
 ---

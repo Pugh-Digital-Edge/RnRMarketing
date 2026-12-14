@@ -1,6 +1,6 @@
 ---
 title: "How to Build a Content Marketing Plan for a Restoration Company"
-description: "Build a restoration content workflow that turns customer questions into reviewed articles and tracks qualified enquiries."
+description: "Turn questions from property owners into a content plan for your restoration company. Choose useful topics, assign reviews, and track local inquiries."
 author: Matt Pugh
 date: 2026-12-07T12:00:00.000-05:00
 image: src/assets/images/blog/restoration-company-content-marketing-plan.png

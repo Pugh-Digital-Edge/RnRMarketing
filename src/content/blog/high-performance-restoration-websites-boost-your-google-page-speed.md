@@ -1,8 +1,6 @@
 ---
-title: High-Performance Restoration Websites | Boost Your Google Page Speed
-description: Learn how to make your website a high-performance restoration
-  website. Implementing these strategies will help your site shoot up to the top
-  of Google.
+title: "How to Speed Up a Restoration Website"
+description: "Learn how to reduce image sizes, improve loading times on mobile, and make your phone number easier to reach when a homeowner needs help."
 author: Matt Pugh
 date: 2024-11-18T23:43:00.000Z
 updated: 2026-08-10T18:00:00.000Z

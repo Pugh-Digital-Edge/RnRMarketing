@@ -1,6 +1,6 @@
 ---
 FormalName: "Biohazard Cleanup"
 Name: "biohazard-cleanup"
-Description: "Biohazard cleanup marketing requires a sensitive approach while maintaining high visibility for emergency situations. Our specialized digital strategies help you appear for urgent biohazard searches while tastefully communicating your expertise and discretion. We focus on building trust through professional content while ensuring your services are easily found by insurance adjusters and property managers."
+Description: "For someone making a difficult call, discretion matters from the first search. We make your coverage, credentials, and contact options easy to find while keeping the language respectful."
 Image: "src/assets/images/industries/biohazard-cleanup.jpg"
 ---

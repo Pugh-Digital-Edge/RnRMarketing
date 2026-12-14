@@ -1,101 +1,19 @@
-<!-- ============================================ -->
-<!--                   Quote                      -->
-<!-- ============================================ -->
-
-<section id="quote-561">
-    <div class="cs-container">
-        <div class="cs-content">
-            <span class="cs-topper">Client Testimonial</span>
-            <p class="cs-quote">
-                “Matt and his team completely transformed our online presence. Within days of launching our new website and campaigns, we saw an immediate increase in quality leads. Their expertise shows in everything they do, from our website's design to our targeted marketing campaigns. Best marketing investment we've made.”
-            </p>
-            <span class="cs-name">Jason Fogus, Owner of TRW Contracting</span>
-        </div>
-    </div>
-</section>
-
-<style lang="less">
-/*-- -------------------------- -->
-<---           Quote            -->
-<--- -------------------------- -*/
-
-/* Mobile - 360px */
-@media only screen and (min-width: 0rem) {
-    #quote-561 {
-        padding: var(--sectionPadding);
-        background-color: #f7f7f7;
-
-        .cs-container {
-            width: 100%;
-            max-width: (1280/16rem);
-            margin: auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            /* 48px - 64px */
-            gap: clamp(3rem, 6vw, 4rem);
-        }
-
-        .cs-content {
-            /* set text align to left if content needs to be left aligned */
-            text-align: left;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            /* centers content horizontally, set to flex-start to left align */
-            align-items: flex-start;
-            /* 16px - 20px */
-            gap: clamp(1rem, 2vw, 1.25rem);
-        }
-
-        .cs-topper {
-            /* 16px - 20px */
-            font-size: clamp(1rem, 2vw, 1.25rem);
-            line-height: 1.2em;
-            text-transform: uppercase;
-            text-align: inherit;
-            letter-spacing: 0.1em;
-            font-weight: 700;
-            color: var(--headerColor);
-            margin-bottom: (4/16rem);
-            display: flex;
-            justify-content: flex-start;
-            align-items: center;
-            gap: (24/16rem);
-
-            &:before {
-                /* yellow line */
-                content: "";
-                width: (50/16rem);
-                height: 2px;
-                background: var(--secondary);
-                opacity: 1;
-                display: block;
-            }
-        }
-
-        .cs-quote {
-            /* 31px - 49px */
-            font-size: clamp(1.9375rem, 5.1vw, 3.0625rem);
-            line-height: 1.2em;
-            font-weight: 900;
-            margin: 0;
-            color: var(--headerColor);
-        }
-
-        .cs-name {
-            /* 16px - 20px */
-            font-size: clamp(1rem, 1.7vw, 1.25rem);
-            line-height: 1.2em;
-            font-weight: 700;
-            text-transform: uppercase;
-            margin: 0;
-            color: var(--secondary);
-            display: block;
-            letter-spacing: 0.01em;
-        }
-    }
-}
-
-                                
+---
+import { Quote } from '@lucide/astro';
+---
+<figure id="quote-561">
+  <div class="shell">
+    <Quote size={50} stroke-width={1.8} aria-hidden="true" />
+    <blockquote>“Matt and his team completely transformed our online presence. Within days of launching our new website and campaigns, we saw an immediate increase in quality leads. Their expertise shows in everything they do, from our website's design to our targeted marketing campaigns. Best marketing investment we've made.”</blockquote>
+    <figcaption><strong>Jason Fogus</strong> Owner of TRW Contracting</figcaption>
+  </div>
+</figure>
+<style>
+  figure { margin: 0; background: var(--primary); color: white; padding-block: var(--space); }
+  .shell { display: grid; grid-template-columns: auto 1fr; gap: 2rem 5%; max-width: 70rem; }
+  svg { color: #62e0e7; }
+  blockquote { font-size: clamp(1.42rem, 2.3vw, 2.3rem); letter-spacing: -.026em; line-height: 1.36; font-weight: 570; text-wrap: pretty; margin: 0; }
+  figcaption { grid-column: 2; color: #e3eeff; }
+  strong { margin-right: .6rem; color: white; }
+  @media(max-width: 46rem) { .shell { display: block; } blockquote { margin-block: 1.3rem; } strong { display: block; } }
 </style>

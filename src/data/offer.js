@@ -1,32 +1,32 @@
-// Shared offer language for the website, paid landing page, and sales materials.
+// Shared by the main site, paid landing page and their visible FAQs.
 export const offer = {
   name: 'R&R Restoration Growth System',
   session: 'Lead Flow Acceleration Session',
   checklist: 'AI Visibility Checklist for Restoration Companies',
   checklistPath: '/resources/ai-visibility-checklist/',
   checklistDownload: '/downloads/restoration-ai-visibility-checklist.pdf',
-  summary: 'Managed website, local visibility, and lead generation for restoration owners who want to reach more local customers. Paid channels roll out according to your agreed plan: some clients start with Local Services Ads, with Search added later by approval.',
-  territory: 'We partner with one restoration company per agreed service territory, subject to availability.',
-  investment: 'We recommend a scope for your service territory and priorities during your consultation. Your proposal documents the agreed work and campaign plan.',
-  commitment: 'Start with a three-month commitment that includes website development, then continue month to month. Your signed agreement governs any client-specific exceptions. Cancellation requires 30 days’ written notice and takes effect at the end of the applicable billing period; partial months are not prorated.',
-  ownership: 'Your website is client-owned from day one. Scope, hosting, and any handover arrangements are documented in your signed agreement.',
-  timing: 'Paid campaigns can begin producing qualified leads within 72 hours of launch, depending on market, budget, eligibility, and campaign readiness. Organic search and AI visibility take longer. Rankings, leads, and AI citations are not guaranteed.',
-  takeaway: 'Leave with our AI visibility checklist and a clearer sense of what to prioritize, even if we don’t work together.',
+  summary: 'We build your website, manage local search and ads, and track where calls come from. Your team tells us which jobs you booked. Together, we use that information to decide where to spend next.',
+  territory: 'We work with one restoration company per agreed service territory. We’ll check availability for the cities and ZIP codes you serve.',
+  investment: 'Your price depends on the area you cover, the services you want to grow, and the campaigns you choose. On your free call, we’ll discuss your budget. Your proposal spells out the work and costs before you commit.',
+  commitment: 'We start with a three-month commitment that includes website development. After that, the program runs month to month. To cancel, give 30 days’ written notice. Service ends at the end of the applicable billing period, with no prorating for partial months. Your signed agreement covers any exceptions.',
+  ownership: 'You own your website from day one. Your agreement spells out what we build, how hosting works, and how we hand the site over.',
+  timing: 'Paid campaigns can start bringing in qualified leads within 72 hours of launch, depending on your market, budget, eligibility, and campaign readiness. Local SEO and visibility in AI answers build over time.',
+  takeaway: 'You’ll leave with a short list of priorities and our AI visibility checklist.',
 };
 
 export const programServices = [
-  { title: 'Your website', text: 'A website built and maintained around your services, territory, and the next step a property owner needs to take.' },
-  { title: 'Paid search + Local Services Ads', text: 'Campaign planning and management guided by your service territory, eligibility, advertising budget, and actual lead quality.' },
-  { title: 'Local SEO + Google Business Profile', text: 'Service pages, local business information, and Google Business Profile work that help property owners find and evaluate you in Search and Maps.' },
-  { title: 'AI visibility + AEO', text: 'Clear, useful service content and technical access that help answer engines understand your company. We monitor mentions and citations without promising placement.' },
-  { title: 'Lead tracking', text: 'Connect calls and forms to their marketing source. Your team handles sales follow-up and closing; its reported job outcomes help us understand which opportunities become booked work.' },
+  { title: 'Your website', text: 'We build and maintain pages that tell property owners what you handle, where you work, and how to reach your crew from a phone.' },
+  { title: 'Google Ads and Local Services Ads', text: 'We match ad spend to the jobs and ZIP codes you want. Some clients start with Local Services Ads and add Google Search ads once they approve the next phase.' },
+  { title: 'Local SEO and Google Business Profile', text: 'We update your listing and service pages so people searching Google and Maps can find the right crew for a burst pipe, smoke damage, or mold cleanup.' },
+  { title: 'AI visibility and answer engines', text: 'We make your services and coverage clear on your site. Then we check when AI answers name your business and when they link to your pages.' },
+  { title: 'Lead tracking', text: 'We connect calls and forms to the pages and ads that brought them in. Your team handles follow-up and shares the jobs you won so we can compare the cost of booked work.' },
 ];
 
 export const offerFaqs = [
   { question: 'How much does the program cost?', answer: offer.investment },
   { question: 'What is the minimum commitment?', answer: offer.commitment },
-  { question: 'What does exclusive territory mean?', answer: `${offer.territory} We manage your marketing as your agency partner; this is not a shared-lead package. Territory exclusivity applies to our client relationships, not a guarantee that each prospect contacts only you.` },
-  { question: 'How quickly can we expect leads?', answer: offer.timing },
+  { question: 'What does an exclusive territory mean?', answer: `${offer.territory} Once we agree on your territory, we reserve it for your company. We run your campaigns and send inquiries directly to you.` },
+  { question: 'How soon could we start getting calls?', answer: offer.timing },
   { question: 'Can we keep our website if we leave?', answer: offer.ownership },
-  { question: 'What happens after we submit the form?', answer: `Choose a time on the confirmation page for your free, 30-minute ${offer.session} with Matt. We review your territory, visibility, and priorities. ${offer.takeaway}` },
+  { question: 'What happens after I submit the form?', answer: `Choose a time on the next page for a free 30-minute strategy call with Matt. He’ll review your service area and where customers find you. ${offer.takeaway}` },
 ];

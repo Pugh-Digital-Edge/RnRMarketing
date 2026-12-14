@@ -1,0 +1,29 @@
+/* Static faces keep display weight consistent in browsers with uneven variable font support. */
+@font-face {
+  font-family: Onest;
+  font-style: normal;
+  font-weight: 100 560;
+  font-display: swap;
+  src: url("@fontsource/onest/files/onest-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: Onest;
+  font-style: normal;
+  font-weight: 561 659;
+  font-display: swap;
+  src: url("@fontsource/onest/files/onest-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: Onest;
+  font-style: normal;
+  font-weight: 660 739;
+  font-display: swap;
+  src: url("@fontsource/onest/files/onest-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: Onest;
+  font-style: normal;
+  font-weight: 740 900;
+  font-display: swap;
+  src: url("@fontsource/onest/files/onest-latin-800-normal.woff2") format("woff2");
+}

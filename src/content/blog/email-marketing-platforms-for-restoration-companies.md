@@ -1,6 +1,6 @@
 ---
 title: "Email Marketing Platforms for Restoration Companies: How to Choose"
-description: "Choose an email marketing platform for a restoration company by comparing consent controls, segmentation, automation, CRM fit, attribution, and ownership."
+description: "Compare email platforms for your restoration company. Check permission settings, customer groups, automation, CRM connections, and data access."
 author: Matt Pugh
 date: 2026-09-28T13:30:00.000Z
 image: src/assets/images/blog/email-marketing-platforms-restoration-companies-v2.webp
@@ -180,4 +180,4 @@ Do not invent a return forecast to justify the purchase. Build a bounded case ar
 
 **Week 4: Decide and document.** Record the selection, rejected alternatives, system-of-record rules, access owners, initial automation, measurement plan, and review date.
 
-The goal is not to select the most sophisticated email system. It is to establish a controlled, useful communication process the restoration company can operate and measure. If the team needs help connecting the platform decision to its broader acquisition plan, start with an [evidence-based restoration marketing review](/contact/).
+Choose the platform your team can use to follow up consistently and measure the response. To discuss how email fits your marketing plan, [ask us about your service area](/contact/).

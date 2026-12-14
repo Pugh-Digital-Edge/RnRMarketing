@@ -1,6 +1,6 @@
 ---
 title: "Restoration Marketing Agency vs. Generalist: How to Choose"
-description: "Compare a niche restoration marketing agency with a generalist firm using operational fit, channel expertise, lead quality, reporting, and ownership criteria."
+description: "Compare a specialist restoration agency with a generalist. Use a scorecard to check how they manage local calls, ad spend, reporting, and account access."
 author: Matt Pugh
 date: 2026-09-07T16:00:00.000Z
 image: src/assets/images/blog/restoration-marketing-agency-vs-generalist.webp

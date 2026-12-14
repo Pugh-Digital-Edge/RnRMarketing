@@ -16,16 +16,16 @@ import MarketingFramework from "@components/MarketingFramework.astro";
 import ServiceDepth from "@components/ServiceDepth.astro";
 import ServiceHero from "@components/ServiceHero.astro";
 
+import { serviceIntros } from "@data/serviceIntros";
+const intro = serviceIntros["lead-tracking"];
 ---
 
-<BaseLayout
-title="Restoration Lead Tracking & Analytics"
-description="See how data-driven marketing decisions can maximize your restoration company's ROI." >
+<BaseLayout title={intro.title} description={intro.description}>
 
 
 <ServiceSchema
   name="Lead Tracking & Analytics for Restoration Companies"
-  description="Call, form, and chat tracking for restoration companies, with reporting on lead quality, conversion rate, and cost per acquisition so you can see which marketing channels produce booked jobs."
+  description={intro.description}
   path="/services/lead-tracking/"
   serviceType="Marketing Analytics"
 />

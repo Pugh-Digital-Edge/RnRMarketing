@@ -26,167 +26,27 @@ const faqSchema = {
 <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)} />
 
 <section id="faq-254">
-  <div class="cs-container">
+  <div class="shell">
     <div class="cs-content">
-        <h2 class="cs-title">Frequently Asked Questions About Restoration Marketing</h2>
+        <h2 class="cs-title">Restoration marketing FAQs</h2>
         <p class="cs-text">
-            Clear answers about lead quality, timing, budgets, territory availability, and how we measure performance.
+            Find out how we choose your service area, set a budget, and track the jobs your marketing brings in.
         </p>
+    <a class="text-link" href="/contact/">Ask us about your market</a>
     </div>
       <div class="cs-flex-group">
         <Accordion items={faqs} id="marketing-faq" />
-        <div class="cs-cta">
-            <h3 class="cs-h3">Need an answer specific to your market?</h3>
-            <p class="cs-cta-p">
-                Tell us what you want to improve, and we’ll help you identify the next useful step.
-            </p>
-            <a href="/contact/" class="cs-button-solid">Ask a Question</a>
-        </div>
+
       </div>
   </div>
 </section>
 
-<style lang="less">
-  /*-- -------------------------- -->
-<---            FAQ             -->
-<--- -------------------------- -*/
 
-/* Mobile - 360px */
-@media only screen and (min-width: 0em) {
-    #faq-254 {
-        padding: var(--sectionPadding);
-        background: #fafbfc;
-
-        .cs-container {
-            width: 100%;
-            /* changes to 1280px at tablet */
-            max-width: (550/16rem);
-            margin: auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            /* 48px - 64px */
-            gap: clamp(3rem, 6vw, 4rem);
-        }
-
-        .cs-flex-group {
-            display: grid;
-            gap: 2rem;
-            width: 100%;
-        }
-
-        .cs-content {
-            /* set text align to left if content needs to be left aligned */
-            text-align: center;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            /* centers content horizontally, set to flex-start to left align */
-            align-items: center;
-        }
-
-        .cs-cta {
-            text-align: center;
-            /* 48px - 64px top & bottom */
-            /* 40px - 56px left & right */
-            padding: clamp(3rem, 4.9vw, 4rem) clamp(2.5rem, 4vw, 3.5rem);
-            background: linear-gradient(135deg, #12203c 0%, #0a66c2 130%);
-            border-radius: var(--radiusM);
-            box-shadow: var(--shadowM);
-            /* prevents padding from adding to width and height */
-            box-sizing: border-box;
-        }
-
-        .cs-h3 {
-            /* 25px - 31px */
-            font-size: clamp(1.5625rem, 3vw, 1.9375rem);
-            line-height: 1.2em;
-            font-weight: bold;
-            text-align: center;
-            margin: 0;
-            margin-bottom: (16/16rem);
-            color: #fff;
-        }
-
-        .cs-cta-p {
-            /* 16px - 20px */
-            font-size: clamp(1rem, 2vw, 1.25rem);
-            text-align: center;
-            line-height: 1.5em;
-            margin: 0;
-            color: rgba(255, 255, 255, 0.8);
-            /* 32px - 48px */
-            margin-bottom: clamp(2rem, 3.9vw, 3rem);
-        }
-
-        .cs-button-solid {
-            font-size: (16/16rem);
-            /* 46px - 56px */
-            line-height: clamp(2.875rem, 5.5vw, 3.5rem);
-            text-decoration: none;
-            font-weight: 700;
-            text-align: center;
-            margin: 0;
-            color: #fff;
-            min-width: (150/16rem);
-            padding: 0 (24/16rem);
-            background-color: var(--primary);
-            border-radius: (4/16rem);
-            display: inline-block;
-            position: relative;
-            z-index: 1;
-            /* prevents padding from adding to the width */
-            box-sizing: border-box;
-
-            &:before {
-                content: "";
-                position: absolute;
-                height: 100%;
-                width: 100%;
-                background: #000;
-                opacity: 1;
-                top: 0;
-                left: 0;
-                z-index: -1;
-                border-radius: (4/16rem);
-                transform: scaleX(0);
-                transform-origin: left center;
-                transition: transform 0.3s;
-            }
-
-            &:hover {
-                &:before {
-                    transform: scaleX(1);
-                }
-            }
-        }
-    }
-}
-
-/* Tablet - 768px */
-@media only screen and (min-width: 48em) {
-    #faq-254 {
-        .cs-container {
-            max-width: (1080/16rem);
-        }
-
-        .cs-flex-group {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            /* 16px - 48px */
-            gap: clamp(1rem, 3.5vw, 3rem);
-        }
-
-
-
-        .cs-cta {
-            width: 38.5%;
-            max-width: (413/16rem);
-            /* prevents flexbox from squishing it */
-            flex: none;
-        }
-    }
-}
-                                
+<style>
+  section { padding-block: var(--space); background: var(--surfaceMuted); }
+  .shell { display: grid; grid-template-columns: minmax(0,.75fr) minmax(0,1.25fr); gap: 8%; align-items: start; }
+  h2 { max-width: 14ch; }
+  .text-link { margin-top: .8rem; text-decoration: underline; }
+  .cs-content { position: sticky; top: calc(var(--masthead) + 2rem); }
+  @media(max-width: 51rem) { .shell { grid-template-columns: 1fr; gap: 1.5rem; } .cs-content { position: static; } }
 </style>

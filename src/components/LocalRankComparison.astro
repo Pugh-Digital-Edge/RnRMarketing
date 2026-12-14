@@ -1,0 +1,63 @@
+---
+// Original, lossless report frames from chicago-gbp-heatmap.gif. The dates
+// here belong to the map snapshots, independent of the lead reporting period.
+const snapshots = [
+  { month: 'June', alt: 'June 2. The Chicago water damage listing appears outside the top 20 at many points around the edge of the grid.' },
+  { month: 'July', alt: 'July 2. Several points near Evanston now show the listing in the first three positions.' },
+  { month: 'August', alt: 'August 2. The listing appears in the first three positions across a wider part of the northern half of the grid.' },
+];
+---
+<section class="map-study" aria-labelledby="map-heading">
+  <div class="shell">
+    <div class="copy">
+      <h2 id="map-heading">How did local rankings change in Chicago?</h2>
+      <p>Two homeowners can search for the same water damage service and see different companies. Each dot shows how a Chicago-area contractor ranked on Google Maps for a search at that location.</p>
+      <p>Compare the area around Evanston in June and August. Green dots show the company in the top three local results.</p>
+      <fieldset>
+        <legend>Compare local rankings in 2026</legend>
+        {snapshots.map(({month}, index) => (
+          <label>
+            <input type="radio" name="chicago-map-month" value={month} checked={index === 2} />
+            <span>{month} 2</span>
+          </label>
+        ))}
+      </fieldset>
+    </div>
+    <div class="maps">
+      {snapshots.map(({month, alt}) => (
+        <img src={`/assets/images/case-studies/chicago-${month.toLowerCase()}-2026.webp`} alt={alt}
+          width="1000" height="1045" loading="lazy" decoding="async" />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .map-study { padding-block: var(--space); }
+  .shell { display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); gap: clamp(2rem, 7vw, 8rem); align-items: center; }
+  h2 { font-size: var(--headerFontSize); max-width: 19ch; line-height: 1.06; }
+  p { max-width: 52ch; margin-block: 1.35rem; font-size: var(--bodyFontSize); }
+  fieldset { display: none; border: 0; padding: 0; min-width: 0; margin: 2.25rem 0 0; }
+  legend { padding: 0; margin-bottom: .7rem; font-size: .98rem; font-weight: 650; color: var(--headerColor); }
+  label { position: relative; min-width: 0; }
+  input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  span { display: grid; place-items: center; font-size: clamp(.85rem, 2vw, 1rem); font-weight: 660; background: var(--surfaceMuted); min-height: 48px; color: var(--primary); border-radius: .45rem; }
+  label:hover span { background: #dceaf8; }
+  input:checked + span { color: white; background: var(--primary); }
+  input:focus-visible + span { outline: 3px solid var(--primary); outline-offset: 3px; }
+  .maps { width: 100%; max-width: 35rem; justify-self: center; }
+  img { display: block; width: 100%; height: auto; border: 1px solid var(--borderColor); border-radius: var(--radiusM); }
+  @supports selector(:has(input:checked)) {
+    fieldset { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .45rem; max-width: 26rem; }
+    .maps img { display: none; }
+    .shell:has(input[value="June"]:checked) img:first-child,
+    .shell:has(input[value="July"]:checked) img:nth-child(2),
+    .shell:has(input[value="August"]:checked) img:last-child { display: block; }
+  }
+  @media (max-width: 47.99rem) {
+    .shell { grid-template-columns: minmax(0,1fr); text-align: center; }
+    fieldset, h2, p { margin-inline: auto; }
+    legend { width: 100%; }
+  }
+  @media (forced-colors: active) { input:checked + span { border: 3px solid Highlight; } }
+</style>

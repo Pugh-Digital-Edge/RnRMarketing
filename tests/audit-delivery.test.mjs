@@ -94,6 +94,15 @@ test('existing contacts get a partial update preserving unrelated fields and pri
   assert.ok(p.calls.every(call => !/subscriptions|marketing|batch|notes|deals/.test(new URL(call.endpoint).pathname)));
 });
 
+test('a private report capability goes only to the recipient and is omitted from CRM properties', async () => {
+  const p = provider();
+  const reportUrl = 'https://audit.example.com/website-audit/#report=opaque_job&token=private.capability';
+  await deliverReport(input({ reportUrl }), { config: config(), fetch: p.fetch });
+  assert.doesNotMatch(JSON.stringify(p.calls[1].json), /private\.capability|opaque_job/);
+  assert.equal(JSON.parse(p.calls[1].json.properties.rnr_audit_last_report).reportUrl, 'https://audit.example.com/website-audit/');
+  assert.ok(p.calls[2].json.text.includes(reportUrl));
+});
+
 test('only affirmative optional marketing requests write the dedicated consent property', async () => {
   const p = provider();
   await deliverReport(input({ marketingConsent: true }), { config: config(), fetch: p.fetch });

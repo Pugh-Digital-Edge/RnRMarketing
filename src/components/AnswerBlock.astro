@@ -7,7 +7,7 @@
  * makes it quotable in an AI Overview or a Perplexity citation. The question
  * is rendered as a heading so it matches the phrasing of a real query.
  */
-interface Props {
+export interface Props {
   question: string;
   /** Heading level. Use h2 when this is a top-level section of the page. */
   as?: "h2" | "h3";
@@ -28,12 +28,9 @@ const { question, as: Heading = "h2" } = Astro.props;
     width: 100%;
     max-width: 46.125rem;
     margin: 0 0 2rem 0;
-    padding: clamp(1.25rem, 3vw, 1.75rem);
+    padding-block: clamp(1.25rem, 3vw, 1.75rem);
     box-sizing: border-box;
-    background-color: var(--surfaceMuted);
-    border: 1px solid var(--borderColor);
-    border-left: 4px solid var(--primary);
-    border-radius: var(--radiusS);
+    border-block: 1px solid var(--borderColor);
   }
 
   .answer-block__q {

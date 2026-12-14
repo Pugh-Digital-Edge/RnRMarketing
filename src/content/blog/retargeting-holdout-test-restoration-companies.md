@@ -1,6 +1,6 @@
 ---
-title: "Can a Retargeting Holdout Test Measure Qualified Commercial Restoration Leads?"
-description: "Use a feasibility worksheet to decide whether a retargeting holdout can measure qualified commercial restoration inquiries."
+title: "How to Test Retargeting for Commercial Restoration Leads"
+description: "Use the worksheet to decide if a holdout test can tell you whether retargeting brings in additional commercial restoration inquiries."
 author: Matt Pugh
 date: 2026-11-17T12:00:00.000-05:00
 image: src/assets/images/blog/retargeting-holdout-test-restoration-companies.webp

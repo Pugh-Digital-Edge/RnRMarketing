@@ -1,0 +1,45 @@
+---
+import { Breadcrumbs } from 'astro-breadcrumbs';
+import { ChevronRight } from '@lucide/astro';
+
+interface Props {
+  current?: string;
+  onDark?: boolean;
+  isIndustryByService?: boolean;
+}
+
+const { current, onDark = false, isIndustryByService = false } = Astro.props;
+const segments = Astro.url.pathname.split('/').filter(Boolean);
+const titleCase = (slug: string) => slug.split('-').map(word =>
+  ['seo', 'ppc', 'ai'].includes(word) ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1)
+).join(' ');
+const crumbs = [
+  { text: 'Home', href: '/' },
+  ...segments.map((slug, i) => ({
+    text: current && i === segments.length - 1 ? current : titleCase(slug),
+    href: isIndustryByService && i === 0 ? `/industries/${slug}/` : `/${segments.slice(0, i + 1).join('/')}/`,
+  })),
+];
+---
+<div class:list={['trail', { 'on-dark': onDark }]}>
+  <Breadcrumbs id="my-breadcrumbs" crumbs={crumbs}>
+    <ChevronRight size={13} slot="separator" aria-hidden="true" />
+  </Breadcrumbs>
+</div>
+<style>
+  .trail { --trail-text: var(--secondary); --trail-link: var(--primary); margin-bottom: 1.3rem; min-width: 0; }
+  .on-dark { --trail-text: #dce9f8; --trail-link: white; }
+  /* Keep the parent link on resize and truncate only the current title. */
+  .trail :global(#my-breadcrumbs ol) { list-style: none; display: flex; align-items: center; justify-content: flex-start; gap: .45rem; flex-wrap: nowrap; margin: 0; padding: 0; }
+  .trail :global(#my-breadcrumbs li) { display: inline-flex; gap: .35rem; align-items: center; color: var(--trail-text); font-size: .9rem; flex: none; white-space: nowrap; overflow-wrap: normal; }
+  .trail :global(#my-breadcrumbs a) { color: var(--trail-link); font-weight: 600; text-decoration: none; }
+  .trail :global(#my-breadcrumbs a:hover) { text-decoration: underline; }
+  .trail :global(#my-breadcrumbs li:last-child) { flex: 0 1 auto; min-width: 0; }
+  .trail :global(#my-breadcrumbs li:last-child a) { color: var(--trail-text); font-weight: 510; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trail :global(.c-breadcrumbs__separator) { display: inline-flex; color: var(--trail-text); align-items: center; }
+  @media(max-width: 33rem) {
+    .trail :global(#my-breadcrumbs li) { font-size: .825rem; }
+    .trail :global(#my-breadcrumbs li:nth-child(2):not(:last-child)) { max-width: 58%; white-space: normal; }
+    .trail :global(#my-breadcrumbs li:last-child) { min-width: 0; }
+  }
+</style>

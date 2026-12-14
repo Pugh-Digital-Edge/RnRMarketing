@@ -271,6 +271,18 @@ class AuditStore {
     return result.job;
   }
 
+  // Dispatch can time out after Netlify accepts a job. Only cancel work that
+  // has never been claimed. A running worker keeps its lease and reservation.
+  async failUndispatched(jobId) {
+    identifier(jobId, 'job ID');
+    return this.transact((state, now) => {
+      const job = own(state.jobs, jobId);
+      if (!job || job.status !== 'queued') return false;
+      markFailed(job, 'Worker dispatch unavailable.', now);
+      return true;
+    });
+  }
+
   async fail(jobId, reason, { leaseToken } = {}) {
     identifier(jobId, 'job ID');
     return this.transact((state, now) => {

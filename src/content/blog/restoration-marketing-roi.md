@@ -1,8 +1,9 @@
 ---
-title: "How to Measure Restoration Marketing ROI Without Guessing"
-description: "A practical restoration marketing ROI framework for connecting channel cost, qualified leads, booked work, attributable revenue, and gross profit."
+title: "How to Calculate Restoration Marketing ROI"
+description: "Use the gross profit formula to calculate restoration marketing ROI. Match campaign costs to booked work and see what each source returned."
 author: Matt Pugh
 date: 2026-10-05T14:45:00.000Z
+updated: 2026-12-14T16:47:00.000Z
 image: src/assets/images/blog/restoration-marketing-roi-v2.webp
 imageAlt: Calculator and ledger sheets beside wooden blocks illustrating the path from an inquiry to completed restoration work
 tags:
@@ -12,16 +13,16 @@ faqs:
   - question: "How do you calculate restoration marketing ROI?"
     answer: "Choose one documented return value, such as attributable gross profit, subtract the marketing cost assigned to the same period and scope, divide by that cost, and multiply by 100. Keep the attribution window, included costs, and job stage consistent when comparing channels."
   - question: "What is a good marketing ROI for a restoration company?"
-    answer: "There is no responsible universal benchmark. The required return depends on gross margin, service mix, territory, capacity, response costs, sales cycle, and how much revenue can be attributed confidently. Compare each channel with your own documented break-even threshold."
+    answer: "Start with the gross profit your crew earns on a typical job. Decide how much of it you can spend to win that work and still meet your profit target. Use that target to compare campaigns for the same service."
   - question: "Can a restoration company measure ROI without a CRM?"
     answer: "Yes, at low lead volume a controlled spreadsheet can connect source, service, territory, qualification, booked next step, authorized job, revenue, and gross profit. The process needs stable definitions, access controls, and routine reconciliation before the volume outgrows it."
   - question: "What should you report when revenue attribution is incomplete?"
     answer: "Report qualified leads, booked inspections or dispatches, authorized jobs, cost per qualified lead, and the share of records with complete source data. Label them as operational indicators rather than presenting them as final return on investment."
 ---
 
-**Restoration marketing ROI should connect a defined marketing cost to attributable business value from the same services, territories, channels, and time window.** For most restoration companies, the strongest version uses attributable gross profit rather than lead volume or raw revenue. When profit data is not ready, report qualified leads, booked next steps, and authorized jobs separately instead of forcing an ROI claim.
+**To calculate restoration marketing ROI, subtract the campaign cost from the gross profit on the jobs it brought in. Divide the difference by the campaign cost and multiply by 100.** Use the same set of jobs for both sides of the calculation.
 
-That sounds straightforward. In practice, restoration businesses often compare a clean advertising invoice with an incomplete set of outcomes. Calls arrive after hours, sources are overwritten, one loss touches several channels, and revenue can land weeks after the original inquiry. A useful ROI process has to survive those realities.
+An ad can bring in a water loss tonight and the job can take weeks to close. While you wait for the final costs, use our [cost per booked job calculator](/services/ppc/#job-cost) to compare what you paid to win the work. When the job closes, add the gross profit to see what you earned on that investment.
 
 ## Start With the Business Question
 
@@ -199,4 +200,4 @@ The broader [restoration lead generation guide](/resources/10-powerful-restorati
 
 Restoration marketing ROI is trustworthy only when the cost and return share the same scope and the lead-to-job data survives the handoff from marketing to operations. Start with qualified leads and booked work, add authorized jobs, then use attributable revenue or gross profit when the financial record is ready.
 
-If the data is incomplete, say so. A smaller set of well-defined operational metrics is more useful than a precise-looking ROI percentage built from mismatched costs, missing sources, and unverified outcomes.
+Want to see which calls are paying for your ads? [Request a free strategy call with Matt](/schedule/) to walk through how to match your campaigns to the jobs your crew books.

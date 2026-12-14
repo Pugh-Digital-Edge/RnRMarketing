@@ -1,4 +1,6 @@
 ---
+import '@styles/onest.css';
+import logo from '@assets/images/svg/rr-marketing-logo.svg';
 import client from '@data/client.json';
 const pageUrl = `https://${client.domain}/campaign-manager-privacy/`;
 ---
@@ -13,7 +15,7 @@ const pageUrl = `https://${client.domain}/campaign-manager-privacy/`;
     <link rel="canonical" href={pageUrl} />
     <link rel="alternate" type="text/markdown" href={`${pageUrl}index.md`} />
     <link rel="alternate" type="text/plain" href="/llms.txt" />
-    <script type="application/ld+json" set:html={JSON.stringify({
+    <script type="application/ld+json" is:inline set:html={JSON.stringify({
       '@context': 'https://schema.org', '@type': 'WebPage',
       name: 'RRM Campaign Manager privacy notice', url: pageUrl,
       dateModified: '2026-10-17',
@@ -21,7 +23,7 @@ const pageUrl = `https://${client.domain}/campaign-manager-privacy/`;
   </head>
   <body>
     <main>
-      <a class="brand" href="/">{client.name}</a>
+      <a class="brand" href="/"><img src={logo.src} alt={client.name} width="600" height="200" /></a>
       <h1>RRM Campaign Manager privacy notice</h1>
       <p class="date">Updated October 17, 2026</p>
       <p>RRM Campaign Manager is {client.name}'s agency tool for managing our advertising and advertising accounts that clients authorize us to manage through Meta's APIs. This notice covers the tool; our <a href="/privacy/">website privacy notice</a> covers website inquiries and website measurement.</p>
@@ -49,12 +51,16 @@ const pageUrl = `https://${client.domain}/campaign-manager-privacy/`;
   </body>
 </html>
 <style>
-  :global(body) { margin: 0; background: #f5f7fa; color: #172b3d; font-family: system-ui, sans-serif; line-height: 1.7; }
-  main { max-width: 48rem; margin: 2rem auto; padding: clamp(1.25rem, 5vw, 3rem); background: white; border-radius: .75rem; }
-  h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.2; }
-  h2 { margin-top: 2rem; font-size: 1.35rem; }
-  a { color: #075ca8; overflow-wrap: anywhere; }
-  li { margin-bottom: .75rem; }
-  .brand { font-weight: 650; }
-  .date { color: #526575; }
+  :global(body) { margin: 0; color: #42516a; font: 430 1.06rem/1.7 Onest, "Segoe UI", sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: clamp(1.25rem, 5vw, 4rem); }
+  h1, h2 { margin-bottom: 1rem; font-weight: 780; color: #091d39; letter-spacing: -.035em; line-height: 1.12; text-wrap: balance; }
+  h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+  h2 { margin-top: 2.5rem; font-size: 1.5rem; }
+  a { text-decoration: underline; color: #0b4aa2; overflow-wrap: anywhere; text-underline-offset: .2em; }
+  p, li { margin-bottom: 1.12rem; }
+  ol { list-style: decimal; padding-inline-start: 1.35rem; }
+  li::marker { color: #0b4aa2; font-weight: 710; }
+  .brand { display: block; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #d3dfe9; }
+  img { display: block; width: 14rem; margin-left: -.75rem; height: auto; }
+  .date { margin-bottom: 1.8rem; color: #53657d; font-size: .95rem; }
 </style>

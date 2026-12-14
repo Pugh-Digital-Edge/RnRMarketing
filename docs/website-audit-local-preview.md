@@ -30,8 +30,9 @@ node preview/start-preview.mjs
 
 Windows can instead double-click `preview/start-preview.cmd`. No `npm install`,
 Docker, cloud database, keys, subscriptions or account changes are needed to run
-the bundle. Node 22+ is recommended. The Windows storage branch has tests; native
-Windows execution has not been verified from the Linux cloud environment.
+the bundle. Node 22+ is recommended. The repository preview was verified on
+Windows with Node 24, Chromium and WebKit on December 14, 2026. A separately
+transferred ZIP still needs its own extraction check.
 
 The earlier Windows Library transfer helper failed because it used the POSIX
 `os.setxattr` API. That is not an Astro/Netlify compatibility issue. This preview
@@ -57,6 +58,14 @@ The ready fixture scores 100 from its observed HTML, the gaps fixture scores 52,
 and the restricted fixture is unscored because some categories cannot be checked.
 Unknown/public URLs are rejected. This preview cannot audit an arbitrary business
 website; enabling that production path still requires the documented gates.
+
+To verify the complete local flow, stop and resume a scan, expand its checks,
+then choose **Print or save PDF**. The print dialog should show evidence for all
+checks and the scope notes even if they were collapsed. Use a fictional test
+address such as `owner@example.test` only for **Save report locally**. Open
+the outbox link and verify the local-only notice. Run the same scan again
+to confirm cache reuse, then try the remaining two sites. The fourth distinct
+request should show the daily limit without contacting an outside service.
 
 The server binds only to `127.0.0.1` and rejects alternate Host/Origin and missing
 CSRF tokens. Browser external scripts/connections are blocked. Public pages cannot

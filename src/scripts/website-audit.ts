@@ -8,7 +8,7 @@ type Job = { jobId: string; accessToken: string };
 type JobResponse = Partial<Job> & { status?: "queued" | "running" | "complete" | "failed"; cached?: boolean; report?: unknown; message?: string; error?: string };
 type Fixture = { url: string; label: string; service: string; area: string };
 type Config = { enabled: boolean; reportEnabled: boolean; botSiteKey?: string; mode: "disabled" | "live" | "local"; localPreview?: boolean; fixtures?: Fixture[]; csrfToken?: string; message?: string };
-type BotOptions = { sitekey: string; action: string; size: string; callback: (token: string) => void; "expired-callback": () => void; "error-callback": () => void };
+type BotOptions = { sitekey: string; action: string; size: string; callback: (token: string) => void; "expired-callback": () => void; "timeout-callback": () => void; "error-callback": () => void };
 type BotAPI = { render: (container: HTMLElement, options: BotOptions) => string; reset: (id: string) => void; remove?: (id: string) => void };
 type AuditWindow = Window & { turnstile?: BotAPI; rrAuditBotReady?: () => void; rrAuditReportLink?: { jobId: string; accessToken: string } };
 
@@ -48,14 +48,17 @@ function previewFixtures(value: unknown): Fixture[] {
 export function normalizeAuditUrl(value: string): string {
   const trimmed = value.trim();
   if (!trimmed || trimmed.length > 2048) throw new Error("Enter your public website homepage.");
+  const input = /^[a-z][a-z\d+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  const authority = input.match(/^https?:\/\/([^/?#]+)/i)?.[1];
+  if (!authority || /[@%:\[\]\\\s]/.test(authority)) throw new Error("Enter a public website domain without a password, port or IP address.");
   let url: URL;
-  try { url = new URL(/^[a-z][a-z\d+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`); }
+  try { url = new URL(input); }
   catch { throw new Error("Enter a valid website address, such as https://yourcompany.com."); }
-  if (!["http:", "https:"].includes(url.protocol) || !url.hostname.includes(".") || url.username || url.password) {
-    throw new Error("Enter a public HTTP or HTTPS website without a username or password.");
+  if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(url.hostname) || url.hostname.length > 253) {
+    throw new Error("Enter a public website domain, such as yourcompany.com.");
   }
-  url.hash = "";
-  return url.href;
+  // Never send pasted query strings, page paths or fragments to the server.
+  return `${url.origin}/`;
 }
 
 /** Retry-After can be an HTTP date or seconds. Never poll before the server asks. */
@@ -74,7 +77,9 @@ function evidenceValue(value: unknown): Evidence[] { return arrayValue(value, 8)
 
 export function parseAuditReport(value: unknown): AuditReport {
   const report = objectValue(value);
-  if (report.version !== 1 || typeof report.url !== "string" || !Array.isArray(report.checks) || !Array.isArray(report.categories) || !Array.isArray(report.fixes) || !Array.isArray(report.pages)) {
+  if (report.version !== 1 || typeof report.url !== "string" || !report.url.trim() ||
+      !Array.isArray(report.checks) || !report.checks.length || !Array.isArray(report.categories) || !report.categories.length ||
+      !Array.isArray(report.fixes) || report.fixes.length < 3 || !Array.isArray(report.pages) || !report.pages.length) {
     throw new Error("The scanner returned an incomplete report. Please try checking its status again.");
   }
   return {
@@ -119,7 +124,15 @@ export const sampleAuditReport: AuditReport = {
 };
 
 class AuditRequestError extends Error {
-  constructor(message: string, public retryAfter = 0, public retryable = false) { super(message); }
+  constructor(message: string, public retryAfter = 0, public status = 0, public code = "") { super(message); }
+}
+
+function waitMessage(ms: number) {
+  if (ms >= 3_600_000) return `Try again after ${new Date(Date.now() + ms).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}.`;
+  const minutes = Math.ceil(ms / 60_000);
+  if (ms > 60_000) return `Please wait ${minutes} minutes before trying again.`;
+  const seconds = Math.ceil(ms / 1000);
+  return `Please wait ${seconds} second${seconds === 1 ? "" : "s"} before trying again.`;
 }
 
 export function setupWebsiteAudit(root: ParentNode = document) {
@@ -133,6 +146,11 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   };
   const form = get<HTMLFormElement>("[data-audit-form]");
   const scanButton = get<HTMLButtonElement>("[data-audit-submit]");
+  const sampleButton = get<HTMLButtonElement>("[data-audit-sample]");
+  const stopButton = get<HTMLButtonElement>("[data-audit-stop]");
+  const printButton = get<HTMLButtonElement>("[data-audit-print]");
+  const expandButton = get<HTMLButtonElement>("[data-audit-expand]");
+  const scope = get<HTMLDetailsElement>(".wa-scope-details");
   const availability = get("[data-audit-availability]");
   const error = get("[data-audit-error]");
   const urlInput = get<HTMLInputElement>("#audit-url");
@@ -149,12 +167,17 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   const reportHeading = get("#audit-report-title");
   const emailForm = get<HTMLFormElement>("[data-audit-email-form]");
   const emailButton = get<HTMLButtonElement>("[data-audit-email-submit]");
+  const emailInput = get<HTMLInputElement>("#audit-email");
+  const consentInput = get<HTMLInputElement>("#audit-marketing");
   const emailStatus = get("[data-audit-email-status]");
   const emailError = get("[data-audit-email-error]");
   const scanBot = get("[data-audit-bot='scan']");
   const reportBot = get("[data-audit-bot='report']");
+  const retryScan = get<HTMLButtonElement>("[data-audit-retry-scan]");
+  const retryReport = get<HTMLButtonElement>("[data-audit-retry-report]");
   const browser = window as AuditWindow;
   let initialReportLink = browser.rrAuditReportLink;
+  let configurationReady = false;
   delete browser.rrAuditReportLink;
   let config: Config = { enabled: false, reportEnabled: false, mode: "disabled" };
   let job: Job | null = null;
@@ -162,6 +185,11 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   let emailBusy = false;
   let showingSample = false;
   let emailDelivered = false;
+  let emailUnconfirmed = false;
+  let emailReadyAt = 0;
+  let emailCooldownTimer: number | undefined;
+  let checksToRestore: HTMLDetailsElement[] | null = null;
+  let checkDetails: HTMLDetailsElement[] = [];
   let sequence = 0;
   let requestController: AbortController | null = null;
   let pollingTimer: number | undefined;
@@ -169,6 +197,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   let cooldownTimer: number | undefined;
   let scanReadyAt = 0;
   let resumeAt = 0;
+  let nextPollAt = 0;
   let scanToken = "";
   let reportToken = "";
   let scanWidget: string | undefined;
@@ -186,9 +215,42 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   const postHeaders = (): Record<string, string> => ({ "Content-Type": "application/json", ...(localMode() && config.csrfToken ? { "X-Audit-Preview-CSRF": config.csrfToken } : {}) });
   const selectedFixture = () => config.fixtures?.[Number(fixtureInput.value)];
   const updateButtons = () => {
-    scanButton.disabled = !config.enabled || !scanToken || scanBusy || Date.now() < scanReadyAt || (localMode() && !selectedFixture());
-    emailButton.disabled = showingSample || !job || !config.reportEnabled || !reportToken || emailBusy || emailDelivered;
+    sampleButton.disabled = emailBusy;
+    scanButton.disabled = !config.enabled || !scanToken || scanBusy || emailBusy || Date.now() < scanReadyAt || (localMode() && !selectedFixture());
+    emailButton.disabled = showingSample || !job || !config.reportEnabled || !reportToken || emailBusy || emailDelivered || emailUnconfirmed || Date.now() < emailReadyAt;
+    emailInput.disabled = emailBusy || emailUnconfirmed;
+    consentInput.disabled = localMode() || emailBusy || emailUnconfirmed;
   };
+  const clearDelivery = () => {
+    emailInput.value = "";
+    consentInput.checked = false;
+    emailDelivered = false;
+    emailUnconfirmed = false;
+    emailStatus.textContent = "";
+    showError(emailError);
+  };
+  const syncExpandLabel = () => {
+    expandButton.textContent = checkDetails.every(detail => detail.open) ? "Collapse all checks" : "Expand all checks";
+  };
+  expandButton.addEventListener("click", () => {
+    const open = !checkDetails.every(detail => detail.open);
+    for (const detail of checkDetails) detail.open = open;
+    syncExpandLabel();
+  });
+  // Include every check, page and limitation in the print copy, then restore
+  // the reader’s disclosure state even when the print dialog is cancelled.
+  window.addEventListener("beforeprint", () => {
+    if (reportPanel.hidden || checksToRestore) return;
+    checksToRestore = [...checkDetails, scope].filter(detail => !detail.open);
+    for (const detail of checksToRestore) detail.open = true;
+  });
+  window.addEventListener("afterprint", () => {
+    if (!checksToRestore) return;
+    for (const detail of checksToRestore) detail.open = false;
+    checksToRestore = null;
+    syncExpandLabel();
+  });
+  printButton.addEventListener("click", () => { if (!reportPanel.hidden) browser.print(); });
   const resetBot = (kind: "scan" | "report") => {
     const id = kind === "scan" ? scanWidget : reportWidget;
     const token = localMode() ? LOCAL_BOT_TOKEN : "";
@@ -202,16 +264,18 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     requestController = null;
     if (pollingTimer !== undefined) window.clearTimeout(pollingTimer);
     pollingTimer = undefined;
+    nextPollAt = 0;
     scanBusy = false;
     progress.hidden = true;
     progress.setAttribute("aria-busy", "false");
     updateButtons();
   };
   const focusReport = () => { reportPanel.scrollIntoView({ behavior: "auto", block: "start" }); reportHeading.focus({ preventScroll: true }); };
+  let evidenceOrigin = "";
   const safeLink = (url: string) => {
     try {
       const parsed = new URL(url);
-      return ["http:", "https:"].includes(parsed.protocol) && !parsed.username && !parsed.password ? parsed.href : null;
+      return ["http:", "https:"].includes(parsed.protocol) && !parsed.username && !parsed.password && parsed.origin === evidenceOrigin ? parsed.href : null;
     } catch { return null; }
   };
   const evidenceList = (items: Evidence[]) => {
@@ -235,11 +299,11 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     if (botLoading) return botLoading;
     botLoading = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      const timeout = window.setTimeout(() => { reject(new Error("The security check did not load. Allow the verification script and reload to try again.")); }, 15_000);
+      const timeout = window.setTimeout(() => { script.remove(); reject(new Error("Verification took too long. Check your connection and try again.")); }, 15_000);
       browser.rrAuditBotReady = () => { window.clearTimeout(timeout); resolve(); };
       script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=rrAuditBotReady&render=explicit";
       script.async = true; script.defer = true;
-      script.onerror = () => { window.clearTimeout(timeout); reject(new Error("The security check could not load. Reload to try again.")); };
+      script.onerror = () => { window.clearTimeout(timeout); script.remove(); reject(new Error("Verification could not load. Allow the security check and try again.")); };
       document.head.append(script);
     });
     return botLoading;
@@ -248,24 +312,60 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     if (localMode()) { resetBot(kind); return; }
     if (!config.enabled || !config.botSiteKey || (kind === "report" && (!config.reportEnabled || showingSample))) return;
     const container = kind === "scan" ? scanBot : reportBot;
+    const retry = kind === "scan" ? retryScan : retryReport;
+    const notice = kind === "scan" ? error : emailError;
+    const failed = (message: string) => {
+      if (kind === "scan") scanToken = ""; else reportToken = "";
+      retry.hidden = false;
+      showError(notice, message);
+      updateButtons();
+    };
     if ((kind === "scan" ? scanWidget : reportWidget) !== undefined) return;
     container.hidden = false;
     try {
       await loadBot();
-      if (!config.enabled || (kind === "report" && showingSample)) return;
-      const widget = browser.turnstile?.render(container, {
+      if (!config.enabled || (kind === "report" && (showingSample || emailForm.hidden))) return;
+      if (!browser.turnstile) throw new Error("Verification could not start. Try again.");
+      const widget = browser.turnstile.render(container, {
         sitekey: config.botSiteKey, action: kind === "scan" ? "website_audit" : "audit_report", size: container.clientWidth > 0 && container.clientWidth < 300 ? "compact" : "flexible",
-        callback(token) { if (kind === "scan") scanToken = token; else reportToken = token; updateButtons(); },
-        "expired-callback"() { resetBot(kind); showError(kind === "scan" ? error : emailError, "The security check expired. Complete the new check to continue."); },
-        "error-callback"() { if (kind === "scan") scanToken = ""; else reportToken = ""; showError(kind === "scan" ? error : emailError, "The security check could not complete. Reload this page to try again."); updateButtons(); },
+        callback(token) {
+          if (kind === "scan") scanToken = token; else reportToken = token;
+          if (!retry.hidden) showError(notice);
+          retry.hidden = true;
+          updateButtons();
+        },
+        "expired-callback"() { failed("Verification expired. Complete a new check to continue."); resetBot(kind); },
+        "timeout-callback"() { failed("Verification timed out. Complete a new check to continue."); },
+        "error-callback"() { failed("Verification could not finish. Check your connection and try again."); },
       });
+      if (typeof widget !== "string" || !widget) throw new Error("Verification could not start. Try again.");
       if (kind === "scan") scanWidget = widget; else reportWidget = widget;
-    } catch (cause) { showError(kind === "scan" ? error : emailError, cause instanceof Error ? cause.message : "The security check is unavailable."); }
+    } catch {
+      botLoading = undefined;
+      failed("Verification is unavailable. Check your connection, allow the verification script and try again.");
+    }
   };
+  const retryVerification = (kind: "scan" | "report") => {
+    const retry = kind === "scan" ? retryScan : retryReport;
+    if (retry.hidden || localMode() || !config.enabled) return;
+    retry.hidden = true;
+    showError(kind === "scan" ? error : emailError);
+    const id = kind === "scan" ? scanWidget : reportWidget;
+    if (id !== undefined) {
+      try { browser.turnstile?.remove?.(id); } catch { /* Rebuild the unavailable widget below. */ }
+    }
+    if (kind === "scan") scanWidget = undefined; else reportWidget = undefined;
+    void mountBot(kind);
+  };
+  retryScan.addEventListener("click", () => retryVerification("scan"));
+  retryReport.addEventListener("click", () => retryVerification("report"));
 
   const renderReport = (report: AuditReport, sample: boolean) => {
     showingSample = sample;
-    emailDelivered = false;
+    clearDelivery();
+    retryReport.hidden = true;
+    app.dataset.hasEmail = String(!sample && config.reportEnabled);
+    try { evidenceOrigin = new URL(report.url).origin; } catch { evidenceOrigin = ""; }
     reportPanel.hidden = false;
     reportHeading.textContent = sample ? "Sample website snapshot." : localMode() ? "Local fixture website snapshot." : "Your website snapshot.";
     get("#audit-email-title").textContent = sample || !config.reportEnabled ? "About report delivery." : localMode() ? "Keep a local report copy." : "Send the report to your inbox.";
@@ -294,22 +394,27 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       fixes.append(item);
     });
     const checks = get("[data-report-checks]"); checks.replaceChildren();
+    checkDetails = [];
+    scope.open = false;
     for (const check of report.checks) {
       const detail = node("details", "", "wa-check");
+      checkDetails.push(detail);
+      detail.addEventListener("toggle", syncExpandLabel);
       const summary = node("summary");
       const state = check.status === "pass" ? "Present" : check.status === "fail" ? "Opportunity" : "Unknown";
       summary.append(node("span", state, `wa-check-state wa-state-${check.status}`), node("span", check.label));
       const body = node("div", "", "wa-check-body");
       body.append(node("p", check.recommendation), evidenceList(check.evidence)); detail.append(summary, body); checks.append(detail);
     }
+    syncExpandLabel();
     const pages = get("[data-report-pages]"); pages.replaceChildren();
     for (const page of report.pages) pages.append(node("li", `${page.status === "checked" ? "Checked" : "Unavailable"} — ${page.url}${page.reason ? `: ${page.reason}` : ""}`));
     const limitations = get("[data-report-limitations]"); limitations.replaceChildren();
     for (const limitation of report.limitations) limitations.append(node("li", limitation));
-    emailStatus.textContent = ""; showError(emailError);
     emailForm.hidden = sample || !config.reportEnabled;
     get("[data-report-delivery-note]").textContent = sample ? "Report delivery is unavailable for the sample. No email address is needed to explore it." : localMode() ? config.reportEnabled ? "Save this report to the local outbox to test the complete workflow. No email is sent and no HubSpot contact is created." : "Local report saving is not available in this setup. Your report is still available above." : config.reportEnabled ? "Get a copy of this report by email. Marketing updates are a separate, optional choice." : "Email delivery is not available in this setup. Your report is still available above.";
-    resetBot("report"); updateButtons();
+    if (!emailForm.hidden) resetBot("report");
+    updateButtons();
     if (!sample && config.reportEnabled) void mountBot("report");
     focusReport();
   };
@@ -318,25 +423,30 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     const controller = ownController ?? new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const response = await fetch(url, { ...options, credentials: "same-origin", cache: "no-store", signal: controller.signal });
+      const response = await fetch(url, { ...options, credentials: "same-origin", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store", signal: controller.signal });
       let data: unknown;
       try { data = await response.json(); } catch { throw new AuditRequestError("The audit service did not return a usable response. Please try again."); }
       const delay = auditRetryDelay(response.headers.get("Retry-After"));
       if (!response.ok) {
         const body = objectValue(data);
         const message = stringValue(body.message, 600) || stringValue(body.error, 600) || "The audit service is unavailable. Please try again later.";
-        throw new AuditRequestError(message, response.headers.has("Retry-After") ? delay : 0, response.status === 429 || response.status === 503);
+        throw new AuditRequestError(message, response.headers.has("Retry-After") ? delay : 0, response.status, stringValue(body.code, 80));
       }
       return { data: data as T, retryAfter: delay };
+    } catch (cause) {
+      if (cause instanceof AuditRequestError || controller.signal.aborted) throw cause;
+      throw new AuditRequestError("We lost the connection. Check your internet access and try again.");
     } finally { window.clearTimeout(timeout); }
   };
   const pauseWithJob = (message: string, delay = 0) => {
+    delay = Math.max(delay, nextPollAt - Date.now());
     stopPolling();
     resume.hidden = false;
     resumeButton.hidden = !job;
     resumeAt = Date.now() + delay;
     resumeText.textContent = message;
     resumeButton.disabled = delay > 0;
+    resume.focus({ preventScroll: true });
     if (retryTimer !== undefined) window.clearTimeout(retryTimer);
     if (delay > 0) retryTimer = window.setTimeout(() => { resumeButton.disabled = false; }, Math.min(delay, 2_147_483_647));
   };
@@ -356,35 +466,59 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       const { data, retryAfter } = await request<JobResponse>(`${AUDIT_ENDPOINT}?jobId=${encodeURIComponent(job.jobId)}`, { headers: { Authorization: `Bearer ${job.accessToken}` } }, requestController);
       if (currentSequence !== sequence) return;
       if (data.status === "complete" && data.report) { const report = parseAuditReport(data.report); stopPolling(); resume.hidden = true; renderReport(report, false); return; }
-      if (data.status === "failed") { stopPolling(); job = null; showError(error, data.message || data.error || "The scanner could not complete this website check. Try again or review the sample."); return; }
+      if (data.status === "failed") { stopPolling(); job = null; showError(error, data.message || data.error || "The scanner could not complete this website check. Try again or review the sample."); error.focus(); return; }
       if (data.status !== "queued" && data.status !== "running") throw new AuditRequestError("The scanner returned an unexpected status. You can check again.");
       setPhase(data.status, retryAfter);
       if (Date.now() - started + retryAfter >= POLL_DEADLINE_MS) { pauseWithJob(`The scanner asked us to wait ${Math.ceil(retryAfter / 1000)} seconds. Automatic checks have paused.`, retryAfter); return; }
+      nextPollAt = Date.now() + retryAfter;
       pollingTimer = window.setTimeout(() => { void pollJob(currentSequence, started, attempt + 1); }, retryAfter);
     } catch (cause) {
       if (currentSequence !== sequence) return;
+      if (cause instanceof AuditRequestError && [401, 403, 404, 410].includes(cause.status)) {
+        stopPolling();
+        job = null;
+        resume.hidden = true;
+        showError(error, "This private report link is invalid or has expired. Start a new audit or explore the sample.");
+        error.focus();
+        return;
+      }
       const message = cause instanceof Error && cause.name === "AbortError" ? "The status check timed out. Your scan may still be processing." : cause instanceof Error ? cause.message : "We could not check this scan's status.";
       const delay = cause instanceof AuditRequestError ? cause.retryAfter : 0;
-      pauseWithJob(message + (delay ? ` Wait ${Math.ceil(delay / 1000)} seconds before checking again.` : " You can check its status again."), delay);
+      pauseWithJob(message + (delay ? ` ${waitMessage(delay)}` : " You can check its status again."), delay);
     }
   };
   const beginPolling = (delay = 0) => {
     stopPolling();
     resume.hidden = true; progress.hidden = false; progress.setAttribute("aria-busy", "true"); scanBusy = true; updateButtons();
+    stopButton.hidden = false;
+    progress.focus();
     const currentSequence = sequence;
     const started = Date.now();
     if (delay >= POLL_DEADLINE_MS) { pauseWithJob(`The scanner asked us to wait ${Math.ceil(delay / 1000)} seconds before checking again.`, delay); return; }
+    nextPollAt = Date.now() + delay;
     pollingTimer = window.setTimeout(() => { void pollJob(currentSequence, started); }, delay);
   };
 
-  get<HTMLButtonElement>("[data-audit-sample]").addEventListener("click", () => {
-    initialReportLink = undefined; stopPolling(); job = null; resume.hidden = true; showError(error); renderReport(sampleAuditReport, true);
+  sampleButton.addEventListener("click", () => {
+    if (emailBusy) return;
+    initialReportLink = undefined;
+    if (job && (scanBusy || !resume.hidden)) {
+      pauseWithJob("Your scan may still be running. Check its status to return to your own report.", Math.max(0, resumeAt - Date.now()));
+    } else { stopPolling(); job = null; resume.hidden = true; }
+    showError(error);
+    renderReport(sampleAuditReport, true);
   });
-  get<HTMLButtonElement>("[data-audit-stop]").addEventListener("click", () => {
-    pauseWithJob("Automatic status checks are paused. Your scan may continue on the server; check again when you are ready.");
+  stopButton.addEventListener("click", () => {
+    pauseWithJob("Automatic status checks are paused. Your scan may continue on the server. Check again when you are ready.");
     if (job) resumeButton.focus();
   });
-  resumeButton.addEventListener("click", () => { if (job && Date.now() >= resumeAt) beginPolling(); });
+  resumeButton.addEventListener("click", () => {
+    if (job && Date.now() >= resumeAt) {
+      reportPanel.hidden = true;
+      showingSample = false;
+      beginPolling();
+    }
+  });
   const applyFixture = () => {
     const fixture = selectedFixture();
     if (!fixture) return;
@@ -397,9 +531,10 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   };
   fixtureInput.addEventListener("change", applyFixture);
   urlInput.addEventListener("input", () => { urlInput.removeAttribute("aria-invalid"); urlInput.removeAttribute("aria-errormessage"); showError(error); });
+  areaInput.addEventListener("input", () => { areaInput.removeAttribute("aria-invalid"); areaInput.removeAttribute("aria-errormessage"); showError(error); });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (scanBusy || !config.enabled || !scanToken || Date.now() < scanReadyAt || !form.reportValidity()) return;
+    if (scanBusy || emailBusy || !config.enabled || !scanToken || Date.now() < scanReadyAt || !form.reportValidity()) return;
     let url: string;
     try {
       if (localMode()) {
@@ -409,17 +544,26 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       } else url = normalizeAuditUrl(urlInput.value);
     }
     catch (cause) { showError(error, cause instanceof Error ? cause.message : "Enter a valid website URL."); urlInput.setAttribute("aria-invalid", "true"); urlInput.setAttribute("aria-errormessage", "audit-client-error"); error.id = "audit-client-error"; urlInput.focus(); return; }
-    stopPolling(); job = null; scanBusy = true; showingSample = false; reportPanel.hidden = true; resume.hidden = true; showError(error); showError(emailError); emailStatus.textContent = ""; emailForm.hidden = true;
+    const values = new FormData(form);
+    const area = String(values.get("area") || "").trim();
+    if (area.length < 2 || /@|https?:\/\//i.test(area)) {
+      showError(error, "Enter your service city and state, such as Tampa, FL. Leave out email addresses and links.");
+      areaInput.setAttribute("aria-invalid", "true");
+      areaInput.setAttribute("aria-errormessage", "audit-client-error");
+      areaInput.focus();
+      return;
+    }
+    stopPolling(); job = null; scanBusy = true; showingSample = false; reportPanel.hidden = true; resume.hidden = true; resumeAt = 0; showError(error); clearDelivery(); emailForm.hidden = true;
+    stopButton.hidden = true;
     const token = scanToken;
     updateButtons(); scanButton.firstElementChild!.textContent = "Starting website check…";
     progress.hidden = false; progress.setAttribute("aria-busy", "true"); progressTitle.textContent = localMode() ? "Starting the local fixture scan." : "Starting your website check."; progressText.textContent = localMode() ? "Sending the selected fixture and service details to the local scanner." : "Sending your website and service details to the scanner.";
     const currentSequence = sequence;
     requestController = new AbortController();
     try {
-      const values = new FormData(form);
-      const { data, retryAfter } = await request<JobResponse>(AUDIT_ENDPOINT, { method: "POST", headers: postHeaders(), body: JSON.stringify({ url, service: String(values.get("service") || ""), area: String(values.get("area") || "").trim(), botToken: token }) }, requestController);
+      const { data, retryAfter } = await request<JobResponse>(AUDIT_ENDPOINT, { method: "POST", headers: postHeaders(), body: JSON.stringify({ url, service: String(values.get("service") || ""), area, botToken: token }) }, requestController);
       if (currentSequence !== sequence) return;
-      if (typeof data.jobId !== "string" || typeof data.accessToken !== "string") throw new AuditRequestError("The scanner did not provide a job receipt. Please try again.");
+      if (typeof data?.jobId !== "string" || !/^[a-zA-Z0-9_-]{1,160}$/.test(data.jobId) || typeof data.accessToken !== "string" || !/^[a-zA-Z0-9._-]{1,1200}$/.test(data.accessToken)) throw new AuditRequestError("The scanner did not provide a job receipt. Please try again.");
       job = { jobId: data.jobId, accessToken: data.accessToken };
       if (data.status === "complete" && data.report) { const report = parseAuditReport(data.report); stopPolling(); renderReport(report, false); }
       else if (data.status === "queued" || data.status === "running") { setPhase(data.status, retryAfter); beginPolling(retryAfter); }
@@ -429,7 +573,8 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       stopPolling();
       const message = cause instanceof Error && cause.name === "AbortError" ? "The request timed out. No report is available in this tab. Try again later or explore the sample." : cause instanceof Error ? cause.message : "The scanner is unavailable. Please try again later.";
       const delay = cause instanceof AuditRequestError ? cause.retryAfter : 0;
-      showError(error, message + (delay ? ` Please wait ${Math.ceil(delay / 1000)} seconds before trying again.` : ""));
+      showError(error, message + (delay ? ` ${waitMessage(delay)}` : ""));
+      error.focus();
       if (delay > 0) { scanReadyAt = Date.now() + delay; if (cooldownTimer !== undefined) window.clearTimeout(cooldownTimer); cooldownTimer = window.setTimeout(updateButtons, Math.min(delay, 2_147_483_647)); }
       if (job) pauseWithJob("A scan receipt was received, but its report could not be displayed. You can check the status again.", delay);
     } finally {
@@ -439,9 +584,11 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   });
   emailForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (emailBusy || emailDelivered || showingSample || !job || !config.reportEnabled || !reportToken || !emailForm.reportValidity()) return;
-    emailBusy = true; updateButtons(); showError(emailError); emailStatus.textContent = localMode() ? "Saving your report locally…" : "Sending your report…";
+    if (emailBusy || emailDelivered || emailUnconfirmed || Date.now() < emailReadyAt || showingSample || !job || !config.reportEnabled || !reportToken || !emailForm.reportValidity()) return;
+    // Capture the optional preference before disabling controls. Disabled
+    // controls are intentionally omitted from native FormData.
     const values = new FormData(emailForm);
+    emailBusy = true; updateButtons(); showError(emailError); emailStatus.textContent = localMode() ? "Saving your report locally…" : "Sending your report…";
     const sentJob = job;
     const currentSequence = sequence;
     try {
@@ -456,19 +603,52 @@ export function setupWebsiteAudit(root: ParentNode = document) {
         if (data.delivered !== true || data.previewSaved === true) throw new AuditRequestError(data.previewSaved === true ? "The service returned a local preview receipt. Email delivery was not confirmed." : data.message || "Report delivery was not confirmed. Please try again later.");
         emailStatus.textContent = "Your report was accepted for delivery. Check your inbox, including spam or promotions.";
       }
-      emailDelivered = true; emailForm.hidden = true;
+      emailDelivered = true; emailForm.hidden = true; emailInput.value = ""; consentInput.checked = false;
     } catch (cause) {
       if (currentSequence !== sequence || showingSample || job !== sentJob) return;
       emailStatus.textContent = "";
-      const ambiguous = cause instanceof Error && cause.name === "AbortError";
-      showError(emailError, ambiguous ? localMode() ? "The local save request timed out. Check the local outbox before submitting again. No email was sent." : "The delivery request timed out, so delivery is unconfirmed. Check your inbox before submitting again." : cause instanceof Error ? cause.message : localMode() ? "The local save could not be confirmed. No email was sent." : "Report delivery could not be confirmed. Please try again later.");
-    } finally { emailBusy = false; resetBot("report"); }
+      const retryAfter = cause instanceof AuditRequestError ? cause.retryAfter : 0;
+      const ambiguous = cause instanceof Error && cause.name === "AbortError" || cause instanceof AuditRequestError && cause.code === "REPORT_PENDING";
+      emailUnconfirmed = ambiguous && !localMode();
+      if (retryAfter > 0) {
+        emailReadyAt = Date.now() + retryAfter;
+        if (emailCooldownTimer !== undefined) window.clearTimeout(emailCooldownTimer);
+        emailCooldownTimer = window.setTimeout(updateButtons, Math.min(retryAfter, 2_147_483_647));
+      }
+      const message = ambiguous ? localMode() ? "We couldn’t verify the save. Check the local outbox. No email was sent." : "Delivery is unconfirmed. Check your inbox and spam folder before contacting us. You can still print or save this report." : cause instanceof Error ? cause.message : "We couldn’t confirm the request. You can still print or save this report.";
+      showError(emailError, message + (retryAfter ? ` ${waitMessage(retryAfter)}` : ""));
+      emailError.focus();
+    } finally {
+      emailBusy = false;
+      if (emailUnconfirmed || emailDelivered) { emailForm.hidden = true; retryReport.hidden = true; updateButtons(); }
+      else resetBot("report");
+    }
   });
 
+  const openPrivateReport = (reportLink: Job) => {
+    if (!config.enabled) { showError(error, "This report link cannot be opened while live scanning is unavailable. Try again when the service is available."); return; }
+    if (emailBusy) { showError(error, "A report request is in progress. Reopen your private link after it finishes."); return; }
+    job = reportLink;
+    showingSample = false;
+    reportPanel.hidden = true;
+    showError(error);
+    clearDelivery();
+    setPhase("running", 0);
+    progressText.textContent = "Opening the report from your private link.";
+    beginPolling();
+  };
+  // The inline scrubber runs first, including when a link reuses this tab.
+  window.addEventListener("hashchange", () => {
+    const link = browser.rrAuditReportLink;
+    delete browser.rrAuditReportLink;
+    if (!link) return;
+    if (!configurationReady) initialReportLink = link;
+    else openPrivateReport(link);
+  });
   const loadConfiguration = async () => {
     // Begin with the same held state as the static HTML, including failed config requests.
     get("[data-audit-form-title]").textContent = "Preview the website audit.";
-    get("[data-audit-form-copy]").textContent = "Explore a fictional report. Live scanning and email delivery are not available yet.";
+    get("[data-audit-form-copy]").textContent = "See how a fictional report flags a phone number that visitors can read but can’t tap to call.";
     get("[data-audit-intro-note]").textContent = "Preview only. No website is scanned and no email is collected.";
     availability.textContent = PUBLIC_PREVIEW_NOTICE;
     scanButton.firstElementChild!.textContent = "Live scanning unavailable";
@@ -511,22 +691,37 @@ export function setupWebsiteAudit(root: ParentNode = document) {
           get("[data-audit-lede]").textContent = "Is your website giving a property owner a clear next step? Check the signals that help people find your restoration company and get in touch.";
           get("[data-audit-panel-eyebrow]").textContent = "Your website / first look";
           get("[data-audit-intro-note]").textContent = config.reportEnabled ? "See your results first. Email is optional." : "See your results here. Email delivery is not available in this setup.";
-          get("#audit-url-help").textContent = "A public website you own or are authorized to review.";
+          get("#audit-url-help").textContent = "Use a public website you own or have permission to check. We start at the homepage and ignore extra links and parameters.";
           scanButton.firstElementChild!.textContent = "Check my website";
         }
       }
-      if (config.enabled) { urlInput.disabled = false; serviceInput.disabled = false; areaInput.disabled = false; await mountBot("scan"); }
+      if (config.enabled) {
+        app.dataset.auditMode = config.mode;
+        form.hidden = false;
+        urlInput.disabled = false; serviceInput.disabled = false; areaInput.disabled = false;
+        void mountBot("scan");
+      }
     } catch { availability.textContent = PUBLIC_PREVIEW_NOTICE; }
     updateButtons();
+    configurationReady = true;
     const reportLink = initialReportLink;
     initialReportLink = undefined;
-    if (reportLink) {
-      if (!config.enabled) { showError(error, "This report link cannot be opened while live scanning is unavailable. Try again when the service is available."); return; }
-      job = reportLink; showingSample = false; reportPanel.hidden = true;
-      setPhase("running", 0); progressText.textContent = "Opening the report from your private link.";
-      beginPolling();
-    }
+    if (reportLink) openPrivateReport(reportLink);
   };
-  window.addEventListener("pagehide", () => { stopPolling(); if (retryTimer !== undefined) window.clearTimeout(retryTimer); if (cooldownTimer !== undefined) window.clearTimeout(cooldownTimer); }, { once: true });
+  window.addEventListener("pagehide", () => {
+    if (scanBusy && job) pauseWithJob("Automatic checks paused when you left this page. Check the status to resume.");
+    else stopPolling();
+    if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+    if (cooldownTimer !== undefined) window.clearTimeout(cooldownTimer);
+    if (emailCooldownTimer !== undefined) window.clearTimeout(emailCooldownTimer);
+  });
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    if (resumeAt > Date.now()) retryTimer = window.setTimeout(() => { resumeButton.disabled = false; }, resumeAt - Date.now());
+    else resumeButton.disabled = false;
+    if (scanReadyAt > Date.now()) cooldownTimer = window.setTimeout(updateButtons, scanReadyAt - Date.now());
+    if (emailReadyAt > Date.now()) emailCooldownTimer = window.setTimeout(updateButtons, emailReadyAt - Date.now());
+    updateButtons();
+  });
   void loadConfiguration();
 }

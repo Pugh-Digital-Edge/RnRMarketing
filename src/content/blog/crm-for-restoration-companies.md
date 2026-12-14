@@ -1,6 +1,6 @@
 ---
 title: "How to Choose a CRM for a Restoration Company"
-description: "Choose a restoration CRM by testing intake, job stages, field handoffs, attribution, integrations, access, reporting, and data ownership."
+description: "Test a restoration CRM with real intake and dispatch scenarios. Check who owns your data and how your team tracks an inquiry through to a finished job."
 author: Matt Pugh
 date: 2026-10-12T14:55:00.000Z
 image: src/assets/images/blog/crm-for-restoration-companies.webp

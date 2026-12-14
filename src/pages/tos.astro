@@ -3,15 +3,15 @@ import BaseLayout from "src/layouts/BaseLayout.astro";
 import Landing from "@components/Landing.astro";
 // Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
 import {getOptimizedImage} from "@libs/utils"
-import landingImage from "@assets/images/landing/desert.jpg";
+import landingImage from "@assets/images/storm-response.webp";
 const optimizedImage = await getOptimizedImage(landingImage)
 import client from "@data/client.json";
 
 ---
 
 <BaseLayout
-  title="Terms of Service for RemediationRestorationMarketing.com"
-  description="Remediation Restoration TOS"
+  title="Website Terms of Use | Remediation & Restoration Marketing"
+  description="Read the terms for using the Remediation & Restoration Marketing website, including site content, user submissions, and links to other sites."
   preloadedImage = {optimizedImage}
 >
   <!-- ============================================ -->
@@ -19,20 +19,20 @@ import client from "@data/client.json";
   <!-- ============================================ -->
 
   <Landing 
-    title="Terms of Service"
-    image={optimizedImage}
+    title="Terms of Use"
+    image={optimizedImage} compact
   />
-  <div class="container py-4 max-w-3xl">
+  <div class="container mx-auto py-4 max-w-3xl">
     <h1 class="text-3xl font-bold text-gray-900 mb-6">Terms of Use for RemediationRestorationMarketing.com</h1>
     <p class="text-sm text-gray-600 mb-4"><strong>Effective Date:</strong> 11/13/2024</p>
     
     <p class="mb-4">
-        Welcome to <a href="https://remediationrestorationmarketing.com" class="text-blue-500 underline">RemediationRestorationMarketing.com</a> ("the Site"), operated by Remediation Restoration Marketing ("we," "us," or "our"). By accessing or using our Site, you agree to comply with and be bound by these Terms of Use. If you do not agree with these terms, please do not use our Site.
+        Welcome to <a href="https://remediationrestorationmarketing.com" class="underline">RemediationRestorationMarketing.com</a> ("the Site"), operated by Remediation Restoration Marketing ("we," "us," or "our"). By accessing or using our Site, you agree to comply with and be bound by these Terms of Use. If you do not agree with these terms, please do not use our Site.
     </p>
 
     <h2 class="text-2xl font-semibold text-gray-800 my-4">1. Acceptance of Terms</h2>
     <p class="mb-4">
-        By accessing and using the Site, you accept and agree to be bound by these Terms of Use and our <a href="/privacy/" class="text-blue-500 underline">Privacy Policy</a>, which is incorporated herein by reference. We reserve the right to change these terms at any time, and any changes will be posted on this page. Continued use of the Site following any changes indicates your acceptance of the new terms.
+        By accessing and using the Site, you accept and agree to be bound by these Terms of Use and our <a href="/privacy/" class="underline">Privacy Policy</a>, which is incorporated herein by reference. We reserve the right to change these terms at any time, and any changes will be posted on this page. Continued use of the Site following any changes indicates your acceptance of the new terms.
     </p>
 
     <h2 class="text-2xl font-semibold text-gray-800 my-4">2. Use of the Site</h2>

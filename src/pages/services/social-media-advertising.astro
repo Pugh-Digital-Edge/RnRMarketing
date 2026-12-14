@@ -17,15 +17,14 @@ import ServiceHero from "@components/ServiceHero.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 
 
+import { serviceIntros } from "@data/serviceIntros";
+const intro = serviceIntros["social-media-advertising"];
 ---
 
-<BaseLayout
-  title="Facebook Ads for Fire Damage Restoration Companies"
-  description="Facebook and Instagram advertising for restoration companies seeking fire damage leads, with focused audiences, clear offers, and measurable next steps."
->
+<BaseLayout title={intro.title} description={intro.description}>
 <ServiceSchema
   name="Social Media Advertising for Restoration Companies"
-  description="Facebook and Instagram ad campaigns for emergency restoration, featuring rapid campaign activation, precise location targeting, and weather-event targeting to reach property owners when disaster strikes."
+  description={intro.description}
   path="/services/social-media-advertising/"
   serviceType="Social Media Advertising"
 />

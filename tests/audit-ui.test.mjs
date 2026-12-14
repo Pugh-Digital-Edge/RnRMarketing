@@ -52,6 +52,7 @@ const selectors = [
   '#audit-email-title', '[data-audit-email-label]', '#audit-email', '[data-audit-marketing-field]',
   '#audit-marketing', '[data-audit-email-privacy]', '[data-audit-local-delivery-help]', '[data-audit-email-button-label]',
   '[data-audit-lede]', '[data-audit-panel-eyebrow]',
+  '[data-audit-print]', '[data-audit-expand]', '.wa-scope-details', '[data-audit-retry-scan]', '[data-audit-retry-report]',
 ];
 const drain = async () => { for (let index = 0; index < 12; index += 1) await Promise.resolve(); };
 const descendants = element => element.children.flatMap(child => [child, ...descendants(child)]);
@@ -71,7 +72,7 @@ function setup({ enabled = false, reportEnabled = true, reportLink, config, conf
   elements.get('[data-audit-form]').fields = new Map([['service', 'water damage restoration'], ['area', ' Tampa, FL ']]);
   elements.get('[data-audit-email-form]').fields = new Map([['email', ' owner@example.com ']]);
   elements.get('#audit-url').value = 'your-restoration.com';
-  for (const selector of ['[data-audit-local-banner]', '[data-audit-fixture-field]', '[data-report-local]', '[data-audit-local-delivery-help]']) elements.get(selector).hidden = true;
+  for (const selector of ['[data-audit-local-banner]', '[data-audit-fixture-field]', '[data-report-local]', '[data-audit-local-delivery-help]', '[data-audit-form]', '[data-audit-report]', '[data-audit-resume]', '[data-audit-retry-scan]', '[data-audit-retry-report]']) elements.get(selector).hidden = true;
   let now = Date.parse('2026-11-05T12:00:00Z'), nextTimer = 0;
   const timers = new Map(), widgets = new Map(), requests = [], windowHandlers = new Map();
   class ClockDate extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now() { return now; } }
@@ -111,6 +112,7 @@ function setup({ enabled = false, reportEnabled = true, reportLink, config, conf
       throw new Error('Timer queue exceeded the test safety cap');
     },
     pagehide() { windowHandlers.get('pagehide')?.(); },
+    event(name, details) { windowHandlers.get(name)?.(details); },
   };
 }
 
@@ -126,6 +128,8 @@ test('homepage input accepts a bare domain and rejects credential-bearing or non
   const { normalizeAuditUrl } = setup().exports;
   assert.equal(normalizeAuditUrl(' company.example/#contact '), 'https://company.example/');
   assert.equal(normalizeAuditUrl('http://company.example/'), 'http://company.example/');
+  assert.equal(normalizeAuditUrl('company.example/contact/?private=should-not-be-sent#owner'), 'https://company.example/');
+  for (const address of ['https://company.example:443/', 'https://127.0.0.1', 'http://[::1]/', 'https://company.example:8181/']) assert.throws(() => normalizeAuditUrl(address));
   for (const url of ['', 'localhost', 'ftp://company.example/', 'https://user:password@company.example/', 'javascript:alert(1)']) {
     assert.throws(() => normalizeAuditUrl(url));
   }
@@ -147,13 +151,20 @@ test('private report fragment is removed synchronously before the shared trackin
   const scrubber = page.match(/<script is:inline slot="before-tracking">([\s\S]*?)<\/script>/)?.[1];
   assert.ok(scrubber);
   assert.ok(layout.indexOf('<slot name="before-tracking" />') < layout.indexOf("gtag('config'"));
-  let replacement;
+  let replacement, capture;
   const window = { location: { hash: '#report=job_1&token=private.token', pathname: '/website-audit/', search: '?source=email' },
+    addEventListener(name, handler) { if (name === 'hashchange') capture = handler; },
     history: { state: {}, replaceState(_state, _title, url) { replacement = url; } } };
   vm.runInNewContext(scrubber, { window, URLSearchParams });
   assert.equal(replacement, '/website-audit/?source=email');
   assert.equal(window.rrAuditReportLink.jobId, 'job_1');
   assert.equal(window.rrAuditReportLink.accessToken, 'private.token');
+  assert.doesNotMatch(replacement, /private|token|report=/);
+  delete window.rrAuditReportLink;
+  window.location.hash = '#report=another&token=second.private';
+  capture();
+  assert.equal(window.rrAuditReportLink.jobId, 'another');
+  assert.equal(window.rrAuditReportLink.accessToken, 'second.private');
   assert.doesNotMatch(replacement, /private|token|report=/);
 });
 
@@ -182,10 +193,14 @@ test('report parser rejects incomplete results and bounds unknown or oversized d
   assert.equal(parsed.checks[0].status, 'unknown'); assert.equal(parsed.checks[0].evidence.length, 8);
   assert.equal(parsed.checks[0].evidence[0].text.length, 1800); assert.equal(parsed.fixes.length, 3);
   assert.throws(() => ui.exports.parseAuditReport({ version: 1, url: 'https://real.example/' }), /incomplete report/);
+  for (const field of ['categories', 'checks', 'pages', 'fixes']) {
+    assert.throws(() => ui.exports.parseAuditReport({ ...report, [field]: [] }), /incomplete report/);
+  }
 });
 
 test('disabled setup offers a fixed fictional sample without submitting or collecting an email', async () => {
   const ui = setup(); await drain();
+  assert.equal(ui.get('[data-audit-form]').hidden, true);
   assert.equal(ui.get('[data-audit-submit]').disabled, true);
   assert.match(ui.get('[data-audit-availability]').textContent, /not available/);
   await ui.get('[data-audit-form]').dispatch('submit');
@@ -203,6 +218,49 @@ test('disabled setup offers a fixed fictional sample without submitting or colle
   assert.equal(ui.get('#audit-report-title').textContent, 'Sample website snapshot.');
   assert.equal(ui.get('#audit-email-title').textContent, 'About report delivery.');
   assert.equal(descendants(ui.get('[data-report-checks]')).filter(node => node.tagName === 'A').length, 0);
+});
+
+test('printing includes all evidence and limitations and restores hand-opened checks on cancellation', async () => {
+  const ui = setup(); await drain();
+  let prints = 0;
+  ui.window.print = () => { prints++; };
+  await ui.get('[data-audit-print]').dispatch('click');
+  assert.equal(prints, 0);
+  await ui.get('[data-audit-sample]').dispatch('click');
+  const details = ui.get('[data-report-checks]').children;
+  const button = ui.get('[data-audit-expand]');
+  assert.equal(button.textContent, 'Expand all checks');
+  await button.dispatch('click');
+  assert.ok(details.every(item => item.open));
+  assert.equal(button.textContent, 'Collapse all checks');
+  await button.dispatch('click');
+  details[0].open = true;
+  await ui.get('[data-audit-print]').dispatch('click');
+  assert.equal(prints, 1);
+  ui.event('beforeprint');
+  ui.event('beforeprint');
+  assert.ok(details.every(item => item.open));
+  assert.equal(ui.get('.wa-scope-details').open, true);
+  ui.event('afterprint');
+  assert.deepEqual(details.filter(item => item.open), [details[0]]);
+  assert.equal(ui.get('.wa-scope-details').open, false);
+  assert.equal(ui.requests.length, 1, 'printing has no delivery side effects');
+});
+
+test('expired report links stop polling and same-tab private links are consumed only once', async () => {
+  const ui = setup({ enabled: true, handle: () => response({ error: 'Expired link' }, { status: 401 }) });
+  await drain();
+  ui.window.rrAuditReportLink = { jobId: 'another', accessToken: 'second.private' };
+  ui.event('hashchange');
+  await ui.tick(0);
+  assert.equal('rrAuditReportLink' in ui.window, false);
+  assert.equal(ui.requests.at(-1).options.headers.Authorization, 'Bearer second.private');
+  assert.match(ui.get('[data-audit-error]').textContent, /expired/);
+  assert.equal(ui.get('[data-audit-resume]').hidden, true);
+  assert.equal(ui.get('[data-audit-progress]').hidden, true);
+  ui.event('hashchange');
+  await ui.tick(200000);
+  assert.equal(ui.requests.length, 2);
 });
 
 test('static production preview explains the hold before the disabled inputs and promises no delivery', () => {
@@ -253,6 +311,7 @@ test('working scan copy and fields are restored only after confirmed live config
   assert.equal(ui.get('[data-audit-submit]').firstElementChild.textContent, 'Live scanning unavailable');
   finishConfiguration(response({ enabled: true, reportEnabled: true, mode: 'live', botSiteKey: 'public-key' })); await drain();
   assert.equal(ui.get('[data-audit-form-title]').textContent, 'Start with your homepage.');
+  assert.equal(ui.get('[data-audit-form]').hidden, false);
   assert.equal(ui.get('[data-audit-intro-note]').textContent, 'See your results first. Email is optional.');
   assert.match(ui.get('[data-audit-lede]').textContent, /your website giving a property owner/);
   assert.equal(ui.get('[data-audit-submit]').firstElementChild.textContent, 'Check my website');
@@ -266,6 +325,82 @@ test('working scan copy and fields are restored only after confirmed live config
   assert.equal(ui.get('#audit-email-title').textContent, 'About report delivery.');
   const withoutDelivery = setup({ enabled: true, reportEnabled: false }); await drain();
   assert.equal(withoutDelivery.get('[data-audit-intro-note]').textContent, 'See your results here. Email delivery is not available in this setup.');
+});
+
+test('verification failures can recover in place with the form and scan details intact', async () => {
+  const ui = setup({ enabled: true });
+  await drain();
+  ui.get('#audit-area').value = 'Tampa, FL';
+  ui.widgets.get('scan')['timeout-callback']();
+  assert.equal(ui.get('[data-audit-submit]').disabled, true);
+  assert.equal(ui.get('[data-audit-retry-scan]').hidden, false);
+  await ui.get('[data-audit-retry-scan]').dispatch('click');
+  await drain(); ui.solve('scan');
+  assert.equal(ui.get('[data-audit-submit]').disabled, false);
+  assert.equal(ui.get('[data-audit-error]').hidden, true);
+  assert.equal(ui.get('#audit-area').value, 'Tampa, FL');
+  ui.get('#audit-area').value = 'owner@example.test';
+  await ui.get('[data-audit-form]').dispatch('submit');
+  assert.match(ui.get('[data-audit-error]').textContent, /service city/);
+  assert.equal(ui.requests.length, 1);
+});
+
+test('a pause and browser-history restoration retain the server deadline and the job receipt', async () => {
+  let ui;
+  ui = setup({ enabled: true, handle: (_url, options) => options.method === 'POST'
+    ? response({ jobId: 'job_1', accessToken: 'private_token', status: 'queued' }, { retryAfter: '6' })
+    : response({ status: 'complete', report: completeReport(ui) }) });
+  await scan(ui);
+  await ui.get('[data-audit-stop]').dispatch('click');
+  ui.pagehide();
+  ui.event('pageshow', { persisted: true });
+  await ui.tick(5999);
+  const check = ui.get('[data-audit-check-again]');
+  assert.equal(check.disabled, true);
+  await check.dispatch('click'); assert.equal(ui.requests.length, 2);
+  await ui.tick(1);
+  assert.equal(check.disabled, false);
+  await check.dispatch('click');
+  await ui.tick(0);
+  assert.equal(ui.requests.length, 3);
+  assert.equal(ui.get('[data-audit-report]').hidden, false);
+  assert.equal(ui.requests.at(-1).options.redirect, 'error');
+  assert.equal(ui.requests.at(-1).options.referrerPolicy, 'no-referrer');
+});
+
+test('unconfirmed delivery stops repeat sends and clears the prior choice before the next report', async () => {
+  let ui;
+  ui = setup({ enabled: true, handle: url => url.endsWith('/audit-report')
+    ? response({ code: 'REPORT_PENDING' }, { status: 503 })
+    : response({ status: 'complete', jobId: 'job_1', accessToken: 'token', report: completeReport(ui) }) });
+  await scan(ui);
+  ui.get('#audit-email').value = 'test@example.test';
+  ui.get('#audit-marketing').checked = true;
+  ui.solve('report');
+  await ui.get('[data-audit-email-form]').dispatch('submit');
+  assert.match(ui.get('[data-audit-email-error]').textContent, /unconfirmed/);
+  assert.equal(ui.get('[data-audit-email-form]').hidden, true);
+  assert.equal(ui.get('[data-audit-report]').hidden, false);
+  ui.solve('report');
+  await ui.get('[data-audit-email-form]').dispatch('submit');
+  assert.equal(ui.requests.length, 3);
+  await scan(ui);
+  assert.equal(ui.get('#audit-marketing').checked, false);
+  assert.equal(ui.get('#audit-email').value, '');
+});
+
+test('email delivery rate limits apply before another request can use a fresh token', async () => {
+  let ui;
+  ui = setup({ enabled: true, handle: url => url.endsWith('/audit-report')
+    ? response({ error: 'Slow down.' }, { status: 429, retryAfter: '20' })
+    : response({ status: 'complete', jobId: 'job_1', accessToken: 'token', report: completeReport(ui) }) });
+  await scan(ui); ui.solve('report');
+  await ui.get('[data-audit-email-form]').dispatch('submit');
+  assert.match(ui.get('[data-audit-email-error]').textContent, /wait 20 seconds/);
+  ui.solve('report');
+  assert.equal(ui.get('[data-audit-email-submit]').disabled, true);
+  await ui.tick(20_000);
+  assert.equal(ui.get('[data-audit-email-submit]').disabled, false);
 });
 
 test('live evidence remains text and only safe public HTTP links become anchors', async () => {

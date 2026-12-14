@@ -185,7 +185,9 @@ async function saveContact(input, config, fetchImpl) {
     email: input.email,
     [config.hubspotReportProperty]: JSON.stringify({
       type: 'requested_website_audit_report', requestId: input.requestId, requestedAt,
-      reportUrl: input.reportUrl, website: input.report.url, reportGeneratedAt: input.report.generatedAt,
+      // The private read token is for the recipient only. Never persist the
+      // capability fragment in a CRM property or workflow history.
+      reportUrl: input.reportUrl.split('#')[0], website: input.report.url, reportGeneratedAt: input.report.generatedAt,
       summary: `Observed HTML score: ${showScore(input.report.score)}. Three priorities: ${input.report.fixes.map(item => item.title).join('; ')}`,
     }),
   };

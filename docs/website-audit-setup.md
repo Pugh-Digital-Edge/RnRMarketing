@@ -1,5 +1,57 @@
 # Audit setup, costs and authorization — 2026-11-05
 
+## Release sequence
+
+Updated December 14, 2026. The current release permits only the fictional
+sample and local browser print or PDF. A separate local fixture server exercises
+the full scanner and local outbox. No production settings changed.
+
+1. Run `npm run validate` as the repository gate. Use `npm run audit:preview`
+   for fixture checks. The [local preview guide](website-audit-local-preview.md)
+   explains the substitutions.
+2. Inspect `npm run audit:preflight` for scan readiness. Add
+   `npm run audit:preflight -- --reports` to check optional delivery without
+   turning on either environment flag. Preflight runs offline, prints no secret
+   values and never grants launch approval. Exit code 2 signals missing or
+   invalid settings or a mismatch between the worker and versioned release
+   policies. A successful shape check leaves `safeToLaunch` false.
+3. Before any separately authorized private staging work, verify Netlify plan
+   support, background execution and isolation, the exact staging hostname,
+   credentials, the private schema migration, Turnstile actions, privacy
+   disclosures and any hosting charges. Use a separate staging environment
+   with a dedicated approved PostgreSQL database. Restrict the audience and
+   use only authorized test sites. Production must remain disabled throughout.
+4. Review [release-policy.mjs](../netlify/functions/lib/audit/release-policy.mjs)
+   and [audit-worker.mjs](../netlify/functions/audit-worker.mjs) in the same
+   approved change. The scan authorization and the statically declared worker
+   background mode must agree. Keep email authorization off for a scan-only
+   pilot. Environment flags alone cannot release the feature. Before launch,
+   obtain private staging evidence for the checklist below, rerun validation
+   and request a separate publishing and live-work decision.
+5. Only the approved target may receive `AUDIT_ENABLED=true` and
+   `AUDIT_LAUNCH_VERIFIED=true`. Check the configured origin and actual
+   function URLs, the public form, quotas, scan results and print flow.
+   Other hostnames must retain the sample. Keep the pilot page out of indexing
+   and the sitemap until a separate review.
+6. Email may remain off indefinitely. It requires its own versioned policy,
+   both report flags, approved sender, scoped credentials, consent review and
+   explicitly authorized test recipient. Check the CRM properties and workflow
+   side effects using that pilot. The approved metered delivery ceiling is zero.
+7. For an approved rollback, disable the affected feature in the host settings
+   and refresh the function runtime. Verify the public configuration advertises
+   the expected disabled mode. Reconcile outstanding jobs and deliveries
+   before any retry. Preserve the ledger and report reservations.
+
+The PostgreSQL URL must use `postgres://` or `postgresql://`, a hostname and
+an explicit database name. Only `sslmode=require`, `sslmode=verify-full` and
+`channel_binding=require` are accepted as optional query settings. The runtime
+removes URL options and configures certificate verification explicitly.
+Unsupported options fail preflight. Confirm the actual provider TLS and
+authentication behavior in staging. See [node-postgres TLS configuration](https://node-postgres.com/features/ssl)
+and [Netlify background functions](https://docs.netlify.com/build/functions/background-functions/).
+
+## Original scope and account checks
+
 Matt approved **USD $5/day and $50/month for scan metered work only**. These are
 hard admission ceilings in `budget-policy.mjs`, checked by both configuration and
 the atomic ledger. Overrides can lower them; higher values fail closed. The

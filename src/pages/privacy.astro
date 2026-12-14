@@ -3,16 +3,16 @@ import BaseLayout from "src/layouts/BaseLayout.astro";
 import Landing from "@components/Landing.astro";
 // Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
 import {getOptimizedImage} from "@libs/utils"
-import landingImage from "@assets/images/landing/desert.jpg";
+import landingImage from "@assets/images/storm-response.webp";
 const optimizedImage = await getOptimizedImage(landingImage)
 import client from "@data/client.json";
 
 ---
 
-<BaseLayout title="Privacy Policy | R &amp; R Marketing" description="How R &amp; R Marketing handles website inquiries, form details, and measurement data." preloadedImage={optimizedImage}>
-  <Landing title="Privacy Policy" image={optimizedImage} compact />
+<BaseLayout title="Privacy Policy | Remediation &amp; Restoration Marketing" description="Learn how R&amp;R Marketing uses information from website inquiries, bookings, and advertising measurement, and how to contact us with privacy questions." preloadedImage={optimizedImage}>
+  <Landing title="Privacy Policy" image={optimizedImage} isPageHeading compact />
   <article class="privacy-copy container mx-auto px-4 py-8 max-w-3xl">
-    <h1>Privacy Policy</h1>
+
     <p>This notice describes information handled through remediationrestorationmarketing.com, the website of {client.name} (R &amp; R Marketing).</p>
 
     <h2>Information you provide</h2>

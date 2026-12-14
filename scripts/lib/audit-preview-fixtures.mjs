@@ -5,9 +5,9 @@ import { normalizeTarget, scanWebsite } from '../../netlify/functions/lib/audit/
 // These labels and URLs describe invented local data. They are never resolved
 // or requested on the internet, even if a similarly named domain exists.
 export const PREVIEW_FIXTURES = Object.freeze([
-  Object.freeze({ url: 'https://ready.preview-restoration.com/', label: 'Fictional ready site — strong HTML signals', service: 'Water damage restoration', area: 'Austin, TX' }),
-  Object.freeze({ url: 'https://gaps.preview-restoration.com/', label: 'Fictional gaps site — missing contact and area signals', service: 'Water damage restoration', area: 'Austin, TX' }),
-  Object.freeze({ url: 'https://blocked.preview-restoration.com/', label: 'Fictional restricted site — secondary HTML unavailable', service: 'Water damage restoration', area: 'Austin, TX' }),
+  Object.freeze({ url: 'https://ready.preview-restoration.com/', label: 'Fictional site · All checks', service: 'Water damage restoration', area: 'Austin, TX' }),
+  Object.freeze({ url: 'https://gaps.preview-restoration.com/', label: 'Fictional site · Gaps', service: 'Water damage restoration', area: 'Austin, TX' }),
+  Object.freeze({ url: 'https://blocked.preview-restoration.com/', label: 'Fictional site · Restricted', service: 'Water damage restoration', area: 'Austin, TX' }),
 ]);
 
 const fictionalNotice = '<aside>LOCAL PREVIEW FIXTURE. This is an invented business and invented website content, served from local strings. No real website is being checked.</aside>';

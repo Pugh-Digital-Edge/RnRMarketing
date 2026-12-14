@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import storm from "@assets/images/storm-response.webp";
 import mattImage from "@assets/images/matt.webp";
 import logo from "@assets/images/svg/rr-marketing-logo.svg";
 import client from "@data/client.json";
@@ -73,17 +74,7 @@ const {
   </header>
 
   <section class="rm-hero" aria-labelledby="rm-hero-title">
-    <div class="rm-grid" aria-hidden="true">
-      <span>A</span><span>B</span><span>C</span><span>D</span>
-      <span class="rm-grid-scale">RESTORATION TERRITORY / US</span>
-    </div>
-    <svg class="rm-territory-plot" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-      <path class="rm-plot-frame" d="M35 108H525V66H1030V144H1398V768H1110V838H564V792H35Z" />
-      <path class="rm-plot-seam" d="M525 66V290L692 410V792M1030 144V338L862 488V838M35 538H316L468 424H692M862 488L1048 566H1398" />
-      <path class="rm-plot-mark" d="M35 88v40M15 108h40M1398 748v40M1378 768h40M1010 144h40M1030 124v40M544 792h40M564 772v40" />
-      <circle cx="692" cy="410" r="7" />
-      <circle cx="862" cy="488" r="7" />
-    </svg>
+    <Image class="rm-scene" src={storm} width={1580} widths={[640, 1080, 1580]} sizes="100vw" format="webp" alt="" fetchpriority="high" loading="eager" />
     <div class="rm-hero-inner">
       <div class="rm-hero-copy">
         <h1 id="rm-hero-title">{heroTitle}</h1>
@@ -91,7 +82,7 @@ const {
 
         <div class="rm-no-layers">
           <span class="rm-founder-signal">Founder-led strategy</span>
-          <p><strong>Your first call is with Matt Pugh.</strong> Matt leads the conversation, and our U.S.-based specialist team supports the work that follows.</p>
+          <p><strong>Your first call is with Matt Pugh.</strong> Bring the towns you serve and the jobs you want. Matt will help you decide where to focus first.</p>
         </div>
       </div>
 
@@ -103,8 +94,8 @@ const {
           </p>
 
           <div class="rm-form-heading">
-            <h2>Request your 30-minute strategy call</h2>
-            <p>You will speak directly with our founder, Matt Pugh.</p>
+            <h2>Request your <span>30-minute</span> strategy call</h2>
+            <p>Send your details, then choose a time on Matt’s calendar.</p>
           </div>
 
           <input type="hidden" name="gclid" data-attribution-field="gclid" />
@@ -139,7 +130,7 @@ const {
             </label>
             <label class="rm-full-field">
               Service territory
-              <span>We work with one restoration company per territory.</span>
+              <span>Enter the cities or ZIP codes you serve.</span>
               <input required type="text" name="service-area" autocomplete="address-level2" placeholder="City, state, or ZIP codes" />
             </label>
             <label>
@@ -199,11 +190,11 @@ const {
         <dl class="rm-reasons">
           <div>
             <dt>One company per territory</dt>
-            <dd>We do not stack competing restoration clients in the same service territory.</dd>
+            <dd>We check your service area before taking on a new restoration client.</dd>
           </div>
           <div>
-            <dt>100% U.S.-based team</dt>
-            <dd>Your work stays with our U.S.-based team. We do not outsource it.</dd>
+            <dt>One team for search and ads</dt>
+            <dd>The people managing your website and campaigns work from the same list of priority services and locations.</dd>
           </div>
           <div>
             <dt>Founder-led consultation</dt>
@@ -312,7 +303,6 @@ const {
       <div class="rm-results-footer">
         <blockquote class="rm-testimonial"><p>“Their expertise shows in everything they do, from our website's design to our targeted marketing campaigns.”</p><footer>Jason Fogus, Owner of TRW Contracting</footer></blockquote>
       </div>
-      <p class="rm-results-disclosure">Client names are withheld by agreement. Every figure above is taken from the client's own reporting for the stated window and is not a guarantee of future results.</p>
     </div>
   </section>
 
@@ -320,7 +310,7 @@ const {
     <div class="rm-section-shell">
       <div class="rm-proof-title-wrap">
         <h2 id="rm-proof-title">What you can count on.</h2>
-        <p>We would rather be clear about how we work than make vague promises.</p>
+        <p>See when campaigns can start bringing in leads, what you own, and how the agreement works.</p>
       </div>
       <div class="rm-proof-grid">
         {proofItems.map((item) => (
@@ -337,8 +327,8 @@ const {
   <section id="how-it-works" class="rm-call" aria-labelledby="rm-call-title">
     <div class="rm-section-shell rm-call-grid">
       <div class="rm-call-copy">
-        <h2 id="rm-call-title">Start with a real conversation.</h2>
-        <p>Matt will look at your service territory, online visibility, and lead opportunities with you. You can ask questions, talk through what is not working, and decide whether R & R Marketing is the right fit.</p>
+        <h2 id="rm-call-title">Where should you spend first?</h2>
+        <p>Matt will review your local competition and website with you. Bring a problem you’d like to solve, like calls from the wrong ZIP codes or ads that rarely turn into jobs.</p>
         <ul class="rm-call-topics" aria-label="What the call covers">
           <li>Your service territory</li>
           <li>How people find you now</li>
@@ -347,7 +337,7 @@ const {
       </div>
       <ol class="rm-call-steps">
         <li><span>Tell us about your market</span><p>Share your company and service territory in the form.</p></li>
-        <li><span>Matt reviews the details</span><p>He looks at your territory and follows up with the next step.</p></li>
+        <li><span>Pick a time with Matt</span><p>Confirm a time on the next page. Matt will check your territory and review your website before the call.</p></li>
         <li><span>Talk it through together</span><p>Spend 30 focused minutes with Matt. There is nothing you need to prepare.</p></li>
       </ol>
     </div>
@@ -475,8 +465,8 @@ const {
 
   .rm-header {
     min-height: 4.75rem;
-    padding: 0.85rem clamp(1rem, 4vw, 4rem);
-    background: var(--rm-ink);
+    padding: .3rem var(--gutter);
+    background: #fff;
     border-bottom: 1px solid rgba(255, 255, 255, 0.16);
     display: flex;
     align-items: center;
@@ -485,7 +475,7 @@ const {
   }
 
   .rm-logo { display: block; width: min(13rem, 62vw); }
-  .rm-logo img { width: 100%; height: auto; filter: brightness(0) invert(1); display: block; }
+  .rm-logo img { width: 100%; height: auto; display: block; }
 
   .rm-header-cta,
   .rm-text-cta,
@@ -506,70 +496,23 @@ const {
     border-radius: 0.25rem;
   }
 
-  .rm-hero {
-    min-height: calc(100svh - 4.75rem);
-    position: relative;
-    overflow: hidden;
-    color: #fff;
-    background:
-      radial-gradient(circle at 18% 34%, rgba(35, 198, 213, 0.18), transparent 30rem),
-      linear-gradient(120deg, #071a42 0%, #082c69 48%, #071a42 100%);
-  }
-
-  .rm-grid,
-  .rm-final-grid {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.58;
-    background-image:
-      linear-gradient(rgba(35, 198, 213, 0.11) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(35, 198, 213, 0.11) 1px, transparent 1px);
-    background-size: 5rem 5rem;
-    mask-image: linear-gradient(90deg, #000, rgba(0, 0, 0, 0.35) 70%, transparent);
-  }
-
-  .rm-grid > span:not(.rm-grid-scale) {
-    display: none;
-  }
-
-  .rm-grid-scale {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    color: rgba(134, 237, 235, 0.72);
-    font-size: 0.62rem;
-    letter-spacing: 0.16em;
-  }
-
-  .rm-territory-plot {
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.48;
-    fill: none;
-    stroke: var(--rm-cyan);
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .rm-plot-frame { stroke-dasharray: 4 9; }
-  .rm-plot-seam { opacity: 0.68; }
-  .rm-plot-mark { stroke: var(--rm-mustard); stroke-width: 1.5; }
-  .rm-territory-plot circle { fill: var(--rm-ink); stroke-width: 1.5; }
+  .rm-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--rm-ink); color: #fff; }
+  .rm-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 45%; opacity: .29; }
+  .rm-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #071a42ab, transparent); pointer-events: none; }
+  .rm-final-grid { display: none; }
 
   .rm-hero-inner,
   .rm-section-shell,
   .rm-footer-inner {
-    width: min(100% - 2rem, 80rem);
+    width: calc(100% - 2 * var(--gutter));
+    max-width: 80rem;
     margin-inline: auto;
   }
 
   .rm-hero-inner {
     min-height: inherit;
-    padding: clamp(3rem, 8vw, 7rem) 0;
+    grid-template-columns: minmax(0, 1fr);
+    padding: clamp(2.8rem, 5vw, 5rem) 0;
     position: relative;
     z-index: 1;
     display: grid;
@@ -579,10 +522,11 @@ const {
   .rm-hero-copy { align-self: center; }
 
   .rm-hero h1 {
-    max-width: 11ch;
+    max-width: 16ch;
     color: #fff !important;
-    font-size: clamp(3rem, 8vw, 6rem);
-    line-height: 0.94;
+    font-size: clamp(2.15rem, 9.7vw, 2.5rem);
+    @media (min-width: 52rem) { font-size: clamp(2.5rem, 4.8vw, 5.2rem); }
+    line-height: 1.015;
     letter-spacing: -0.04em !important;
     text-wrap: balance;
   }
@@ -651,6 +595,7 @@ const {
     line-height: 1.5;
   }
 
+  .rm-form-heading h2 span { white-space: nowrap; }
   .rm-form-heading h2 {
     color: var(--rm-ink) !important;
     font-size: clamp(1.65rem, 4vw, 2.25rem);
@@ -942,7 +887,6 @@ const {
   .rm-heatmap-caption { margin-top: 0.85rem; color: #fff !important; font-size: clamp(1.15rem, 2.4vw, 1.5rem); font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
   .rm-heatmap-note { margin-top: 0.85rem; color: #b9c7da !important; font-size: 0.85rem; line-height: 1.65; }
 
-  .rm-results-disclosure { max-width: 74ch; margin-top: 2rem; color: #6b788c !important; font-size: 0.74rem; line-height: 1.6; }
 
   .rm-proof { background: var(--rm-mist); padding-block: clamp(4rem, 8vw, 6.5rem); }
   .rm-proof-title-wrap { max-width: 52rem; }
@@ -1059,7 +1003,6 @@ const {
     .rm-results-head { margin-inline: auto; text-align: center; }
     .rm-results h2,
     .rm-results-head > p { margin-inline: auto; }
-    .rm-results-disclosure { margin-inline: auto; text-align: center; }
     .rm-program-pillars { justify-content: center; }
     .rm-program-note { text-align: center; }
 
@@ -1082,10 +1025,7 @@ const {
     .rm-founder-signal { width: auto; }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .rm-grid { animation: rm-grid-drift 18s cubic-bezier(.19,1,.22,1) infinite alternate; }
-    @keyframes rm-grid-drift { to { transform: translate3d(-1.2rem, .7rem, 0); } }
-  }
+
 
   @media (prefers-reduced-motion: reduce) {
     .rm-submit,

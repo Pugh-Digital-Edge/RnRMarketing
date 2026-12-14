@@ -1,215 +1,195 @@
 ---
 name: Remediation & Restoration Marketing
-description: A proof-led visual system for restoration companies that want a clearer path from visibility to booked work.
+description: Jobsite photography, reported results and a clear way to request a strategy call.
 colors:
+  brand: "#00487c"
+  logo-gray: "#999"
   primary: "#0b4aa2"
-  primary-light: "#23c6d5"
   primary-dark: "#071a42"
-  signal: "#efb43f"
-  surface: "#fbfcf8"
-  surface-muted: "#edf2f5"
-  text: "#42516a"
-  border: "rgba(8,22,50,.16)"
+  primary-light: "#23c6d5"
+  accent: "#efb43f"
+  accent-hover: "#ffce69"
+  heading: "#091d39"
+  body: "#42516a"
+  secondary: "#53657d"
+  surface: "#fff"
+  surface-muted: "#f0f5fa"
+  border: "#d3dfe9"
+  field-border: "#acbdce"
+  error: "#b42318"
 typography:
   display:
-    fontFamily: "Poppins, Arial, sans-serif"
-    fontSize: "clamp(3rem, 7vw, 6.5rem)"
-    fontWeight: 800
-    lineHeight: 0.96
-    letterSpacing: "-0.055em"
+    fontFamily: 'Onest, "Segoe UI", Arial, sans-serif'
+    fontSize: "clamp(3.1rem, 5.64vw, 5.75rem)"
+    fontWeight: 840
+    lineHeight: 0.99
+    letterSpacing: "-0.04em"
   headline:
-    fontFamily: "Poppins, Arial, sans-serif"
-    fontSize: "clamp(2.25rem, 5vw, 4.5rem)"
-    fontWeight: 800
-    lineHeight: 1.05
-    letterSpacing: "-0.055em"
+    fontFamily: 'Onest, "Segoe UI", Arial, sans-serif'
+    fontSize: "clamp(2.15rem, 3.7vw, 3.75rem)"
+    fontWeight: 770
+    lineHeight: 1.08
+    letterSpacing: "-0.035em"
+  title:
+    fontFamily: 'Onest, "Segoe UI", Arial, sans-serif'
+    fontSize: "clamp(1.18rem, 1.6vw, 1.55rem)"
+    fontWeight: 770
+    lineHeight: 1.1
+    letterSpacing: "-0.026em"
   body:
-    fontFamily: "Poppins, Arial, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.75
+    fontFamily: 'Onest, "Segoe UI", Arial, sans-serif'
+    fontSize: "clamp(1rem, 1.14vw, 1.125rem)"
+    fontWeight: 430
+    lineHeight: 1.7
   label:
-    fontFamily: "Poppins, Arial, sans-serif"
-    fontSize: "0.72rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.16em"
+    fontFamily: 'Onest, "Segoe UI", Arial, sans-serif'
+    fontSize: "0.94rem"
+    fontWeight: 620
+    lineHeight: 1.6
+  action:
+    fontFamily: 'Onest, "Segoe UI", Arial, sans-serif'
+    fontSize: "1rem"
+    fontWeight: 710
+    lineHeight: 1.35
+    letterSpacing: "-0.018em"
 rounded:
-  sm: "0.35rem"
-  md: "0.65rem"
-  lg: "1.1rem"
+  control: "0.42rem"
+  panel: "0.8rem"
+  evidence: "1.2rem"
+  paid-control: "0.25rem"
 spacing:
-  sm: "0.75rem"
-  md: "1.5rem"
-  lg: "clamp(4.5rem, 8vw, 8rem)"
+  gutter: "clamp(1.25rem, 5.5vw, 6.5rem)"
+  mobile-gutter: "clamp(1.1rem, 5vw, 2rem)"
+  section: "clamp(3.75rem, 6.8vw, 7.5rem)"
+  form-gap: "1.1rem"
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.surface}"
-    rounded: "{rounded.sm}"
-    padding: "1.15rem 1.5rem"
+    typography: "{typography.action}"
+    rounded: "{rounded.control}"
+    padding: "1rem 1.4rem"
   button-primary-hover:
-    backgroundColor: "{colors.primary-light}"
+    backgroundColor: "{colors.brand}"
+  button-primary-active:
+    backgroundColor: "{colors.primary-dark}"
+  button-gold:
+    backgroundColor: "{colors.accent}"
     textColor: "{colors.primary-dark}"
-    rounded: "{rounded.sm}"
-    padding: "1.15rem 1.5rem"
-  card:
+    typography: "{typography.action}"
+    rounded: "{rounded.control}"
+    padding: "1rem 1.4rem"
+  button-gold-hover:
+    backgroundColor: "{colors.accent-hover}"
+  button-territory:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.primary-dark}"
+    rounded: "{rounded.paid-control}"
+    padding: "0.85rem 1rem"
+    width: "100%"
+  contact-input:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.md}"
-    padding: "1.5rem"
+    textColor: "{colors.heading}"
+    rounded: "{rounded.control}"
+    padding: "0.75rem 0.94rem"
+  navigation:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.heading}"
+  navigation-current:
+    textColor: "{colors.primary}"
+  result-link:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.heading}"
+  evidence-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.body}"
+    rounded: "{rounded.panel}"
+    padding: "clamp(1.6rem, 2.45vw, 2.7rem)"
+  program-details:
+    textColor: "{colors.heading}"
+    padding: "1.23rem 0"
+---
 
 # Design System: Remediation & Restoration Marketing
 
-## Restored August paid form — November 3, 2026
-
-The paid page returns to its August 20–27 composition, the version that produced paid requests: the "One Team Running Every Part of Your Restoration Marketing." hero with a single-step chalk form beside it (name, email, phone, company, service territory, program scope and monthly budget), "Check my territory" actions throughout and the single mobile territory CTA. Claims use the reviewed wording: restoration-focused, not restoration-only, and channel rollout follows each client's plan. The results section keeps the current cards, Chicago heat map and TRW Contracting testimonial, plus the original client-reporting disclosure. The form posts through the existing validated function with a typed request receipt; /thank-you/ fires the Ads lead conversion. The single Netlify registration stays on /schedule/. This supersedes the calendar-first note below for the paid page.
-
-November 5 refinements: country and phone share one form row, and Company and Service territory are full rows at a fixed 3.15rem field height. The results band uses the live page's stacked pillar row without the August card top border. "What you can count on" becomes three equal white cards on the mist band. They cover agreement terms from `offer.js` (72-hour paid timing, website ownership, month to month after three months), so they don't repeat the territory and U.S.-team items in the specialist section.
-
-## Calendar-first paid booking — October 23, 2026
-
-The paid page preserves the Cobalt Tile Hall composition and replaces its two-step inquiry form with a chalk booking panel. Every primary paid-page CTA opens the existing Google appointment schedule directly. The visitor selects a time and provides booking details there. No Calendar iframe is loaded on the landing page. The legacy /schedule/ inquiry and typed receipt conversion remain available; its complete Netlify registration now lives on that route. Calendar clicks use GA4 booking_calendar_click/calendar_v1 and never fire an Ads lead conversion. Confirmed bookings require Calendar evidence; the site cannot observe completion on Google's hosted page. This supersedes the form-first behavior described in the historical October 8 note below.
-
-## Paid conversion surfaces — October 8, 2026
-
-The paid landing page keeps the Cobalt Tile Hall identity and outcome headline, with a compact hero, an explicit free 30-minute founder call beside the CTA, and less space before the first form action. Its six required fields remain contact-first across two steps; qualification, privacy disclosure and typed accepted-request tracking are unchanged. Describe restoration-focused expertise accurately, without claiming that the broader agency serves only restoration businesses. The confirmation page uses the conversion-only layout and a short introduction to expose the existing booking calendar sooner, plus a direct calendar link for visitors who prefer a separate tab. Request acceptance and confirmed booking remain distinct outcomes.
-
 ## Overview
 
-**Creative North Star: "Cobalt Tile Hall"**
+**Creative North Star: "Field photography spread"**
 
-The site treats restoration marketing like a working signal system: cobalt fields carry the promise, chalk surfaces carry the explanation, and mustard marks show where to act. A fine tile-seam grid gives the pages a repeatable material language without turning the interface into a decorative pattern exercise.
+A restoration owner should recognize the work, see what changed for another company and know how to reach Matt. A wide jobsite photograph introduces the trade. White reading areas give the numbers, reporting periods and next steps room to stand out.
 
-The system is confident, direct, and evidence-led. Large Poppins headlines create the first read; compact uppercase labels create orientation; rectangular actions and framed proof panels make the next step feel concrete. The visual world is intentionally distinct from a generic blue-agency card wall while preserving the existing content, routes, forms, and conversion paths.
+The homepage uses the top option from the original concept study, candidate 4, seed `67d97ff1`. The first scene in `src/assets/images/storm-response.webp` is illustrative. The original R&R colors, SVG artwork and current offer take precedence over the study’s orange accents and placeholder copy.
 
-**Key Characteristics:**
+### Key characteristics
 
-- Cobalt-first hero fields with quiet grout-line geometry.
-- Chalk-white reading surfaces and ink-navy typography.
-- Mustard used as a scarce directional signal.
-- Whole-tile transitions, rectangular controls, and proof-led framing.
+- Original blue and gray mark on white.
+- Left-aligned offer over a darkened photograph with the subject in view.
+- Linked results with a named metric, market and reporting window.
+- Gold call requests on navy and blue actions on white.
 
 ## Colors
 
-The palette is a high-contrast blue-and-chalk system with a cyan lift for active moments and a restrained mustard signal for navigation and section punctuation.
+- **Brand blue and logo gray** belong to the original artwork in `src/assets/images/svg/rr-marketing-logo.svg`. Brand blue also darkens the primary button on hover.
+- **Cobalt and navy** distinguish links, active navigation and result figures from large photographic backgrounds and case study sections.
+- **Cyan** marks keyboard focus, carousel progress and the last chart bar. The homepage uses a brighter cyan (#4adae7) for “more jobs.”
+- **Gold** carries navy text on the main call request and territory controls.
+- **White and pale blue** separate sections. Dark ink anchors headings, slate carries body copy and muted blue identifies dates and sources. Thin rules separate rows.
 
-### Primary
-
-- **Cobalt Signal** (#0b4aa2): Primary action, active navigation, gradients, and the core brand field.
-- **Cyan Lift** (#23c6d5): Button hover, proof numerals, and the energetic edge of the system.
-- **Ink Navy** (#071a42): Header strip, footer, dark content sections, and deep text contrast.
-
-### Secondary
-
-- **Mustard Signal** (#efb43f): Active underlines, hero rules, and small directional accents only.
-
-### Neutral
-
-- **Chalk White** (#fbfcf8): Main reading surfaces and light cards.
-- **Mist Surface** (#edf2f5): Quiet section contrast and input fields.
-- **Slate Text** (#42516a): Body copy and supporting content.
-- **Soft Border** (rgba(8,22,50,.16)): Structural framing for cards, fields, and proof panels.
-
-### Named Rules
-
-**The Signal Scarcity Rule.** Mustard is a directional signal, not a fill color for whole sections.
-
-**The Cobalt Field Rule.** Dark cobalt is reserved for promises, proof, and decisive conversion moments.
+**The Logo Rule.** Use the original SVG with its proportions and colors intact.
 
 ## Typography
 
-**Display Font:** Poppins (with Arial, sans-serif fallback)
+Onest uses four locally served Latin font files, with Segoe UI, Arial and sans-serif fallbacks. The CSS weight ranges map body copy to 400, navigation to 600, emphasis to 700 and display headings to 800. The body and display files preload. Use the heavy display cut for the short homepage promise. Its mobile size is `clamp(2.3rem, 11.1vw, 4.3rem)` with 1.02 line height. Section headlines balance across lines. Service titles sit above short explanations.
 
-**Body Font:** Poppins (with Arial, sans-serif fallback)
+Keep introductory copy within 69ch. Article text uses a 70ch measure and 1.77 line height. Form labels stay visible as people type.
 
-**Character:** A heavy geometric display voice gives restoration operators a decisive first read. Generous body leading and compact labels keep the density practical rather than theatrical.
-
-### Hierarchy
-
-- **Display** (800, `clamp(3rem, 7vw, 6.5rem)`, 0.96): Hero promises and proof-led headlines.
-- **Headline** (800, `clamp(2.25rem, 5vw, 4.5rem)`, 1.05): Section introductions and major page titles.
-- **Title** (700–800, responsive): Cards, forms, and route-level subheads.
-- **Body** (400, 1rem, 1.75): Explanations and supporting proof; keep lines comfortably readable.
-- **Label** (700, 0.72rem, 0.16em, uppercase): Eyebrows, metadata, and section orientation.
-
-### Named Rules
-
-**The Big Promise Rule.** Let the first viewport state the value plainly before secondary explanation begins.
-
-**The Label-as-Coordinate Rule.** Uppercase labels should identify the panel or evidence window, not compete with the headline.
+**The Metric Rule.** Keep the reporting window and metric name legible wherever a large number appears.
 
 ## Layout
 
-The page grid uses a centered max-width container with generous vertical section rhythm. Heroes are full-bleed fields with internal alignment; reading sections use light surfaces, framed cards, and two-column compositions that collapse to one column at mobile widths. The tile seam background is a quiet alignment cue: it should remain subordinate to text and imagery.
+Center the main content within 85rem and carry its gutters through full-width sections. The sticky white header changes to a menu below 68rem. Below 48rem the homepage photograph sits above the copy and fades into navy. Its controls move from the lower right to the left above the heading. The three results retain their columns and share one date line.
 
-Desktop pages use wide asymmetry where proof benefits from a separate evidence board. Mobile pages center the reading order, stack panels, keep actions full-width when useful, and preserve the dark hero field without forcing horizontal scroll. Navigation becomes a compact header control at the existing breakpoint.
+Service pages place a white evidence panel beside the introduction and stack it below at 57rem or less. The resource library moves from three columns to two below 65rem and one below 42.5rem. The article sidebar follows the story at 60rem or less.
 
 ## Elevation & Depth
 
-Depth is a hybrid of tonal layering and restrained structural shadows. Dark cobalt fields create the main depth shift; borders define evidence surfaces; shadows lift cards only enough to separate them from chalk backgrounds. Hover states add a small upward movement and a stronger shadow rather than relying on glow.
-
-### Shadow Vocabulary
-
-- **Quiet lift** (`0 0.35rem 1.2rem rgba(8,22,50,.10)`): Resting cards and forms.
-- **Active lift** (`0 1rem 2rem rgba(8,22,50,.18)`): Hovered cards and conversion surfaces.
-- **Inset seam** (`inset 0 0 0 1px rgba(255,255,255,.12)`): Dark proof boards and hero framing.
-
-### Named Rules
-
-**The Structural Lift Rule.** Shadows support hierarchy; they do not turn every component into a floating pill.
+A navy gradient protects the text while leaving the jobsite visible. Service rows and article listings sit flat. Light shadows separate the booking calendar from its background. A stronger shadow lifts open menus and hovered related studies. The paid form has its own deeper shadow over the photograph.
 
 ## Shapes
 
-Controls and cards use gently squared corners: 0.35rem for actions, 0.65rem for normal cards, and 1.1rem for large feature surfaces. Borders are thin and quiet on light surfaces, brighter on dark proof boards. Rectangular buttons carry the system's working, operational tone; pill-shaped controls are reserved for the existing chat affordance.
+Use small rounded corners on buttons and inputs, medium corners on images and chart panels, and the largest radius on service evidence sections. Circular photo controls measure 46px on desktop and 44px on mobile. Keep fine dividers between linked rows.
 
 ## Components
 
-### Buttons
+### Navigation and actions
 
-- **Shape:** Gently squared corners (0.35rem), natural-case labels, normal tracking, and a minimum 44px touch target.
-- **Primary:** Flat cobalt with chalk text. On the homepage hero and closing conversion panels, flat mustard with navy text provides contrast. No gloss, gradient, glow, or decorative button shadow.
-- **Hover / Focus:** A darker cobalt or lighter mustard fill, no vertical movement, and a visible keyboard focus ring.
-- **Icons:** Local Lucide SVGs for service and benefit icons, with consistent 2px rounded strokes and no forced fills. Preserve multicolor brand icons. Attribution is in `docs/licenses/lucide.txt`.
-- **Secondary:** Framed or transparent actions remain subordinate to the primary assessment path.
+Use the white masthead with grouped disclosures, phone access and a blue strategy call link to `/schedule/`. Active links turn cobalt. Arrow keys move through the dropdown links. Home and End jump to the first and last items. Escape closes the menu. The gold homepage action sits beside an underlined results link. Lucide arrows shift slightly on hover. General keyboard focus pairs a cyan outline with a navy ring.
 
-### Cards / Containers
+### Photography and results
 
-- **Corner Style:** 0.65rem for standard cards; 1.1rem for feature surfaces.
-- **Background:** Chalk or mist on light sections; transparent/framed on cobalt sections.
-- **Shadow Strategy:** Quiet lift at rest, active lift on hover.
-- **Border:** Soft structural border; brighter single-pixel frame on dark proof panels.
-- **Internal Padding:** 1.5rem baseline, expanding with the section rhythm.
-- **Service Grid Exception:** The homepage service panel owns the frame; its interior service cards stay borderless and rely on spacing, icon blocks, and hover lift for separation.
+Embla Carousel with Fade switches photos on drag, arrow buttons or arrow keys while the offer stays still. Announce the selected scene and position. Preload the first image and lazy-load the others. Link each result to its case study in `src/data/caseStudies.js`. Keep chart values available in a table. Lead with the customer win and put the date, market and metric next to each figure. Give each homepage scene its own image. Use the storm, drying and fire scenes once each and reserve the team and founder photos for their own sections.
 
-### Inputs / Fields
+The 1200 × 630 link previews in `public/assets/images/share/` use the original wordmark. Match each case study preview and its `shareAlt` to the current chart if the reporting period or figures change. Resource articles use their own cover image for link previews.
 
-- **Style:** Mist or chalk field, soft border, 0.35rem corner, practical label above.
-- **Focus:** Cobalt border with a restrained outer ring.
-- **Error / Disabled:** Preserve native semantic states and never rely on color alone.
+The opening photograph settles over 1.8 seconds. Chart bars rise once on entry. With reduced motion, CSS transitions, animations and smooth scrolling stop, Embla switches immediately and charts display their final values. Local notices for Onest, Lucide and Embla are in `public/third-party-notices.txt`.
 
-### Navigation
+### Disclosures and forms
 
-The header is a chalk navigation band below an ink-navy information strip. Links use ink navy, active links use cobalt plus a mustard underline, and the assessment button stays rectangular and high contrast. Mobile collapses into the existing menu control while preserving the same active-state colors.
+Program details expand in place. Starwind FAQ controls support Tab, arrow keys, Home and End. Shared contact fields have a 3.15rem minimum height, a blue focus outline and written phone errors. Disabled controls dim or use the muted surface.
 
-### Proof Panels
+### Paid inquiry and booking
 
-Case studies use an evidence-board composition: oversized reported metrics, a compact reporting-window label, framed charts, and explicit “reported, not promised” context. Whole panels recompose at mobile rather than squeezing columns into unreadable fragments.
+The November 2026 decision keeps `/restoration-marketing/` and `/thank-you/` conversion-only and noindex. The paid page pairs “One Team Running Every Part of Your Restoration Marketing.” with a single light form at 64rem and wider. Below that width, the form follows the offer. One mobile territory action links to the form and hides when the form, final action or footer is visible.
+
+Require name, email, phone, company, service territory, program scope and monthly marketing budget. From 42rem, country and phone share a row. Company and territory each span both columns. Keep the privacy disclosure and “Check my territory” submit button.
+
+The form validates a typed `request_accepted` receipt with a matching submission ID and `netlify_http` source before redirecting. The thank-you page consumes that receipt once for inquiry tracking and offers Google Calendar booking. Keep the single Netlify registration for this form on `/schedule/`.
 
 ## Do's and Don'ts
 
-### Do:
-
-- **Do** use dark cobalt to introduce a promise, mechanism, or proof moment.
-- **Do** keep actions rectangular, specific, and easy to find.
-- **Do** use mustard sparingly as the page's directional punctuation.
-- **Do** frame metrics and reporting windows so the proof reads as accountable.
-- **Do** center mobile reading order and preserve comfortable touch targets.
-
-### Don't:
-
-- **Don't** turn every surface into a card or every action into a pill.
-- **Don't** use decorative imagery that competes with the restoration-specific message.
-- **Don't** let the tile grid overpower copy, evidence, or form completion.
-- **Don't** introduce a second accent color without a clear signal role.
-- **Don't** remove the existing routes, forms, analytics, or accessibility behavior when extending the system.
+- **Do** describe the free 30-minute strategy call with Matt and use the terms in `src/data/offer.js`.
+- **Do** qualify territory availability and follow each client’s agreed channel plan.
+- **Do** preserve client anonymity, source context and accessible controls.
+- **Don't** present illustrative scenes as client work or imply guaranteed results.
+- **Don't** claim the agency serves only restoration companies.
+- **Don't** count a request or calendar view as a confirmed booking.

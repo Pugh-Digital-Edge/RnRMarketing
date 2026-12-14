@@ -3,38 +3,31 @@ import client from "@data/client.json";
 import tracking from "@data/tracking.json";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
-import CustomChat from "@components/CustomChat.astro";
 import "@styles/root.less";
-import "@styles/dark.less";
+import "@styles/onest.css";
+import bodyFace from "@fontsource/onest/files/onest-latin-400-normal.woff2?url";
+import displayFace from "@fontsource/onest/files/onest-latin-800-normal.woff2?url";
 import "@styles/refresh.less";
 
-const { description, title, preloadedImage, preloadedImageMobile, dateModified, noindex = false, openGraphImage = '/assets/images/logo-small.jpg', bodyContract, conversionOnly = false, eagerAnalytics = false } = Astro.props;
-// Keep one editorial freshness date for pages without frontmatter. Page-specific
-// resource dates override this through the dateModified prop. This date reflects
-// the site-wide AEO refresh completed on 2026-08-10.
-const effectiveDateModified = dateModified ?? '2026-08-10';
+const {
+    description, title, preloadedImage, preloadedImageMobile, dateModified,
+    noindex = false, bodyContract, conversionOnly = false, eagerAnalytics = false,
+    openGraphType = 'website',
+    openGraphImage = '/assets/images/share/restoration-marketing.jpg',
+    openGraphAlt = 'Restoration technician outside a storm-damaged home. R&R Marketing. Restoration marketing that wins more jobs.',
+} = Astro.props;
+// Article dates come from frontmatter. Keep policy dates independent of sales copy.
+const policyPage = ['/privacy/', '/tos/'].includes(Astro.url.pathname);
+const effectiveDateModified = dateModified ?? (policyPage ? '2026-08-10' : '2026-12-14');
 const canonicalUrl = `https://${client.domain}${Astro.url.pathname}`;
 const markdownUrl = `${canonicalUrl}index.md`;
-const fullBrandSuffix = ` | ${client.name}`;
-const shortBrandSuffix = ' | R&R Marketing';
-const titleAlreadyNamesBrand = title.includes(client.name);
-const titleAlreadyHasQualifier = title.includes('|');
-const titleIsSelfContained = title.length >= 55;
-const chosenTitleSuffix = titleAlreadyNamesBrand || titleAlreadyHasQualifier || titleIsSelfContained
-    ? ''
-    : `${title}${fullBrandSuffix}`.length <= 70 ? fullBrandSuffix : shortBrandSuffix;
-const titleLimit = 70 - chosenTitleSuffix.length;
-const shortenedTitle = title.length > titleLimit
-    ? title.slice(0, titleLimit).replace(/\s+\S*$/, '').replace(/(?:\s+(?:and|for|with|the)|\s*&|[|,:;-]+)$/i, '').trim()
-    : title;
-const metadataTitle = `${shortenedTitle}${chosenTitleSuffix}`;
-const descriptionSuffix = ' Explore SEO, PPC, web design, and lead tracking built specifically for restoration companies.';
-const expandedDescription = description.length < 120
-    ? `${description.trim().replace(/[.!?]?$/, '.')} ${descriptionSuffix}`
-    : description.trim();
-const metadataDescription = expandedDescription.length > 160
-    ? `${expandedDescription.slice(0, 159).replace(/\s+\S*$/, '').replace(/[,:;-]+$/, '').trim()}.`
-    : expandedDescription;
+// Leave authored titles and sentences intact. Add the brand only when it fits.
+const pageTitle = title.trim();
+const branded = [client.name, 'R&R Marketing'].map(brand => `${pageTitle} | ${brand}`);
+const metadataTitle = pageTitle.includes('|') || pageTitle.includes(client.name)
+    ? pageTitle
+    : branded.find(value => value.length <= 70) ?? pageTitle;
+const metadataDescription = description.trim();
 const routeKey = Astro.url.pathname === '/' ? 'home' : Astro.url.pathname.split('/').filter(Boolean)[0] ?? 'home';
 const absoluteOpenGraphImage = openGraphImage.startsWith('http')
     ? openGraphImage
@@ -64,8 +57,8 @@ const absoluteOpenGraphImage = openGraphImage.startsWith('http')
                 "@type": "WebPage",
                 "@id": `https://${client.domain}${Astro.url.pathname}#webpage`,
                 "url": `https://${client.domain}${Astro.url.pathname}`,
-                "name": title,
-                "alternativeHeadline": title,
+                "name": metadataTitle,
+                "alternativeHeadline": pageTitle,
                 "description": metadataDescription,
                 "inLanguage": "en-US",
                 "dateModified": effectiveDateModified,
@@ -73,7 +66,7 @@ const absoluteOpenGraphImage = openGraphImage.startsWith('http')
                 "about": { "@id": "https://remediationrestorationmarketing.com/#localbusiness" },
                 "primaryImageOfPage": {
                     "@type": "ImageObject",
-                    "url": "https://remediationrestorationmarketing.com/assets/images/logo-small.jpg"
+                    "url": absoluteOpenGraphImage
                 },
                 "speakable": {
                     "@type": "SpeakableSpecification",
@@ -230,16 +223,21 @@ const absoluteOpenGraphImage = openGraphImage.startsWith('http')
             ) : preloadedImage ? (
                 <link rel="preload" href={preloadedImage.src} imagesrcset={preloadedImage.srcSet} imagesizes={preloadedImage.sizes ?? '100vw'} as="image" fetchpriority="high" />
             ) : null}
-            <link rel="preload" href="/assets/fonts/poppins-v21-latin-regular.woff2" as="font" type="font/woff2" crossorigin />
-            <link rel="preload" href="/assets/fonts/poppins-v21-latin-700.woff2" as="font" type="font/woff2" crossorigin />
+            <link rel="preload" href={displayFace} as="font" type="font/woff2" crossorigin />
+            <link rel="preload" href={bodyFace} as="font" type="font/woff2" crossorigin />
             <meta name="google-site-verification" content="Uhclxmf6JyErwpzjc2QhHZuENaQhwtR-TNMMiQVTT6o" />
             <!--Social Media Display-->
             <meta property="og:title" content={metadataTitle} />
             <meta property="og:description" content={metadataDescription} />
-            <meta property="og:type" content="website" />
+            <meta property="og:type" content={openGraphType} />
+            <meta property="og:site_name" content={client.name} />
             <meta property="og:url" content={`https://${client.domain}${Astro.url.pathname}`} />
             <meta property="og:image" content={absoluteOpenGraphImage} />
             <meta property="og:image:secure_url" content={absoluteOpenGraphImage} />
+            <meta property="og:image:alt" content={openGraphAlt} />
+            <meta property="og:image:width" content="1200" />
+            <meta property="og:image:height" content="630" />
+            <meta name="twitter:card" content="summary_large_image" />
             <link rel=sitemap href=/sitemap-index.xml>
 
             <!--Favicons-->
@@ -251,16 +249,7 @@ const absoluteOpenGraphImage = openGraphImage.startsWith('http')
             <meta name="msapplication-TileColor" content="#da532c">
             <meta name="theme-color" content="#071a42">
          
-            <!--For home page, use service keywords for the title, including location for SEO.
-            Other pages should just include the page name.
-            
-            EXAMPLE:
-            Home page - House Painting Contractors | Painters and Co. | TestCity, WA
-            About Page - About us | Painters and Co.
-            -->
-            <title>
-                {metadataTitle}
-            </title>
+            <title>{metadataTitle}</title>
 
             <!-- Load the CMS identity client only for invite/recovery callback URLs. -->
             {Astro.url.pathname === "/" && <script is:inline>
@@ -462,10 +451,8 @@ const absoluteOpenGraphImage = openGraphImage.startsWith('http')
                 })();
             </script>
             <style is:global>
-                html.ppc-mode #cs-navigation .cs-top-social,
                 html.ppc-mode #cs-navigation .cs-nav,
                 html.ppc-mode #cs-navigation .cs-toggle,
-                html.ppc-mode #cs-navigation .cs-ul-wrapper,
                 html.ppc-mode #cs-navigation .cs-nav-button {
                     display: none !important;
                 }
@@ -475,54 +462,24 @@ const absoluteOpenGraphImage = openGraphImage.startsWith('http')
                     pointer-events: none;
                 }
 
-                /* The header loses its nav row, so reclaim the space the hero was
-                   reserving for it and retighten the anchor offset to match. */
-                html.ppc-mode #schedule-hero {
-                    padding-top: clamp(6.5rem, 11vw, 9rem) !important;
-                }
-
-                /* !important is required here: Astro stamps its scope attribute onto
-                   every compound in the page's own rule, so that selector outranks
-                   this one on class count despite being less specific by intent. */
-                html.ppc-mode #schedule-main #lead-form {
-                    scroll-margin-top: 6rem !important;
-                }
-            </style>
-            <style is:global>
-                /* The sitewide rule in root.less makes the root font-size a fraction of
-                   viewport width above 2000px. Conversion pages set their own type scale
-                   with clamp(min, vw, max), so that rule scales them a second time and
-                   defeats the clamp ceilings, which are expressed in rem.
-
-                   Gated on the class rather than rendered conditionally: Astro bundles
-                   is:global styles whether or not the tag renders, so a conditional tag
-                   would still apply this to every page. !important because bundle order
-                   against root.less is not guaranteed. */
-                @media only screen and (min-width: 2000px) {
-                    html.conversion-page,
-                    html.conversion-page > body {
-                        font-size: 100% !important;
-                    }
-                }
             </style>
         </head>
         <body class={`route-${routeKey}`}>
-            <template data-impeccable-contract={bodyContract ?? `impeccable:contract 34da82de
-            THESIS: Restoration marketing should feel like a working signal system, not a brochure; this build refuses the generic blue-agency card wall.
-            OWN-WORLD: Cobalt glaze, chalk-white surfaces, ink navy, mustard signal marks, and straight tile seams framing real proof.
-            STORY: A restoration owner moves from visible constraint to connected solution to a specific assessment.
-            FIRST VIEWPORT: An oversized promise on a dark cobalt field, proof or mechanism beside it, and the assessment action in the first read.
-            FORM: Cobalt Tile Hall, candidate 3; seed key 34da82de.
+            <template data-impeccable-contract={bodyContract ?? `impeccable:contract 67d97ff1
+            THESIS: Put real restoration work in view, with a short route from the jobsite to measured outcomes.
+            OWN-WORLD: Original R&R blue and gray mark, navy field photography, cyan highlights, gold actions, Onest type, clean white spreads.
+            STORY: An owner sees their trade, checks reported lead outcomes and requests a free strategy call.
+            FIRST VIEWPORT: White masthead, large left-aligned offer over a wide storm response photograph, controls at right, linked client results below.
+            FORM: Field photography spread, candidate 4, seed key 67d97ff1.
             FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md`}></template>
             <!--Screen reader skip main nav-->
-            <a class="skip" aria-label="skip to main content" href="#main">Click To Skip To Main Content</a>
+            <a class="skip" href="#main" tabindex="0">Skip to main content</a>
     
             {!conversionOnly && <Header />}
-            <main id="main">
+            <main id="main" tabindex="-1">
                 <slot/>
             </main>
             {!conversionOnly && <Footer />}
-            {!conversionOnly && <CustomChat />}
             <script>
                 import "@scripts/lead-phone-form";
             </script>

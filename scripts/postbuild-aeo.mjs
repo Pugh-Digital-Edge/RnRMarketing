@@ -2,9 +2,12 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { checkPageCopy, withEditorialDates } from './lib/page-copy.mjs';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const failures = [];
+const pageCopy = new Map();
+const pageDates = new Map();
 const symbols = new Map();
 const scopeNames = new Map();
 const spritePath = join(root, 'icons.svg');
@@ -98,6 +101,7 @@ async function processPage(path) {
   }
 
   if (!isAdminPage) {
+    failures.push(...checkPageCopy(html, path, pageCopy, pageDates));
     const markdownAlternateCount = countLinks(html, (tag, read) => {
       const rel = read(tag, 'rel')?.split(/\s+/) || [];
       return rel.includes('alternate') && read(tag, 'type')?.toLowerCase() === 'text/markdown';
@@ -126,6 +130,13 @@ async function processPage(path) {
 // sprite with an empty <svg> after the page symbols have already been moved.
 await loadExistingSprite();
 await walk(root);
+const sitemaps = (await readdir(root)).filter(name => /^sitemap-\d+\.xml$/.test(name));
+if (!sitemaps.length) failures.push('Expected a generated sitemap');
+for (const filename of sitemaps) {
+  const path = join(root, filename);
+  const xml = await readFile(path, 'utf8');
+  await writeFile(path, withEditorialDates(xml, pageDates), 'utf8');
+}
 for (const filename of ['robots.txt', 'llms.txt', 'llms-full.txt']) {
   try {
     await readFile(join(root, filename));

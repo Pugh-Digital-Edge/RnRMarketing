@@ -1,228 +1,59 @@
 ---
 import { getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { Icon } from 'astro-icon/components';
-
 interface Props {
-  industry?: any; // If passed, we're on an industry page
+  industry?: CollectionEntry<'industries'>;
   showOverviewLink?: boolean;
 }
-
 const { industry, showOverviewLink = true } = Astro.props;
-
-// Get all services from the collection
 const services = await getCollection('services');
-
-// Helper function to generate the correct URL based on context
-const getServiceUrl = (serviceName: string) => {
-  return industry 
-    ? `/${industry.data.Name}/${serviceName}/` 
-    : `/services/${serviceName}/`;
+const descriptions: Record<string, string> = {
+  'seo': 'Get found in local searches for urgent water, fire, and mold work.',
+  'ppc': 'Reach property owners through Google Ads and Local Services Ads.',
+  'lead-tracking': 'Connect each call or form to the campaign and the booked job.',
+  'web-design': 'Show your services, coverage, and emergency number on any screen.',
+  'reputation-management': 'Build local trust with genuine reviews and timely responses.',
+  'social-media-advertising': 'Reach the right service area on Facebook and Instagram.',
+  'retargeting': 'Bring interested visitors back as they compare contractors.',
+  'social-media-marketing': 'Show how your crew works through approved project stories.',
 };
+const order = Object.keys(descriptions);
+services.sort((a, b) => order.indexOf(a.data.Name) - order.indexOf(b.data.Name));
 ---
-
-<!-- ============================================ -->
-<!--                    Services                  -->
-<!-- ============================================ -->
-
-<section id="services-1304">
-    <div class="cs-container">
-        <div class="cs-content">
-            <div class="cs-flex-group">
-                <span class="cs-topper">RESTORATION MARKETING EXPERTS</span>
-                <h2 class="cs-title">Proven Marketing Solutions for Restoration Companies</h2>
-            </div>
-            <p class="cs-text">
-                We specialize in generating high-quality leads for water damage, fire restoration, and mold remediation companies. Our comprehensive marketing approach combines aggressive PPC campaigns for immediate emergency calls with strategic SEO for long-term market dominance. Unlike general marketing agencies, we understand the unique challenges of restoration marketing - from emergency response messaging to insurance work requirements. Partner with an agency that knows how to target property owners, not renters, and can deliver qualified leads ready to authorize work.
-            </p>
-        </div>
-        <ul class="cs-card-group">
-            {
-                services.map((service) => {
-                    const serviceUrl = getServiceUrl(service.data.Name);
-                    return (
-                    <li class="cs-item ui-card">
-                        <a href={serviceUrl} class="cs-link">
-                            <Icon
-                                class="cs-icon"
-                                name={service.data.IconName}
-                                width="40"
-                                height="40"
-                                aria-hidden="true"
-                            />
-                            <h3 class="cs-h3">{service.data.FormalName}</h3>
-                            <p class="cs-item-text">
-                                {service.data.ShortDescription}
-                            </p>
-                        </a>
-                    </li>
-                    );
-                })
-            }
-        </ul>
-        {showOverviewLink && <a href="/services/" class="cs-button-solid">View All Services</a>}
-    </div>
-</section>                                
-
-<style lang="less">
-/*-- -------------------------- -->
-<---          Services          -->
-<--- -------------------------- -*/
-
-/* Mobile - 360px */
-@media only screen and (min-width: 0rem) {
-    #services-1304 {
-        padding: var(--sectionPadding);
-        position: relative;
-        z-index: 10;
-    }
-    #services-1304 .cs-container {
-        width: 100%;
-        max-width: 80rem;
-        margin: auto;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
-        /* 48px - 64px */
-        gap: clamp(3rem, 6vw, 4rem);
-    }
-    #services-1304 .cs-content {
-        /* set text align to left if content needs to be left aligned */
-        text-align: left;
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        /* centers content horizontally, set to flex-start to left align */
-        align-items: flex-start;
-    }
-
-    #services-1304 .cs-title {
-        max-width: 20ch;
-    }
-    #services-1304 .cs-card-group {
-        width: 100%;
-        max-width: 80rem;
-        margin: 0;
-        padding: 0 1rem;
-        /* prevents padding and border from affecting height and width */
-        background-color: #fff;
-        border: 1px solid var(--borderColor);
-        border-radius: var(--radiusM);
-        overflow: hidden;
-        box-shadow: var(--shadowM);
-        box-sizing: border-box;
-        display: grid;
-        grid-template-columns: repeat(12, 1fr);
-        position: relative;
-        z-index: 15;
-    }
-    #services-1304 .cs-item {
-        text-align: left;
-        list-style: none;
-        width: 100%;
-        border-bottom: 1px solid var(--borderColor);
-        box-sizing: border-box;
-        grid-column: span 12;
-        transition:
-            background-color 0.3s,
-            border-color 0.3s;
-    }
-    #services-1304 .cs-item:last-of-type {
-        border-bottom: none;
-    }
-    #services-1304 .cs-link {
-        text-decoration: none;
-        /* 24px - 60px top & Bottom */
-        /* 24px - 16px top & Bottom */
-        padding: clamp(1.5rem, 5.3vw, 3.75rem) clamp(1rem, 2.7vw, 2.5rem);
-        display: flex;
-        justify-content: flex-start;
-        align-items: flex-start;
-        flex-direction: column;
-    }
-    #services-1304 .cs-icon {
-        /* 32px - 40px */
-        height: clamp(2rem, 4vw, 2.5rem);
-        width: auto;
-        margin: 0 0 1rem 0;
-    }
-    #services-1304 .cs-h3 {
-        /* 20px - 25px */
-        font-size: clamp(1.25rem, 2vw, 1.5625rem);
-        font-weight: 700;
-        text-align: inherit;
-        line-height: 1.2em;
-        margin: 0 0 0.75rem 0;
-        color: var(--headerColor);
-        transition: color 0.3s;
-    }
-    #services-1304 .cs-item-text {
-        /* 14px - 16px */
-        font-size: clamp(0.875rem, 1.5vw, 1rem);
-        text-align: inherit;
-        line-height: 1.5em;
-        margin: 0;
-        color: var(--bodyTextColor);
-        transition:
-            color 0.3s,
-            opacity 0.3s;
-    }
-}
-/* Tablet - 768px */
-@media only screen and (min-width: 48rem) {
-    #services-1304 .cs-content {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        gap: 3rem;
-    }
-    #services-1304 .cs-title {
-        margin: 0;
-    }
-    #services-1304 .cs-flex-group {
-        width: 50%;
-        /* prevents flexbox from squishing it */
-        flex: none;
-    }
-    #services-1304 .cs-item {
-        grid-column: span 6;
-    }
-    #services-1304 .cs-item:nth-of-type(4),
-    #services-1304 .cs-item:nth-of-type(8) {
-        border-right: none;
-    }
-    #services-1304 .cs-item:nth-of-type(7),
-    #services-1304 .cs-item:nth-of-type(8) {
-        border-bottom: none;
-    }
-}
-/* Desktop - 1024px */
-@media only screen and (min-width: 64rem) {
-    #services-1304 .cs-card-group {
-        padding: 0;
-    }
-    #services-1304 .cs-item {
-        grid-column: span 3;
-        border-right: 1px solid var(--borderColor);
-    }
-    #services-1304 .cs-item:hover {
-        background-color: var(--surfaceMuted);
-        border-color: var(--primary);
-    }
-    #services-1304 .cs-item:hover .cs-h3,
-    #services-1304 .cs-item:hover .cs-item-text {
-        color: var(--headerColor);
-    }
-    #services-1304 .cs-item:hover .cs-item-text {
-        color: var(--bodyTextColor);
-        opacity: 1;
-    }
-    #services-1304 .cs-item:nth-of-type(5),
-    #services-1304 .cs-item:nth-of-type(6),
-    #services-1304 .cs-item:nth-of-type(7),
-    #services-1304 .cs-item:nth-of-type(8) {
-        border-bottom: none;
-    }
-}
-
+<section id="services-1304" class="shell" aria-labelledby="service-list-heading">
+  <div class="intro">
+    <h2 id="service-list-heading">{industry ? `Marketing services for ${industry.data.FormalName.toLowerCase()}` : 'Restoration marketing services'}</h2>
+    {showOverviewLink && <a href="/services/" class="text-link">View all services <ArrowRight size={19} aria-hidden="true" /></a>}
+  </div>
+  <ul>
+    {services.map(({ data }) => (
+      <li>
+        <a href={`/${industry?.data.Name ?? 'services'}/${data.Name}/`}>
+          <Icon name={data.IconName} class="symbol" width="33" height="33" aria-hidden="true" />
+          <div>
+            <h3>{data.FormalName}</h3>
+            <p>{descriptions[data.Name] ?? data.ShortDescription}</p>
+          </div>
+          <ArrowUpRight class="arrow" size={22} aria-hidden="true" />
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  section { padding-block: var(--space); }
+  .intro { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; margin-bottom: clamp(1.8rem, 3.6vw, 3.6rem); }
+  h2 { font-size: var(--headerFontSize); max-width: 23ch; line-height: 1.06; }
+  ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(2rem, 5.5vw, 6rem); list-style: none; }
+  li { border-top: 1px solid var(--borderColor); }
+  li a { display: grid; grid-template-columns: auto 1fr auto; gap: clamp(1rem, 1.7vw, 2rem); align-items: start; padding: clamp(1.38rem, 2.5vw, 2.25rem) 0; height: 100%; text-decoration: none; color: var(--primary); }
+  h3 { font-size: clamp(1.18rem, 1.6vw, 1.55rem); margin: 0 0 .5rem; letter-spacing: -.026em; }
+  p { color: var(--bodyTextColor); font-size: 1rem; max-width: 44ch; }
+  .symbol { fill: none; stroke: currentColor; }
+  .arrow { transition: transform .3s var(--ui-ease); }
+  li a:hover .arrow { transform: translate(.15rem, -.15rem); }
+  li a:hover h3 { color: var(--primary); }
+  @media(max-width: 50rem) { ul { grid-template-columns: 1fr; } .symbol { width: 28px; height: 28px; } }
 </style>

@@ -13,7 +13,7 @@ export function previewStorageCapabilities(platform = process.platform) {
   return Object.freeze({ posixPermissions: platform !== 'win32', directorySync: platform !== 'win32', noFollow: platform !== 'win32', caseInsensitivePaths: platform === 'win32' });
 }
 const MAX_STATE_BYTES = 24 * 1024 * 1024;
-const METHODS = ['ping', 'submit', 'read', 'claim', 'claimNext', 'complete', 'fail', 'consumeRate', 'reserveAuxiliary', 'finishAuxiliary'];
+const METHODS = ['ping', 'submit', 'read', 'claim', 'claimNext', 'complete', 'fail', 'failUndispatched', 'consumeRate', 'reserveAuxiliary', 'finishAuxiliary'];
 const STATE_KEYS = ['auxiliary', 'daily', 'jobs', 'monthly', 'rates', 'version'];
 const unavailable = message => new AuditStoreError('STORE_UNAVAILABLE', message);
 const storageFailure = () => unavailable('Preview persistence failed. Stop this preview and restart with a new private temporary directory. Further audit work is disabled.');

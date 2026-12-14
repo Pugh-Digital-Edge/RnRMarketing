@@ -11,19 +11,19 @@ import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 import ServiceSchema from "@components/ServiceSchema.astro";
 import MarketingFramework from "@components/MarketingFramework.astro";
 import ServiceDepth from "@components/ServiceDepth.astro";
+import JobCost from "@components/JobCost.astro";
 import ServiceHero from "@components/ServiceHero.astro";
 
 
+import { serviceIntros } from "@data/serviceIntros";
+const intro = serviceIntros["ppc"];
 ---
 
-<BaseLayout
-  title="Restoration Paid Digital Advertising"
-  description="Discover how strategic PPC and LSA campaigns can help your restoration company capture emergency leads and grow your business."
->
+<BaseLayout title={intro.title} description={intro.description}>
 
 <ServiceSchema
-  name="PPC & Local Service Ads for Restoration Companies"
-  description="Google Ads and Local Service Ads campaigns built for emergency restoration, including 24/7 emergency targeting, weather-triggered campaigns, and location-specific bidding for water, fire, and mold damage leads."
+  name="PPC & Local Services Ads for Restoration Companies"
+  description={intro.description}
   path="/services/ppc/"
   serviceType="Pay Per Click Advertising"
 />
@@ -31,8 +31,9 @@ import ServiceHero from "@components/ServiceHero.astro";
 
 
     <ServiceDepth service="ppc" />
+    <JobCost />
     <MarketingFramework
-      serviceName="PPC and Local Service Ads"
+      serviceName="PPC and Local Services Ads"
       industryName="restoration"
       path="/services/ppc/"
       includeFaq={false}

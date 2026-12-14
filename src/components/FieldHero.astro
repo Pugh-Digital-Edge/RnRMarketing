@@ -1,0 +1,139 @@
+---
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
+import { getOptimizedImage } from '@libs/utils';
+import drying from '@assets/images/restoration-drying-hero.png';
+import fire from '@assets/images/fire-restoration-inspection.png';
+
+const { storm } = Astro.props;
+const images = [
+  { ...storm, name: 'Storm damage cleanup', focus: '85%' },
+  { ...await getOptimizedImage(drying), name: 'Water damage restoration', focus: '76%' },
+  { ...await getOptimizedImage(fire), name: 'Fire damage inspection', focus: '81%' },
+];
+---
+
+<section class="field" id="hero-1349" aria-labelledby="promise">
+  <div class="photos" aria-hidden="true">
+    <div class="reel">
+      {images.map((photo, i) => (
+        <div class="frame" style={`--focus: ${photo.focus}`} data-name={photo.name}>
+          <img src={photo.src} srcset={photo.srcSet} sizes="100vw" width={photo.attributes.width} height={photo.attributes.height}
+            alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'low'} decoding="async" />
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="shell field-content">
+    <div class="pitch">
+      <h1 id="promise" class="cs-title">Restoration<br /> marketing that<br /> wins <span>more jobs.</span></h1>
+      <p class="cs-text">Reach more property owners in your service area with Google Ads, local SEO, and a website built for emergency calls. See which calls turn into booked jobs.</p>
+      <div class="hero-actions">
+        <a href="/schedule/" class="action action--gold">Request a free strategy call <ArrowUpRight size={21} stroke-width={2.4} aria-hidden="true" /></a>
+        <a href="#client-results" class="results-link">See client results <ArrowDown size={18} aria-hidden="true" /></a>
+      </div>
+    </div>
+    <div class="controls" role="group" aria-label="Jobsite photos" hidden>
+      <button type="button" aria-label="Previous photo"><ArrowLeft size={21} aria-hidden="true" /></button>
+      <span class="position" aria-hidden="true"><b>01</b><span class="progress"></span>03</span>
+      <span class="sr-only" role="status"></span>
+      <button type="button" aria-label="Next photo"><ArrowRight size={21} aria-hidden="true" /></button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import EmblaCarousel from 'embla-carousel';
+  import Fade from 'embla-carousel-fade';
+
+  const field = document.querySelector<HTMLElement>('.field');
+  if (field) {
+    const controls = field.querySelector<HTMLElement>('.controls')!;
+    const [prev, next] = controls.querySelectorAll('button');
+    const rail = EmblaCarousel(field.querySelector<HTMLElement>('.photos')!, {
+      loop: true, duration: 30, breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } },
+    }, [Fade()]);
+    const update = () => {
+      const index = rail.selectedScrollSnap();
+      const frames = rail.slideNodes();
+      controls.querySelector('b')!.textContent = String(index + 1).padStart(2, '0');
+      controls.querySelector('[role="status"]')!.textContent = `${frames[index].dataset.name}, photo ${index + 1} of ${frames.length}`;
+      controls.style.setProperty('--progress', String((index + 1) / frames.length));
+    };
+    rail.on('select', update);
+    for (const button of [prev, next]) {
+      button.addEventListener('click', () => {
+        button.focus({ preventScroll: true });
+        if (button === prev) rail.scrollPrev();
+        else rail.scrollNext();
+      });
+    }
+    controls.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') rail.scrollPrev();
+      if (e.key === 'ArrowRight') rail.scrollNext();
+    });
+    update();
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  .field { position: relative; color: white; background: #061a34; isolation: isolate; overflow: hidden; }
+  .photos, .photos::after, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .photos { overflow: hidden; }
+  .photos::after {
+    content: ''; pointer-events: none;
+    background: linear-gradient(90deg, rgba(3,18,40,.97), rgba(4,23,47,.83) 26%, rgba(4,23,47,.45) 50%, rgba(4,23,47,.04) 74%),
+                linear-gradient(0deg, rgba(3,18,39,.48), transparent 30%);
+  }
+  .reel { display: flex; height: 100%; touch-action: pan-y pinch-zoom; cursor: grab; }
+  .reel:active { cursor: grabbing; }
+  .frame { flex: 0 0 100%; min-width: 0; position: relative; overflow: hidden; }
+  .frame img { object-fit: cover; object-position: var(--focus) center; user-select: none; }
+  .frame:first-child img { animation: settle 1.8s var(--ui-ease); transform-origin: 75% 40%; }
+  @keyframes settle { from { transform: scale(1.045); } }
+  .field-content { position: relative; display: flex; align-items: center; min-height: clamp(35rem, 44.5vw, 48rem); padding-block: clamp(4.25rem, 5.6vw, 6.25rem); pointer-events: none; }
+  .pitch { pointer-events: auto; }
+  h1.cs-title { color: white; margin-bottom: clamp(1.25rem, 1.75vw, 1.8rem); font-size: clamp(3.1rem, 5.64vw, 5.75rem); line-height: .99; font-weight: 840; letter-spacing: -.04em; text-wrap: initial; }
+  h1 span { color: #4adae7; }
+  .cs-text { color: #f2f7fe; font-size: clamp(1.06rem, 1.36vw, 1.32rem); line-height: 1.56; max-width: 46ch; font-weight: 440; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem clamp(1.65rem, 2.4vw, 2.7rem); align-items: center; margin-top: clamp(1.8rem, 2.6vw, 2.6rem); }
+  .action { min-height: 3.7rem; font-size: 1.075rem; padding-inline: 1.6rem; }
+  .results-link { display: inline-flex; align-items: center; min-height: 44px; gap: .6rem; color: white; font-size: 1.035rem; font-weight: 650; text-decoration: underline; text-underline-offset: .4em; text-decoration-color: #ffffff80; }
+  .results-link:hover { text-decoration-color: var(--primaryLight); }
+  .controls { position: absolute; right: 0; bottom: 2.05rem; display: flex; gap: 1.1rem; align-items: center; pointer-events: auto; }
+  .controls button { width: 46px; height: 46px; display: grid; place-content: center; border-radius: 50%; border: 1px solid #ffffffa8; color: #fff; background: rgba(6,26,52,.46); transition: color .2s, background .2s; }
+  .controls button:hover { background: white; color: var(--primaryDark); }
+  .position { display: flex; align-items: center; gap: .7rem; font-size: .85rem; line-height: 1; font-weight: 550; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px #061a34; }
+  .progress { width: clamp(2.4rem, 4vw, 4rem); height: 2px; background: #ffffff70; }
+  .progress::before { content: ''; display: block; height: 100%; background: var(--primaryLight); transform-origin: left; transform: scaleX(var(--progress)); transition: transform .5s var(--ui-ease); }
+  @media (min-width: 68rem) and (max-width: 88rem) { .controls { right: 1.4rem; } }
+  @media (min-width: 105rem) { .frame img { object-position: var(--focus) 41%; } }
+  @media (max-width: 67.99rem) {
+    .controls { bottom: 1.25rem; gap: .7rem; }
+    .cs-text { max-width: 42ch; }
+    .field-content { min-height: 33rem; }
+    .photos::after { background: linear-gradient(90deg, #05182ef5, #05182edb 36%, #05182e99 54%, #05182e38 78%), linear-gradient(0deg, #05182e9c, transparent 38%); }
+    .frame:first-child img { object-position: 91% center; }
+  }
+  @media (max-width: 47.99rem) {
+    .field { --photo: clamp(14.6rem, 64vw, 21rem); }
+    .photos { height: calc(var(--photo) + 3.25rem); }
+    .photos::after { background: linear-gradient(0deg, #061a34 1%, rgba(6,26,52,.91) 12%, rgba(6,26,52,.22) 40%, transparent 70%); }
+    .frame:first-child img { object-position: 95% 40%; }
+    .field-content { min-height: 0; padding-top: var(--photo); padding-bottom: 2rem; }
+    .pitch { width: 100%; }
+    h1.cs-title { font-size: clamp(2.3rem, 11.1vw, 4.3rem); margin: 0 0 1rem; line-height: 1.02; }
+    .cs-text { font-size: 1rem; max-width: 52ch; line-height: 1.55; }
+    .controls { left: 0; top: calc(var(--photo) - 3.6rem); right: auto; bottom: auto; gap: .65rem; }
+    .controls button { width: 44px; height: 44px; background: #061a34a6; }
+    .position { gap: .4rem; font-size: .78rem; }
+    .progress { width: 1.9rem; }
+    .hero-actions { margin-top: 1.5rem; column-gap: 1.3rem; }
+    .action { font-size: 1rem; min-height: 3.4rem; }
+    .results-link { font-size: .95rem; }
+  }
+  @media (max-width: 23.99rem) { .position { display: none; } }
+  @media (max-width: 29.99rem) { .hero-actions { justify-content: center; gap: .45rem; } .action { width: 100%; } .field-content { padding-bottom: 1.2rem; } }
+</style>

@@ -10,17 +10,16 @@ import client from "@data/client.json";
 <!-- ============================================ -->
 
 <section id="contact-1388">
-    <div class="cs-container">
+    <div class="shell">
         <div class="cs-content">
-            <span class="cs-topper">CHECK TERRITORY AVAILABILITY</span>
-            <h2 class="cs-title m-0">See Whether We Can Work Together in Your Territory</h2>
+            <h2 class="cs-title m-0">Is your territory available?</h2>
             <p class="cs-text">
-                We work with one restoration company per service territory. Share your ZIP code and goals, and we’ll confirm availability and explain the next step.
+                We reserve each agreed service territory for one restoration company. Tell us which towns you cover and what work you want to book.
             </p>
             <ul class="cs-ul">
                 <li class="cs-li">
                     <picture class="cs-icon-wrapper">
-                        <Icon name="phone-76" class="cs-icon" width="40" height="40" aria-hidden="true"/>
+                        <Icon name="phone-76" class="cs-icon" width="22" height="22" aria-hidden="true"/>
                     </picture>
                     <div class="cs-flex-group">
                         <span class="cs-header">Phone</span>
@@ -29,7 +28,7 @@ import client from "@data/client.json";
                 </li>
                 <li class="cs-li">
                     <picture class="cs-icon-wrapper">
-                        <Icon name="mail-76" class="cs-icon" width="40" height="40" aria-hidden="true"/>
+                        <Icon name="mail-76" class="cs-icon" width="22" height="22" aria-hidden="true"/>
                     </picture>
                     <div class="cs-flex-group">
                         <span class="cs-header">Email</span>
@@ -38,7 +37,7 @@ import client from "@data/client.json";
                 </li>
                 <li class="cs-li">
                     <picture class="cs-icon-wrapper">
-                        <Icon name="pin-76" class="cs-icon" width="40" height="40" aria-hidden="true"/>
+                        <Icon name="pin-76" class="cs-icon" width="22" height="22" aria-hidden="true"/>
                     </picture>
                     <div class="cs-flex-group">
                         <span class="cs-header">Address</span>
@@ -55,7 +54,7 @@ import client from "@data/client.json";
                     <input name="bot-field" tabindex="-1" autocomplete="off">
                 </label>
             </p>
-            <h3 class="cs-h3">Request a Territory Check</h3>
+            <h3 class="cs-h3">Tell us where you work</h3>
             <label class="cs-label">
                 Name
                 <Input class="cs-input" required type="text" id="name-1388" name="name" autocomplete="name" placeholder="Name" />
@@ -77,305 +76,9 @@ import client from "@data/client.json";
                 Service area and goals
                 <textarea class="cs-input cs-textarea" required name="Message" id="message-1388" placeholder="Which cities do you serve, and what would you like to improve?"></textarea>
             </label>
-            <p>Include a valid phone number to enable sending. We will review your territory and contact you about availability and next steps.</p>
-            <Button class="cs-button-solid cs-submit" type="submit">Request Territory Check</Button>
+            <p>Enter a valid phone number to send your request. We’ll follow up about availability in your area.</p>
+            <Button class="cs-button-solid cs-submit" type="submit">Check my territory</Button>
             <p data-form-status role="status" aria-live="polite"></p>
         </form>
     </div>
   </section>
-
-<style lang="less">
-  /*-- -------------------------- -->
-<---          Contact           -->
-<--- -------------------------- -*/
-
-/* Mobile - 360px */
-@media only screen and (min-width: 0rem) {
-    #contact-1388 {
-        padding: var(--sectionPadding);
-        background-color: var(--surfaceMuted);
-        position: relative;
-        z-index: 1;
-
-        .cs-container {
-            width: 100%;
-            /* changes to 1280px at tablet */
-            max-width: (584/16rem);
-            margin: auto;
-            display: flex;
-            justify-content: center;
-            align-items: stretch;
-            flex-direction: column;
-            column-gap: auto;
-            /* 48px - 64px */
-            gap: clamp(2rem, 3vw, 3rem);
-            position: relative;
-        }
-
-        .cs-content {
-            /* set text align to left if content needs to be left aligned */
-            text-align: left;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            /* centers content horizontally, set to flex-start to left align */
-            align-items: flex-start;
-        }
-
-        .cs-title {
-            max-width: 23ch;
-        }
-
-        .cs-text {
-            margin-bottom: (16/16rem);
-            &:last-of-type {
-                margin-bottom: (32/16rem);
-            }
-        }
-
-        .cs-ul {
-            text-align: left;
-            width: 100%;
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: (24/16rem);
-            position: relative;
-        }
-
-        .cs-li {
-            list-style: none;
-            width: 100%;
-            box-sizing: border-box;
-            display: flex;
-            justify-content: flex-start;
-            align-items: flex-start;
-            gap: (20/16rem);
-
-            &:hover {
-                .cs-icon-wrapper {
-                    transform: scale(1.1);
-                }
-            }
-        }
-
-        .cs-flex-group {
-            /* allows flex children to shrink below their content width */
-            min-width: 0;
-        }
-
-        .cs-header {
-            font-size: (20/16rem);
-            font-weight: 700;
-            line-height: 1.2em;
-            margin-bottom: (12/16rem);
-            color: var(--headerColor);
-            display: block;
-        }
-
-        .cs-link {
-            font-size: .85rem;
-            line-height: 1.5em;
-            text-decoration: none;
-            color: #767676;
-            display: block;
-            position: relative;
-            overflow-wrap: anywhere;
-
-            &:hover {
-                text-decoration: underline;
-            }
-        }
-
-        .cs-icon-wrapper {
-            width: (56/16rem);
-            height: (56/16rem);
-            margin: 0;
-            border-radius: (16/16rem);
-            background-color: rgba(10, 102, 194, 0.1);
-            border: 1px solid rgba(10, 102, 194, 0.15);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            /* prevents flexbox from squishing it */
-            flex: none;
-            transition: transform 0.3s;
-        }
-
-        .cs-icon {
-            width: (24/16rem);
-            height: auto;
-            display: block;
-        }
-
-        .cs-form {
-            width: 100%;
-            max-width: (630/16rem);
-            /* 24px - 48px top and bottom */
-            /* 16px - 48px left and right */
-            padding: clamp(1.5rem, 5.18vw, 3rem) clamp(1rem, 4vw, 3rem);
-            /* prevents flexbox from affecting height and width */
-            box-sizing: border-box;
-            background-color: #fff;
-            border: 1px solid var(--borderColor);
-            border-radius: var(--radiusM);
-            box-shadow: var(--shadowM);
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: (12/16rem);
-        }
-
-        .cs-h3 {
-            /* 20px - 39px */
-            font-size: clamp(1.25rem, 3vw, 2.4375rem);
-            line-height: 1.2em;
-            font-weight: 700;
-            margin: 0 0 (4/16rem) 0;
-            color: var(--headerColor);
-        }
-
-        .cs-label {
-            /* 14px - 16px */
-            font-size: clamp(0.875rem, 1.5vw, 1rem);
-            width: 100%;
-            color: var(--headerColor);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: flex-start;
-            gap: (4/16rem);
-        }
-
-        .cs-input {
-            font-size: (16/16rem);
-            width: 100%;
-            height: (54/16rem);
-            padding: 0;
-            padding-left: (20/16rem);
-            color: var(--headerColor);
-            background-color: var(--surfaceMuted);
-            border-radius: (10/16rem);
-            border: 1px solid var(--borderColor);
-            /* prevents padding from adding to height and width */
-            box-sizing: border-box;
-            transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
-            &::placeholder {
-                color: #8b94a3;
-                opacity: 1;
-            }
-            &:focus {
-                outline: none;
-                background-color: #fff;
-                border-color: var(--primary);
-                box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.15);
-            }
-        }
-
-        .cs-textarea {
-            min-height: (120/16rem);
-            padding-top: (24/16rem);
-            margin-bottom: (12/16rem);
-            font-family: inherit;
-        }
-
-        .cs-button-solid {
-            font-size: (16/16rem);
-            line-height: (56/16rem);
-            text-decoration: none;
-            font-weight: 700;
-            overflow: hidden;
-            margin: 0;
-            color: #fff;
-            padding: 0 (48/16rem);
-            border-radius: (30/16rem);
-            background-color: var(--primary);
-            display: inline-block;
-            position: relative;
-            z-index: 1;
-            transition: color 0.3s;
-
-            &:before {
-                content: "";
-                position: absolute;
-                display: block;
-                height: 100%;
-                width: 0%;
-                background: #1a1a1a;
-                opacity: 1;
-                top: 0;
-                left: 0;
-                z-index: -1;
-                transition: width 0.3s;
-            }
-
-            &:hover {
-                color: var(--primary);
-                &:before {
-                    width: 100%;
-                }
-            }
-        }
-
-        .cs-submit {
-            width: 100%;
-            min-width: (200/16rem);
-            border: none;
-
-            &:hover {
-                color: #fff;
-                cursor: pointer;
-            }
-        }
-    }
-}
-
-/* Tablet - 768px */
-@media only screen and (min-width: 48rem) {
-    #contact-1388 {
-        .cs-container {
-            max-width: (1280/16rem);
-            flex-direction: row;
-            justify-content: space-between;
-        }
-
-        .cs-content {
-            width: 47%;
-            /* prevents flexbox from squishing it */
-            flex: none;
-        }
-
-        .cs-submit {
-            width: auto;
-        }
-    }
-}
-
-/* Desktop - 1024px */
-@media only screen and (min-width: 64rem) {
-    #contact-1388 {
-        .cs-form {
-            width: 46%;
-            max-width: (578/16rem);
-        }
-
-        .cs-submit {
-            width: auto;
-        }
-    }
-}
-
-/* Large Desktop - 1500px */
-@media only screen and (min-width: 93.75rem) {
-    #contact-1388 {
-        .cs-graphic {
-            display: block;
-        }
-    }
-}
-          
-</style>

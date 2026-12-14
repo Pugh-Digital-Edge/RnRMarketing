@@ -1,6 +1,6 @@
 ---
 title: "Local Services Ads for Restoration Companies: How They Work"
-description: "Learn how Local Services Ads work for restoration companies, from eligibility and service areas to lead handling, ranking inputs, and booked-job tracking."
+description: "Learn how Google Local Services Ads work for restoration companies, from eligibility and coverage to checking charges and tracking booked work."
 author: Matt Pugh
 date: 2026-08-31T16:00:00.000Z
 image: src/assets/images/blog/local-services-ads-restoration-companies.webp

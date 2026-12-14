@@ -15,15 +15,14 @@ import ServiceDepth from "@components/ServiceDepth.astro";
 import ServiceHero from "@components/ServiceHero.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 
+import { serviceIntros } from "@data/serviceIntros";
+const intro = serviceIntros["social-media-marketing"];
 ---
 
-<BaseLayout
-  title="Social Media Management for Restoration Companies"
-  description="Social media management for restoration companies that turns project proof, team expertise, and local updates into a consistent trust-building program."
->
+<BaseLayout title={intro.title} description={intro.description}>
 <ServiceSchema
   name="Social Media Management for Restoration Companies"
-  description="Social media management for restoration companies that showcases completed projects, customer testimonials, and professional certifications to build trust with property owners and insurance partners."
+  description={intro.description}
   path="/services/social-media-marketing/"
   serviceType="Social Media Marketing"
 />

@@ -16,15 +16,14 @@ import ServiceDepth from "@components/ServiceDepth.astro";
 import ServiceHero from "@components/ServiceHero.astro";
 
 
+import { serviceIntros } from "@data/serviceIntros";
+const intro = serviceIntros["web-design"];
 ---
 
-<BaseLayout
-  title="Web Design for Restoration Companies"
-  description="Restoration web design built to help urgent visitors find the right service, trust your team, and contact you quickly from any device."
->
+<BaseLayout title={intro.title} description={intro.description}>
 <ServiceSchema
   name="Web Design for Restoration Companies"
-  description="Fast, mobile-first restoration websites built to convert emergency calls, featuring tap-to-call buttons, service area maps, before/after galleries, and certification displays."
+  description={intro.description}
   path="/services/web-design/"
   serviceType="Web Design"
 />

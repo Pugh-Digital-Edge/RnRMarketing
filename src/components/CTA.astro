@@ -1,30 +1,31 @@
 ---
-import { offer } from "@data/offer.js";
+import { offer } from '@data/offer.js';
+import { ArrowUpRight, ArrowRight } from '@lucide/astro';
+import { Image } from 'astro:assets';
+import matt from '@assets/images/matt.webp';
 ---
 <section id="cta-52" aria-labelledby="closing-cta-title">
-  <div class="cs-container">
-    <div class="cs-content">
-      <h2 class="cs-title" id="closing-cta-title">Get a Clearer Plan for More Qualified Restoration Leads</h2>
-      <p class="cs-text">We review your service territory, visibility, and lead opportunities in your free {offer.session}.</p>
-      <p class="cta-territory">{offer.territory}</p>
+  <div class="shell">
+    <div>
+      <h2 id="closing-cta-title">Where could your next restoration job come from?</h2>
+      <p>In a free 30-minute call, Matt will show you how local customers find your company and where to focus your budget first.</p>
+      <p>{offer.territory}</p>
+      <div class="actions">
+        <a href="/schedule/" class="action action--gold">Request a free strategy call <ArrowUpRight size={20} aria-hidden="true" /></a>
+        <a href={offer.checklistPath} class="text-link">Get the AI visibility checklist <ArrowRight size={18} aria-hidden="true" /></a>
+      </div>
     </div>
-    <div class="cta-next-step">
-      <h3>Your next step</h3>
-      <p>30 minutes with Matt. No obligation.</p>
-      <a href="/schedule/" class="cs-button-solid">Request Your Free Session</a>
-      <p>{offer.takeaway}</p>
-      <a href={offer.checklistPath} class="cta-checklist">Get the AI visibility checklist</a>
-    </div>
+    <Image src={matt} width={480} loading="lazy" alt="Matt Pugh, founder" />
   </div>
 </section>
 <style>
-  #cta-52 { background: #071a42; padding: 4rem 1rem; }
-  .cs-container { max-width: 80rem; margin: auto; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); }
-  .cs-title { color: #fff; font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.15; margin: 0 0 1.5rem; max-width: 23ch; }
-  .cs-text, .cta-territory, .cta-next-step p { color: #dce6f4; line-height: 1.7; margin: 0 0 1.25rem; }
-  .cta-next-step { border-top: 1px solid #6680a6; padding-top: 1.5rem; }
-  h3 { color: #fff; font-size: 1.4rem; margin: 0 0 .75rem; }
-  .cs-button-solid { margin-bottom: 1.5rem; }
-  .cta-checklist { display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-decoration: underline; text-underline-offset: .2em; }
-  @media(max-width: 767px) { .cs-container { grid-template-columns: 1fr; } }
+  section { background: var(--primaryDark); }
+  .shell { display: grid; grid-template-columns: 1.6fr 1fr; gap: 4vw; align-items: end; }
+  .shell > div { padding-block: var(--space); }
+  h2 { color: #fff; font-size: var(--headerFontSize); margin-bottom: 1.4rem; line-height: 1.06; }
+  p { color: #dce8f6; margin: .8rem 0; font-size: var(--bodyFontSize); max-width: 62ch; }
+  img { justify-self: center; width: 100%; max-width: 27rem; height: auto; }
+  .actions { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+  .text-link { color: white; }
+  @media(max-width: 50rem) { .shell { grid-template-columns: 1fr; } img { display: none; } }
 </style>

@@ -1,261 +1,70 @@
 ---
-import client from "@data/client.json";
-import navData from "@data/navData.json";
-import { getCurrentYear } from "@libs/utils"
-import logo from "@assets/images/svg/rr-marketing-logo.svg"
-import { Image } from 'astro:assets';
-import { Icon } from "astro-icon/components";
-const currentYear = getCurrentYear()
+import client from '@data/client.json';
+import { getCurrentYear } from '@libs/utils';
+import { Icon } from 'astro-icon/components';
+import { ArrowUpRight } from '@lucide/astro';
+
+const links = [
+  { group: "Company", pages: [["About us", "/about/"], ["Industries", "/industries/"], ["Case studies", "/case-studies/"], ["Contact", "/contact/"]] },
+  { group: "Services", pages: [["All services", "/services/"], ["Restoration SEO", "/services/seo/"], ["PPC & LSA", "/services/ppc/"], ["Web design", "/services/web-design/"], ["Lead tracking", "/services/lead-tracking/"]] },
+  { group: "Resources", pages: [["Articles", "/resources/"], ["Website audit", "/website-audit/"], ["AI visibility checklist", "/resources/ai-visibility-checklist/"]] },
+];
 ---
-
-<!-- ============================================ -->
-<!--                  Footer                      -->
-<!-- ============================================ -->
-
 <footer id="footer-1390">
-  <div class="cs-container">
-      <div class="cs-top">
-          <a aria-label="go back to home" class="cs-logo" href="/">
-                <Image
-                src={logo}
-                alt="Remediation & Restoration Marketing logo"
-                width="209" 
-                height="40"
-                aria-hidden="true"
-                />
-          </a>
-          <ul class="cs-ul">
-              <li class="cs-li">
-                  <a href="/" class="cs-link">Home</a>
-              </li>
-              <li class="cs-li">
-                  <a href="/about/" class="cs-link">About</a>
-              </li>
-              <li class="cs-li">
-                  <a href="/services/" class="cs-link">Services</a>
-              </li>
-              <li class="cs-li">
-                  <a href="/resources/" class="cs-link">Resources</a>
-              </li>
-              <li class="cs-li">
-                  <a href="/website-audit/" class="cs-link">Website Audit</a>
-              </li>
-              <li class="cs-li">
-                  <a href="/contact/" class="cs-link">Contact</a>
-              </li>
-          </ul>
+  <div class="shell">
+    <div class="directory">
+      <div class="company">
+        <a href="/" class="footer-brand" aria-label={`${client.name} home`}><img src="/assets/favicons/favicon.svg" alt="" width="80" height="80" loading="lazy" /><span>Remediation &amp;<br /> Restoration Marketing</span></a>
+        <a href={`tel:${client.phoneForTel}`}>{client.phoneFormatted}</a>
+        <span>Monday–Friday, 9 am–10 pm ET</span>
+        <a href={`mailto:${client.email}`}>{client.email}</a>
+        <a href={client.address.mapLink}>{client.address.lineOne} {client.address.lineTwo}<br />{client.address.city}, {client.address.state} {client.address.zip}</a>
       </div>
-      <div class="cs-bottom">
-          <!--Social-->
-          <ul class="cs-social">
-              <li class="cs-social-li">
-                  <a href="https://www.facebook.com/remediationrestorationmarketing" class="cs-social-link" aria-label="facebook" target="_blank" rel="noopener">
-                    <Icon name="facebook-ba" class="cs-social-icon cs-default" width="12" height="12" aria-hidden="true" />
-                  </a>
-              </li>
-              <li class="cs-social-li">
-                  <a href="https://www.instagram.com/randr.marketing/" class="cs-social-link" aria-label="instagram" target="_blank" rel="noopener">
-                        <Icon name="instagram-ba" class="cs-social-icon cs-default" width="12" height="12" aria-hidden="true" />
-                  </a>
-              </li>
-              <li class="cs-social-li">
-                  <a href="https://www.youtube.com/@RandR_Marketing" class="cs-social-link" aria-label="youtube" target="_blank" rel="noopener">
-                        <Icon name="youtube-ba" class="cs-social-icon cs-default" width="12" height="12" aria-hidden="true" />
-                  </a>
-              </li>
-          </ul>
-          <span class="cs-copyright">
-              © Copyright {currentYear} - <a href="/" class="cs-copyright-link">Remediation & Restoration Marketing</a>
-          </span>
-          
-          <div class="cs-flex">
-              <a href="/privacy/" class="cs-copyright-link">Privacy Policy</a>
-              <span class="cs-separater">|</span>
-              <a href="/tos/" class="cs-copyright-link">Terms of Use</a>
-          </div>
+      {links.map(({group, pages}) => (
+        <nav aria-label={`Footer ${group}`}>
+          <strong>{group}</strong>
+          {pages.map(([label, href]) => <a href={href}>{label}</a>)}
+          {group === 'Resources' && <a class="text-link" href="/schedule/">Free strategy call <ArrowUpRight size={16} aria-hidden="true" /></a>}
+        </nav>
+      ))}
+    </div>
+    <div class="bottom">
+      <span>© {getCurrentYear()} {client.name}</span>
+      <a href="/privacy/">Privacy Policy</a>
+      <a href="/tos/">Terms of Use</a>
+      <div class="social">
+        <a href="https://www.facebook.com/remediationrestorationmarketing" aria-label="Facebook"><Icon name="facebook-ba" width="15" height="15" aria-hidden="true" /></a>
+        <a href="https://www.instagram.com/randr.marketing/" aria-label="Instagram"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4.25" />
+            <circle cx="17.4" cy="6.8" r="1.25" fill="currentColor" stroke="none" />
+          </svg></a>
+        <a href="https://www.youtube.com/@RandR_Marketing" aria-label="YouTube"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M12 4.4c-2.3 0-6.4.08-8.1.56a3.1 3.1 0 0 0-2.13 2.2C1.38 8.6 1.3 10.25 1.3 12s.08 3.4.47 4.84a3.1 3.1 0 0 0 2.13 2.2c1.7.48 5.8.56 8.1.56s6.4-.08 8.1-.56a3.1 3.1 0 0 0 2.13-2.2c.39-1.44.47-3.1.47-4.84s-.08-3.4-.47-4.84a3.1 3.1 0 0 0-2.13-2.2C18.4 4.48 14.3 4.4 12 4.4ZM10 8.5v7l6-3.5z" />
+          </svg></a>
       </div>
+    </div>
   </div>
 </footer>
-                              
-
-<style lang="less">
- /*-- -------------------------- -->
-<---          Footer            -->
-<--- -------------------------- -*/
-
-/* Mobile - 360px */
-@media only screen and (min-width: 0rem) {
-    #footer-1390 {
-        padding: var(--sectionPadding);
-        background: linear-gradient(180deg, #0d1526 0%, #0a101d 100%);
-        position: relative;
-        z-index: 1;
-
-        .cs-container {
-            width: 100%;
-            max-width: (1280/16rem);
-            margin: auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .cs-top {
-            width: 100%;
-            margin-bottom: (40/16rem);
-            /* 24px - 64px */
-            padding-bottom: clamp(1.5rem, 5vw, 4rem);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            /* 24px - 40px */
-            gap: clamp(1.25rem, 4vw, 2.5rem);
-        }
-
-        .cs-ul {
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            row-gap: (8/16rem);
-            /* 24px - 36px */
-            column-gap: clamp(1.5rem, 4vw, 2.25rem);
-        }
-
-        .cs-li {
-            list-style: none;
-        }
-
-        .cs-link {
-            /* 14px - 16px */
-            font-size: clamp(0.875rem, 1.5vw, 1rem);
-            line-height: 1.5em;
-            text-decoration: none;
-            margin: 0;
-            color: rgba(255, 255, 255, 0.7);
-            display: block;
-            transition: color 0.3s;
-
-            &:hover {
-                color: var(--primaryLight);
-            }
-        }
-
-        .cs-logo {
-            width: 100%;
-            max-width: (209/16rem);
-            height: auto;
-            display: block;
-        }
-
-        .cs-logo-img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .cs-bottom {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: (16/16rem);
-        }
-
-        .cs-social {
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: (8/16rem);
-        }
-
-        .cs-social-li {
-            list-style: none;
-        }
-
-        .cs-social-link {
-            width: (36/16rem);
-            height: (36/16rem);
-            background-color: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: (10/16rem);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: background-color 0.3s, transform 0.3s;
-            &:hover {
-                background-color: var(--primary);
-                transform: translateY(-2px);
-
-                .cs-social-icon {
-                    filter: grayscale(1) brightness(1000%);
-                    opacity: 1;
-                }
-            }
-        }
-
-        .cs-social-icon {
-            width: (12/16rem);
-            height: auto;
-            display: block;
-            opacity: 0.6;
-            transition: opacity 0.3s;
-        }
-
-        .cs-copyright {
-            font-size: (15/16rem);
-            color: rgba(255, 255, 255, 0.55);
-            line-height: 1.5em;
-            margin: 0;
-            display: block;
-        }
-
-        .cs-copyright-link,
-        .cs-separater {
-            font-size: (15/16rem);
-            text-decoration: none;
-            color: rgba(255, 255, 255, 0.55);
-            transition: color 0.3s;
-
-            &:hover {
-                color: var(--primaryLight);
-            }
-        }
-
-        .cs-separater {
-            margin: 0 (16/16rem);
-            display: inline-block;
-        }
-    }
-}
-
-/* Tablet - 768px */
-@media only screen and (min-width: 48rem) {
-    #footer-1390 {
-        .cs-top {
-            align-items: flex-start;
-        }
-
-        .cs-bottom {
-            flex-direction: row;
-            justify-content: center;
-        }
-
-        .cs-flex {
-            margin: 0 auto;
-        }
-
-        .cs-social {
-            /* sends it to the right in the 3rd position */
-            order: 3;
-        }
-    }
-}
-                                
+<style>
+  footer { background: white; border-top: 1px solid var(--borderColor); }
+  .directory { display: grid; grid-template-columns: 1.7fr .7fr .8fr 1fr; gap: 4%; padding-block: clamp(3rem, 5vw, 5rem); }
+  .company, nav { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .company .footer-brand { display: flex; align-items: center; gap: .45rem; margin: -.65rem 0 .5rem -1rem; color: var(--primaryDark); font-size: 1.05rem; font-weight: 800; line-height: 1.1; letter-spacing: -.035em; }
+  .footer-brand img { display: block; width: 4.6rem; height: 4.6rem; margin-right: -.9rem; flex: none; }
+  .company { font-size: .9rem; }
+  strong { color: var(--headerColor); font-size: 1.08rem; margin-bottom: .8rem; }
+  a { color: var(--bodyTextColor); text-decoration: none; overflow-wrap: anywhere; max-width: 100%; font-size: .96rem; line-height: 1.5; padding-block: .36rem; }
+  a:hover { color: var(--primary); text-decoration: underline; }
+  .company a { font-size: inherit; }
+  .text-link { color: var(--primary); }
+  .bottom, .social { display: flex; flex-wrap: wrap; align-items: center; }
+  .bottom { gap: .65rem 1.6rem; border-top: 1px solid var(--borderColor); padding: 1.4rem 4rem 1.4rem 0; }
+  .bottom, .bottom a { font-size: .84rem; }
+  .bottom span { margin-right: auto; }
+  .social { gap: .5rem; }
+  .social a { color: white; width: 44px; height: 44px; display: grid; place-items: center; background: var(--primaryDark); border-radius: 50%; }
+  .social a:hover { background: var(--primary); }
+  .social a:first-child svg { filter: brightness(0) invert(1); }
+  @media(max-width: 58rem) { .directory { grid-template-columns: 1fr 1fr; gap: 2rem; } .company { grid-column: 1 / -1; } }
+  @media(max-width: 45rem) { .bottom span { width: 100%; } nav:last-child { grid-column: 1 / -1; } .social { width: 100%; } }
 </style>

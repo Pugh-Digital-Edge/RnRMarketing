@@ -16,15 +16,14 @@ import ServiceHero from "@components/ServiceHero.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 
 
+import { serviceIntros } from "@data/serviceIntros";
+const intro = serviceIntros["retargeting"];
 ---
 
-<BaseLayout
- title="Retargeting for Restoration Companies"
- description="Re-engage qualified restoration website visitors with practical retargeting campaigns that keep your company visible while they compare options."
->
+<BaseLayout title={intro.title} description={intro.description}>
 <ServiceSchema
   name="Retargeting for Restoration Companies"
-  description="Retargeting campaigns that keep your restoration company visible to previous website visitors across the web, so you stay top of mind while property owners research and compare contractors."
+  description={intro.description}
   path="/services/retargeting/"
   serviceType="Display Advertising"
 />

@@ -1,0 +1,44 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { caseStudies } from '@data/caseStudies.js';
+---
+<section class="strip" aria-label="Client results from May to July 2026">
+  <div class="shell">
+    {caseStudies.map(study => {
+      const { values: counts, title: label } = study.charts[0];
+      const growth = Math.round((counts[2] / counts[0] - 1) * 100);
+      return (
+        <a href={`/case-studies/${study.slug}/`}>
+          <strong>+{growth}%</strong>
+          <span>{label} <ArrowUpRight size={16} stroke-width={2.3} aria-hidden="true" /><small>{study.market} <span>· May–Jul 2026</span></small></span>
+        </a>
+      );
+    })}
+  </div>
+  <p>May–July 2026</p>
+</section>
+<style>
+  .strip { background: white; border-bottom: 1px solid var(--borderColor); }
+  .shell { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; padding-block: clamp(2.1rem, 3.25vw, 3.4rem); }
+  a { display: flex; align-items: center; justify-content: center; gap: clamp(.75rem, 1.25vw, 1.45rem); text-decoration: none; color: var(--headerColor); font-weight: 690; line-height: 1.25; font-size: clamp(.88rem, 1.12vw, 1.12rem); }
+  a + a { border-left: 1px solid #c7d4e0; }
+  strong { color: var(--primary); font-size: clamp(2.2rem, 3.85vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+  svg { display: inline-block; vertical-align: -.14em; color: var(--primary); transition: transform .2s var(--ui-ease); }
+  a:hover svg { transform: translate(2px, -2px); }
+  small { display: block; color: var(--secondary); font-weight: 510; font-size: clamp(.74rem, .9vw, .87rem); margin-top: .32rem; }
+  a:hover > span { color: var(--primary); text-decoration: underline; }
+  p { display: none; }
+  @media(min-width: 75rem) { a:first-child { justify-content: flex-start; } }
+  @media(max-width: 84rem) { svg { display: none; } }
+  @media(max-width: 74.99rem) {
+    a { flex-direction: column; text-align: center; padding-inline: .6rem; gap: .6rem; align-self: stretch; justify-content: flex-start; }
+    strong { font-size: clamp(2.1rem, 4.8vw, 3.4rem); }
+  }
+  @media(max-width: 47.99rem) {
+    .shell { padding-block: 1.5rem .8rem; width: 96%; }
+    strong { font-size: clamp(1.4rem, 6.6vw, 2.5rem); }
+    a { font-size: clamp(.75rem, 2.95vw, .94rem); text-wrap: balance; gap: .5rem; padding-inline: .32rem; }
+    small { font-size: .73rem; } small span { display: none; }
+    p { display: block; margin: 0; text-align: center; color: var(--secondary); font-size: .75rem; padding-bottom: 1.25rem; }
+  }
+</style>

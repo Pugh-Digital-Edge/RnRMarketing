@@ -1,36 +1,36 @@
 ---
 const startingPoints = [
   {
-    need: 'We need more emergency inquiries.',
+    need: 'We need more emergency calls.',
     service: 'Google Ads & Local Services Ads',
     href: '/services/ppc/',
-    approach: 'Capture people searching for help now. Match the service, territory, budget, and landing page before increasing spend.',
-    measure: 'Qualified calls, cost per qualified lead, and booked jobs.',
-    condition: 'Start when your team can answer and follow up. LSA availability and screening depend on the service and market.',
+    approach: 'Reach property owners looking for a crew now. Match each ad to a service your team can dispatch today.',
+    measure: 'How much each qualified call and booked job costs.',
+    condition: 'We’ll check which local ad options are available for your service and market.',
   },
   {
-    need: 'Local customers cannot find us.',
+    need: 'Local customers can’t find us.',
     service: 'Restoration SEO',
     href: '/services/seo/',
-    approach: 'Review indexing, service pages, Google Business Profile, and local trust signals to find the missing path from search to your business.',
-    measure: 'Relevant search visibility, profile actions, and qualified organic inquiries.',
-    condition: 'Plan for sustained work. SEO is not an immediate replacement for paid lead flow.',
+    approach: 'Look at what appears on Google and Maps when customers search for the jobs you want in your towns.',
+    measure: 'Which local searches lead to visits, calls, and estimate requests.',
+    condition: 'We’ll check your listing and the pages customers land on first.',
   },
   {
-    need: 'People visit, but do not contact us.',
+    need: 'People visit our website and leave.',
     service: 'Restoration website design',
     href: '/services/web-design/',
-    approach: 'Make coverage, services, project evidence, and the next action easy to find. Check the mobile call and form journey.',
-    measure: 'Visitor-to-inquiry rate and the quality of calls and forms.',
-    condition: 'Check traffic quality and tracking before deciding that a full rebuild is needed.',
+    approach: 'Check whether a customer can confirm coverage and call or request a visit from a phone.',
+    measure: 'How often a visit becomes a useful call or form submission.',
+    condition: 'Start with your busiest service page and test it on a phone.',
   },
   {
-    need: 'We cannot tell which marketing pays off.',
+    need: 'We can’t tell which marketing pays off.',
     service: 'Lead tracking & reporting',
     href: '/services/lead-tracking/',
-    approach: 'Connect the source of an inquiry with qualification, appointments, sold work, and revenue so decisions follow business results.',
-    measure: 'Qualified, booked, and sold leads; acquisition cost by source.',
-    condition: 'Include feedback from the people answering calls and booking work. A dashboard alone cannot explain lead quality.',
+    approach: 'Match calls to visits, estimates, and sold work. Compare what each source costs with the jobs it brings in.',
+    measure: 'Bookings, revenue, and cost per job by source.',
+    condition: 'Ask your dispatcher which leads were a fit and which ones the crew turned down.',
   },
 ];
 ---
@@ -39,7 +39,7 @@ const startingPoints = [
   <div class="starting-points__inner">
     <div class="starting-points__intro">
       <h2 id="starting-points-title">Start with the problem you need to solve.</h2>
-      <p>The R&amp;R Restoration Growth System connects the channels in one managed program. Use your current bottleneck to help prioritize the work, then review the evidence from your market.</p>
+      <p>Choose the situation that sounds most like yours. See where we’d start and which numbers would tell you whether it’s working.</p>
     </div>
     <ul class="starting-points__list">
       {startingPoints.map((point) => (
@@ -50,13 +50,13 @@ const startingPoints = [
           </div>
           <div class="starting-points__detail">
             <p>{point.approach}</p>
-            <p><strong>Measure:</strong> {point.measure}</p>
+            <p><strong>What to track</strong><br /> {point.measure}</p>
             <p class="starting-points__condition">{point.condition}</p>
           </div>
         </li>
       ))}
     </ul>
-    <p class="starting-points__next">Not sure where the problem starts? <a href="/schedule/">Request a free 30-minute session.</a></p>
+    <p class="starting-points__next">Not sure where the problem starts? <a href="/schedule/">Request a free strategy call.</a></p>
   </div>
 </section>
 

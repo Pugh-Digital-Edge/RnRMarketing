@@ -1,5 +1,34 @@
 import { validateDeliveryConfig } from './delivery.mjs';
 import { APPROVED_SCAN_BUDGET, APPROVED_REPORT_MAX_METERED_COST_MICROS, HTML_SCAN_MAX_METERED_COST_MICROS } from './budget-policy.mjs';
+import { PUBLIC_AUDIT_RELEASE } from './release-policy.mjs';
+
+const credential = value => typeof value === 'string' && value.length > 0 && value.length <= 4096 && !/[\s\x00-\x1f\x7f]/.test(value);
+
+// The same parser runs before staging and at runtime. pg merges URL parameters
+// over explicit options, so pass only the endpoint and credentials to pg.
+export function auditDatabaseSettings(value) {
+  try {
+    if (!credential(value)) throw new Error();
+    const connection = new URL(value);
+    if (!['postgres:', 'postgresql:'].includes(connection.protocol) ||
+        !connection.hostname || connection.hostname.includes('%') || connection.hash ||
+        connection.port === '0' || !/^\/[^/]+$/.test(connection.pathname)) throw new Error();
+    for (const part of [connection.username, connection.password, connection.pathname]) {
+      if (/[\x00-\x1f\x7f]/.test(decodeURIComponent(part))) throw new Error();
+    }
+    for (const [name, option] of connection.searchParams) {
+      if (connection.searchParams.getAll(name).length !== 1) throw new Error();
+      if (name === 'sslmode' && ['require', 'verify-full'].includes(option)) continue;
+      if (name === 'channel_binding' && option === 'require') continue;
+      throw new Error();
+    }
+    const enableChannelBinding = connection.searchParams.get('channel_binding') === 'require';
+    connection.search = '';
+    return { connectionString: connection.href, ssl: { rejectUnauthorized: true }, enableChannelBinding };
+  } catch {
+    throw new Error('Invalid AUDIT_DATABASE_URL');
+  }
+}
 
 // Approved ceilings are versioned; credentials and live enablement are not inferred.
 const integer = (env, name, fallback, maximum = Number.MAX_SAFE_INTEGER) => {
@@ -15,8 +44,9 @@ export function loadConfig(env = process.env) {
   if (env.AUDIT_ENABLED !== 'true' || env.AUDIT_LAUNCH_VERIFIED !== 'true') return disabled;
   try {
     const originUrl = new URL(env.AUDIT_ORIGIN);
-    if (originUrl.protocol !== 'https:' || originUrl.username || originUrl.password || originUrl.pathname !== '/' || originUrl.search || originUrl.hash || originUrl.port) throw new Error('Invalid origin');
-    if (!env.AUDIT_DATABASE_URL || !env.AUDIT_TURNSTILE_SECRET || !env.AUDIT_TURNSTILE_SITE_KEY || !env.AUDIT_SIGNING_SECRET || Buffer.byteLength(env.AUDIT_SIGNING_SECRET) < 32) throw new Error('Missing infrastructure');
+    if (originUrl.protocol !== 'https:' || !originUrl.hostname.includes('.') || originUrl.username || originUrl.password || originUrl.pathname !== '/' || originUrl.search || originUrl.hash || originUrl.port) throw new Error('Invalid origin');
+    if (!credential(env.AUDIT_TURNSTILE_SECRET) || !credential(env.AUDIT_TURNSTILE_SITE_KEY) || !credential(env.AUDIT_SIGNING_SECRET) || Buffer.byteLength(env.AUDIT_SIGNING_SECRET) < 32) throw new Error('Missing infrastructure');
+    auditDatabaseSettings(env.AUDIT_DATABASE_URL);
     // PostgreSQL is the only production adapter. In-memory state is test-only.
     const config = {
       enabled: true, reportEnabled: false, mode: 'live', origin: originUrl.origin,
@@ -49,6 +79,14 @@ export function loadConfig(env = process.env) {
   } catch {
     return disabled;
   }
+}
+
+// Keep loadConfig usable for isolated fixture checks. Production always applies
+// both the source-controlled policy and the operator's environment gates.
+export function loadReleaseConfig(env = process.env, policy = PUBLIC_AUDIT_RELEASE) {
+  if (policy.liveScanningAuthorized !== true) return loadConfig({});
+  if (policy.reportDeliveryAuthorized !== true) return loadConfig({ ...env, AUDIT_REPORT_ENABLED: 'false' });
+  return loadConfig(env);
 }
 
 export function publicConfig(config) {

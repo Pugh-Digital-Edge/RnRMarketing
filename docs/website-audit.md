@@ -1,4 +1,22 @@
-# Restoration website audit — local first version
+# Restoration website audit
+
+## Current release, December 14, 2026
+
+The public page opens a fictional water damage report. A visitor can expand
+all checks, print the evidence or save it as a PDF, and book a free strategy
+call. These actions require no audit account, scanner or email provider. The
+disabled scan form stays hidden. The versioned
+[release policy](../netlify/functions/lib/audit/release-policy.mjs) still blocks
+real scans and email delivery independently of environment flags. The
+[worker](../netlify/functions/audit-worker.mjs) remains synchronous and returns
+403 while held.
+
+| Mode | Available | Requirements |
+| --- | --- | --- |
+| Public sample | Fictional example, print or PDF, existing booking link | Current page-only release |
+| Local fixture preview | Real HTML checks on three fictional sites, queue, cache and local outbox | A local build and `npm run audit:preview` |
+| Authorized scan pilot | HTML scan, evidence, print and PDF without collecting a prospect email | Approved hosting, exact hostname, PostgreSQL, Turnstile, signing key, separate private staging and release checks |
+| Optional report delivery | Requested report via Resend and a dedicated HubSpot contact update | Separately authorized credentials, sender, property and workflow review, consent review and pilot send |
 
 The audit is integrated into the existing Astro site at `/website-audit/`, using
 the shared site header/footer. It is linked from the desktop/mobile navigation,
@@ -21,6 +39,10 @@ is changed.
 - Optional full report email and HubSpot contact handoff adapters. The entire
   report is included in the email, including evidence and limits. A provider
   acceptance is described as accepted for delivery, never confirmed inbox receipt.
+- The browser print dialog includes all checks, pages and limitations, even
+  when collapsed on screen. It omits the intake, form controls, recipient,
+  private access credentials, site navigation and booking action. Choose a local
+  PDF destination to retain a copy without requesting delivery.
 
 Visual mobile layout, actual button visibility, functional form submission, Core
 Web Vitals, business legitimacy, certificate authenticity, rankings and lead
@@ -100,10 +122,12 @@ Workers have signed short-lived invocation tokens and fenced 120-second leases.
 They drain admitted jobs for up to 90 seconds. Each scan is capped at five pages,
 twelve HTTP requests, three redirects per page, 400 KB/page, 1.5 MB total,
 four seconds/request and fifteen seconds total. Unstarted queue admissions expire
-after ten minutes; expired workers fail rather than retry. Later submissions
-can wake remaining admitted work. Dispatch/provider errors never fall back to
-unreserved inline work. An accepted queue entry is not a promise that a scan
-will complete.
+after ten minutes. Expired workers fail. New submissions can wake remaining
+admitted work. Identical submissions share one dispatch. On dispatch failure,
+the store atomically fails only a still-unclaimed job to free the session.
+If a worker already claimed it, the lease remains valid. Failure never releases
+reserved spend, retries the provider or starts an inline scan. A queue receipt
+only confirms admission.
 
 ## Public fetching and personal details
 
@@ -121,8 +145,12 @@ Completed results are cached for 24 hours; control records have bounded capacity
 and at most seven days' retention (expired results can be evicted sooner). Budget
 counters outlive the relevant current accounting period. The cookie is signed,
 Secure, HttpOnly and SameSite=Strict. Report reads require a signed capability.
-Email links carry the capability in a fragment which is removed in the document
-head before analytics; capabilities expire and should not be logged or shared.
+The browser sends only the homepage origin, leaving out pasted paths, query
+strings and fragments. The API rejects email addresses and links entered in the
+service or area fields. Email links carry the capability in a fragment. The
+page strips it before analytics at initial load and on same-tab navigation.
+The CRM contact context excludes that fragment. Capabilities expire and should
+never be logged or shared.
 
 Email details go directly to the configured email and CRM adapters only after
 the visitor explicitly requests the report. Only a contact is created/updated;
@@ -161,8 +189,9 @@ site credential and has not been treated as one. No persistent key was created.
    `rnr_audit_...` properties for report context and affirmative marketing request,
    and verify no portal workflow/deal/enrollment side effects. Confirm request
    consent, transactional wording and delivery using an authorized test recipient.
-6. Only after those checks set `AUDIT_LAUNCH_VERIFIED=true` and `AUDIT_ENABLED=true`.
-   Email additionally needs its own two enable/verified flags. Remove pilot
+6. Use the [release sequence](website-audit-setup.md#release-sequence) to
+   review the source policy, worker configuration and environment flags together.
+   Separate approval is required for scanning and for report delivery. Remove pilot
    noindex/sitemap exclusion and review promotional wording only in a separately
    reviewed launch change. Navigation and Resources links already expose the
    safely disabled page and its sample report in the local source. No deployment
@@ -202,7 +231,7 @@ checks above; email/HubSpot additionally requires its separate provider and
 consent setup. Do not enable a paid provider or create credentials as part of
 source integration. No production deployment or configuration change occurred.
 
-## Verification recorded for this build
+## Historical verification, November 5, 2026
 
 On 2026-11-05, `ASTRO_TELEMETRY_DISABLED=1 npm run validate` passed: Astro check
 had zero errors, all 175 tests passed, and the static build completed. Existing
@@ -225,3 +254,21 @@ Provider references: [Netlify background functions](https://docs.netlify.com/bui
 [Turnstile server validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/),
 [HubSpot contacts](https://developers.hubspot.com/docs/api-reference/2026-03/crm/objects/contacts/guide),
 [Resend idempotency](https://resend.com/docs/dashboard/emails/idempotency-keys).
+
+## Local verification, December 14, 2026
+
+The focused audit suite ran 189 tests on Windows. 187 passed. Two conditional
+tests skipped the disposable PostgreSQL harness and POSIX-only storage behavior.
+The new workflow test connects signed dispatch, fixture scanning, report
+retrieval, mocked bot checks, mocked CRM and email acceptance, duplicate
+suppression and reopening a private link. Real providers were never contacted.
+
+Chromium and WebKit each exercised the page, sample, intake and two report
+states at ten widths from 320 to 1440 pixels. The actual local fixture scanner
+returned 100, 52 and an unscored result. Pause/resume, outbox, cache, quota,
+expired private links and simulated ambiguous delivery passed. Chromium axe
+checks on mobile and desktop found no violations in the exercised states.
+Two three-page PDF exports contained all evidence and limitations with no
+recipient address or private capability. These checks used blocked external
+traffic. Existing hosting, live provider configuration and production parity
+still require separate verification.

@@ -1,6 +1,6 @@
 ---
-title: "Fire Damage Restoration Marketing: A Practical Growth Guide"
-description: "Build a fire damage restoration marketing system connecting paid search, local SEO, call quality, and booked-job tracking without wasting territory or budget."
+title: "A 90-Day Plan for Fire Damage Restoration Marketing"
+description: "Plan 90 days of fire restoration marketing. Match ads to local demand, improve your service pages, and track board-up and smoke cleanup calls through booking."
 author: Matt Pugh
 date: 2026-07-28T18:00:00.000Z
 updated: 2026-08-10T18:00:00.000Z
@@ -102,7 +102,7 @@ For example, a restoration company might maintain:
 
 Google's SEO guidance emphasizes helpful, reliable, people-first content and writing with the reader's likely search language in mind. That is a stronger foundation than mechanically inserting every keyword variation. See the [Google Search SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide).
 
-Our [restoration SEO service](/services/seo/) combines local search work with service content and technical improvements rather than treating rankings as a standalone deliverable.
+Our [restoration SEO service](/services/seo/) connects local searches to the pages where people can find a crew, check coverage, and call.
 
 ## Make the Website Qualify and Route Leads
 
@@ -187,7 +187,7 @@ Separate fire intent in paid search, add negative keywords from real search term
 
 Standardize qualified-lead and booked-job stages. Connect offline outcomes where the technology and consent process support it. Review performance by query, territory, time, and lead disposition. Shift budget only after call quality and downstream outcomes are visible.
 
-This sequence does not guarantee rankings, lead volume, or revenue. It creates a system in which the restoration company can see what is happening and make better-informed changes.
+At the end of 90 days, compare the jobs you wanted with the jobs you booked. Start the next quarter with the service areas and campaigns that earned those calls.
 
 ## The Bottom Line
 

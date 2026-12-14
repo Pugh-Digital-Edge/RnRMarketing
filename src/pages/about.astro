@@ -1,27 +1,19 @@
 ---
+import SiteBreadcrumbs from "@components/SiteBreadcrumbs.astro";
 import BaseLayout from "src/layouts/BaseLayout.astro";
+import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 import CTA from "@components/CTA.astro";
-import Landing from "@components/Landing.astro";
 import FAQ from "@components/FAQ.astro";
 import Articles from "@components/Articles.astro";
 
-// Import normal images
-import aboutImage from "@assets/images/about.webp";
-import aboutMobileImage from "@assets/images/about-m.webp";
-import about1Image from "@assets/images/about-1.webp";
-import about1MobileImage from "@assets/images/about-1-m.webp";
-import quoteIcon from "@assets/images/svg/quote-white.svg";
-
-// Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
-import {getOptimizedImage} from "@libs/utils"
-import landingImage from "@assets/images/landing/poconos.jpg" // <-- THE PATH TO THE ASSET YOU WANT TO PRELOAD - The asset must live in src
-const optimizedImage = await getOptimizedImage(landingImage)
+import { Image } from 'astro:assets';
+import matt from '@assets/images/about-1.webp';
+import { ArrowUpRight } from '@lucide/astro';
 ---
 
 <BaseLayout
   title="About Our Restoration Marketing Agency"
-  description="Learn how we help restoration companies generate more emergency leads. With deep industry expertise and proven marketing strategies, we've helped water damage, fire restoration, and mold remediation companies scale their businesses."
-  preloadedImage={optimizedImage}
+  description="Meet Matt Pugh and learn how R&R helps restoration companies reach property owners, track calls, and book work in the areas their crews serve."
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify({
     "@context": "https://schema.org",
@@ -42,418 +34,38 @@ const optimizedImage = await getOptimizedImage(landingImage)
       "Mold Remediation Marketing"
     ]
   })} />
-  <!-- ============================================ -->
-  <!--                    LANDING                   -->
-  <!-- ============================================ -->
-
-  <Landing 
-    title="About Us"
-    image={optimizedImage}
-  />
-
-  <!-- ============================================ -->
-<!--                 Side By Side                 -->
-<!-- ============================================ -->
-
-<section id="sbs-1014">
-  <div class="cs-container">
-      <!-- Left Image Section -->
-      <div class="cs-image-group">
-          <picture class="cs-picture cs-picture1">
-              <source media="(max-width: 600px)" srcset={aboutMobileImage.src} />
-              <source media="(min-width: 601px)" srcset={aboutImage.src} />
-              <img loading="lazy" decoding="async" src={aboutImage.src} alt="Restoration Marketing Team" width="522" height="581" aria-hidden="true">
-          </picture>
-          <picture class="cs-picture cs-picture2">
-              <source media="(max-width: 600px)" srcset={about1MobileImage.src} />
-              <source media="(min-width: 601px)" srcset={about1Image.src} />
-              <img loading="lazy" decoding="async" src={about1Image.src} alt="Restoration Marketing Strategy" width="414" height="400" aria-hidden="true">
-          </picture>
-      </div>
-      <!-- Right Content Section-->
-      <div class="cs-content">
-          <span class="cs-topper">About Us</span>
-          <h1 class="cs-title">Restoration Marketing Experts</h1>
+  <section class="shell" id="sbs-1014">
+    <figure id="matt-pugh">
+      <Image src={matt} width={680} widths={[380, 520, 680]} sizes="(max-width: 760px) 90vw, 40vw" alt="Matt Pugh" loading="eager" fetchpriority="high" />
+      <figcaption>Matt Pugh <span>Founder</span></figcaption>
+    </figure>
+    <div>
+      <SiteBreadcrumbs />
+      <h1 class="cs-title">Meet Matt Pugh, founder of R&amp;R Marketing</h1>
           <p class="cs-text">
-              We specialize in digital marketing solutions designed specifically for restoration and remediation companies. Our expertise helps you capture emergency calls, build insurance partnerships, and grow your restoration business.
+              Your first conversation is with Matt Pugh, our founder. He’ll ask where your crews can respond, which jobs you want, and what happened to the last few leads you paid for.
           </p>
           <p class="cs-text">
-              From emergency PPC campaigns to long-term SEO, we help restoration companies become easier to find in the markets they serve. We choose the channels that fit your goals, track which ones produce qualified jobs, and adjust the plan based on real results.
+              Our team manages your website, local search, and advertising together. When you tell us a call turned into a job, we can trace it back to the marketing that brought it in and see where to focus next.
           </p>
-          <div class="cs-quote" id="matt-pugh">
-              <span class="cs-quote-text">
-                  We understand that in restoration, every emergency call matters. Our marketing strategies ensure you're found first when property owners need immediate help.
-              </span>
-              <span class="cs-name">Matt Pugh</span>
-              <span class="cs-job">Restoration Marketing Specialist</span>
-              <img class="cs-quote-icon" loading="lazy" decoding="async" src={quoteIcon.src} alt="quote" width="70" height="35">
-          </div>
-      </div>
-  </div>
- </section>
-
+          <a href="/schedule/" class="action">Request a call with Matt <ArrowUpRight size={18} aria-hidden="true" /></a>
+    </div>
+  </section>
+  <CaseStudyTeaser compact />
   <Articles />
   <FAQ />
   <CTA />
 </BaseLayout>
 
-<style lang="less">
-  /* PAGE-SPECIFIC STYLES FOR THE ABOUT PAGE */
 
-  /*-- -------------------------- -->
-<---       Side By Side         -->
-<--- -------------------------- -*/
-
-  /* Mobile - 360px */
-  @media only screen and (min-width: 0em) {
-    #sbs {
-      padding: var(--sectionPadding);
-
-      .cs-container {
-        width: 100%;
-        max-width: (1280/16rem);
-        margin: auto;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        row-gap: (40/16rem);
-      }
-
-      .cs-left {
-        /* scaling the font size with the view width */
-        font-size: ~"min(2.31vw, .7em)";
-        /* using ems so we can use font size to scale the whole section */
-        width: (631/16em);
-        height: (636/16em);
-        position: relative;
-      }
-
-      .cs-picture {
-        border-radius: (24/16em);
-        display: block;
-        position: absolute;
-        /* clips img tag corners */
-        overflow: hidden;
-        img {
-          width: 100%;
-          height: 100%;
-          /* makes image act like a background image */
-          object-fit: cover;
-          position: absolute;
-          top: 0;
-          left: 0;
-        }
-      }
-
-      .cs-picture1 {
-        width: (522/16em);
-        height: (581/16em);
-        top: 0;
-        left: 0;
-      }
-
-      .cs-picture2 {
-        width: (414/16em);
-        height: (400/16em);
-        background-color: #fff;
-        box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 40px;
-        /* 6px - 12px */
-        border: clamp(0.375em, 1.5vw, 0.75em) solid #fff;
-        right: 0;
-        bottom: 0;
-      }
-
-      .cs-right {
-        max-width: (542/16rem);
-        margin: auto;
-      }
-
-      .cs-topper {
-        text-align: left;
-        margin-bottom: (4/16rem);
-      }
-
-      .cs-title {
-        text-align: left;
-        max-width: (800/16rem);
-      }
-
-      .cs-text {
-        text-align: left;
-        max-width: (750/16rem);
-        margin-bottom: (16/16rem);
-        color: var(--bodyTextColor);
-
-        &:last-of-type {
-          margin-bottom: (32/16rem);
-        }
-      }
-
-      .cs-flex-group {
-        /* 16px - 32px */
-        padding: clamp(1rem, 3vw, 2rem);
-        background-color: #f7f7f7;
-        border-radius: (16/16rem);
-        position: relative;
-      }
-
-      .cs-flex-p {
-        /* 14px - 16px */
-        font-size: clamp(0.875rem, 1.5vw, 1rem);
-        line-height: 1.5em;
-        margin: 0 0 (16/16rem);
-        color: #353535;
-      }
-
-      .cs-name {
-        font-size: (16/16rem);
-        font-weight: bold;
-        line-height: 1.2em;
-        text-transform: uppercase;
-        margin: 0 0 (4/16rem);
-        color: var(--headerColor);
-        display: block;
-      }
-
-      .cs-job {
-        font-size: (14/16rem);
-        line-height: 1.5em;
-        color: #353535;
-        display: block;
-      }
-
-      .cs-quote-icon {
-        /* 60px - 136px */
-        width: clamp(3.75rem, 10vw, 8.5rem);
-        height: auto;
-        position: absolute;
-        /* 16px - 32px */
-        right: clamp(1rem, 4vw, 2rem);
-        bottom: (0/16rem);
-      }
-
-      .cs-button-solid {
-        margin-top: (32/16rem);
-      }
-    }
-  }
-
-  /* Desktop - 1024px */
-  @media only screen and (min-width: 64em) {
-    #sbs {
-      .cs-container {
-        flex-flow: row;
-        justify-content: space-between;
-        gap: (52/16rem);
-      }
-
-      .cs-left {
-        font-size: ~"min(1.2vw, 1em)";
-        flex: none;
-      }
-
-      .cs-right {
-        margin: 0;
-      }
-    }
-  }
-
-  /* Dark Mode */
-  @media only screen and (min-width: 0em) {
-    body.dark-mode {
-      #sbs {
-        .cs-left {
-          &:before,
-          &:after {
-            background: var(--accent);
-          }
-        }
-
-        .cs-picture2 {
-          background-color: var(--dark);
-          /* 6px - 12px */
-          border: clamp(0.375em, 1.5vw, 0.75em) solid var(--dark);
-        }
-
-        .cs-topper {
-          color: var(--primaryLight);
-        }
-
-        .cs-title,
-        .cs-text,
-        .cs-h3,
-        .cs-flex-p,
-        .cs-name {
-          color: var(--bodyTextColorWhite);
-        }
-
-        .cs-flex-group {
-          background-color: var(--accent);
-        }
-
-        .cs-job {
-          color: var(--bodyTextColorWhite);
-          opacity: 0.8;
-        }
-
-        .cs-quote-icon {
-          opacity: 0.2;
-        }
-      }
-    }
-  }
-  /*-- -------------------------- -->
-<---       Side By Side         -->
-<--- -------------------------- -*/
-/* Mobile - 360px */
-@media only screen and (min-width: 0rem) {
-  #sbs-1014 {
-      padding: var(--sectionPadding);
-      background-color: #f7f7f7;
-  }
-
-      #sbs-1014 .cs-container {
-          width: 100%;
-          max-width: 80rem;
-          margin: auto;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          /* 48px - 64px */
-          gap: clamp(3rem, 6vw, 4rem);
-      }
-
-      #sbs-1014 .cs-content {
-          /* set text align to left if content needs to be left aligned */
-          text-align: left;
-          width: 100%;
-          max-width: 33.875rem;
-          display: flex;
-          flex-direction: column;
-          /* centers content horizontally, set to flex-start to left align */
-          align-items: flex-start;
-      }
-
-      #sbs-1014 .cs-text {
-          font-size: var(--bodyFontSize);
-          line-height: 1.5em;
-          text-align: inherit;
-          width: 100%;
-          max-width: 40.625rem;
-          margin: 0;
-          color: var(--bodyTextColor);
-      }
-
-      #sbs-1014 .cs-text {
-          margin-bottom: 1rem;
-      }
-
-          #sbs-1014 .cs-text:last-of-type {
-              margin-bottom: 2rem;
-          }
-
-      #sbs-1014 .cs-quote {
-          margin: 0 0 2rem 0;
-          /* 16px - 32px */
-          padding: clamp(1rem, 3vw, 2rem);
-          background-color: #1a1a1a;
-          position: relative;
-      }
-
-      #sbs-1014 .cs-quote-text {
-          /* 14px - 16px */
-          font-size: clamp(0.875rem, 1.5vw, 1rem);
-          line-height: 1.5em;
-          margin: 0 0 1rem;
-          color: var(--bodyTextColorWhite);
-          display: block;
-      }
-
-      #sbs-1014 .cs-name {
-          font-size: 1rem;
-          line-height: 1.2em;
-          text-transform: uppercase;
-          font-weight: bold;
-          margin: 0 0 0.25rem;
-          color: var(--primary);
-          display: block;
-      }
-
-      #sbs-1014 .cs-job {
-          font-size: 0.875rem;
-          line-height: 1.5em;
-          color: var(--bodyTextColorWhite);
-          display: block;
-      }
-
-      #sbs-1014 .cs-quote-icon {
-          /* 60px - 136px */
-          width: clamp(3.75rem, 10vw, 7rem);
-          height: auto;
-          position: absolute;
-          bottom: 0rem;
-          /* 16px - 32px */
-          right: clamp(1rem, 4vw, 2rem);
-      }
-
-      #sbs-1014 .cs-image-group {
-          /* scaling the font size with the view width */
-          font-size: min(2.31vw, .7em);
-          /* using ems so we can use font size to scale the whole section */
-          width: 39.4375em;
-          height: 39.75em;
-          position: relative;
-      }
-
-      #sbs-1014 .cs-picture {
-          position: absolute;
-          display: block;
-      }
-
-          #sbs-1014 .cs-picture img {
-              position: absolute;
-              top: 0;
-              left: 0;
-              height: 100%;
-              width: 100%;
-              /* makes image act like a background image */
-              object-fit: cover;
-          }
-
-      #sbs-1014 .cs-picture1 {
-          width: 32.625em;
-          height: 36.3125em;
-          left: 0;
-          top: 0;
-      }
-
-      #sbs-1014 .cs-picture2 {
-          width: 25.875em;
-          height: 25em;
-          background-color: #fff;
-          box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 40px;
-          /* 6px - 12px */
-          border: clamp(0.375em, 1.5vw, 0.75em) solid #fff;
-          right: 0;
-          bottom: 0;
-      }
-}
-/* Desktop - 1024px */
-@media only screen and (min-width: 64rem) {
-  #sbs-1014 .cs-container {
-      flex-flow: row;
-      justify-content: space-between;
-      gap: 3.25rem;
-  }
-
-  #sbs-1014 .cs-image-group {
-      font-size: min(1.2vw, 1em);
-      flex: none;
-  }
-
-  #sbs-1014 .cs-content {
-      margin: 0;
-  }
-}
+<style>
+  section { display: grid; grid-template-columns: 1.2fr .8fr; align-items: center; padding-block: var(--space); gap: 8%; }
+  h1 { font-size: clamp(2.5rem, 5.15vw, 5.4rem); line-height: 1; margin-bottom: 1.8rem; }
+  p { margin-bottom: 1.2rem; }
+  .action { margin-top: .75rem; }
+  #matt-pugh { order: 2; }
+  img { width: 100%; height: auto; max-height: 36rem; object-fit: cover; object-position: center 30%; border-radius: var(--radiusM); }
+  figcaption { font-weight: 680; margin-top: 1rem; }
+  figcaption span { margin-left: .5rem; font-weight: 460; }
+  @media(max-width: 48rem) { section { grid-template-columns: minmax(0,1fr); gap: 2rem; } img { aspect-ratio: 1.2; } }
 </style>

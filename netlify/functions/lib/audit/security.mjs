@@ -20,7 +20,7 @@ export function signToken(secret, purpose, payload) {
 export function verifyToken(secret, purpose, token, now = Date.now()) {
   if (typeof token !== 'string' || token.length > 2048) throw new AuditError('UNAUTHORIZED', 401);
   const [data, signature, extra] = token.split('.');
-  if (extra || !data || !safeEqual(signature, digest(secret, purpose, data))) throw new AuditError('UNAUTHORIZED', 401);
+  if (extra !== undefined || !data || !safeEqual(signature, digest(secret, purpose, data))) throw new AuditError('UNAUTHORIZED', 401);
   let payload;
   try { payload = JSON.parse(Buffer.from(data, 'base64url').toString('utf8')); } catch { throw new AuditError('UNAUTHORIZED', 401); }
   if (!Number.isSafeInteger(payload.exp) || payload.exp <= now) throw new AuditError('UNAUTHORIZED', 401);
@@ -47,7 +47,7 @@ export function requireOrigin(request, config) {
 }
 
 export async function readJson(request, maxBytes = 8192) {
-  if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) throw new AuditError('INVALID_PAYLOAD', 415);
+  if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') throw new AuditError('INVALID_PAYLOAD', 415);
   const length = request.headers.get('content-length');
   if (length && (!/^\d+$/.test(length) || Number(length) > maxBytes)) throw new AuditError('INVALID_PAYLOAD', 413);
   const reader = request.body?.getReader();

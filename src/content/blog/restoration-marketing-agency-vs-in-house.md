@@ -1,6 +1,6 @@
 ---
-title: "Restoration Marketing Agency vs. In-House Manager: A Staffing Worksheet"
-description: "Compare an in-house marketing manager, agency, or hybrid team with a practical restoration marketing workload, ownership, coverage, and cost worksheet."
+title: "Restoration Marketing Agency vs. In-House Manager"
+description: "Compare hiring a marketing manager with using an agency or splitting the work. Use the worksheet to compare costs, workload, and coverage."
 author: Matt Pugh
 date: 2026-11-17T17:00:00.000Z
 image: src/assets/images/blog/restoration-marketing-agency-vs-in-house.png

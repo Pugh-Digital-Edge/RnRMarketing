@@ -15,15 +15,14 @@ import ServiceDepth from "@components/ServiceDepth.astro";
 import ServiceHero from "@components/ServiceHero.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 
+import { serviceIntros } from "@data/serviceIntros";
+const intro = serviceIntros["reputation-management"];
 ---
 
-<BaseLayout
-  title="Restoration Reputation Management"
-  description="Protect and grow your restoration company's online reputation. We automate review collection, monitor mentions, and help you maintain 5-star ratings across Google, Facebook, and industry platforms."
->
+<BaseLayout title={intro.title} description={intro.description}>
 <ServiceSchema
   name="Reputation Management for Restoration Companies"
-  description="Review generation, monitoring, and response management for restoration companies across Google, Facebook, and industry platforms, building the trust property owners and insurance partners look for."
+  description={intro.description}
   path="/services/reputation-management/"
   serviceType="Reputation Management"
 />

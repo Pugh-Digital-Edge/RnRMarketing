@@ -1,380 +1,90 @@
-/* CODESTITCH STYLES, RESET, HEADER/NAVIGATION AND FOOTER */
-
-/*-- -------------------------- -->
-<---        Core Styles         -->
-<--- -------------------------- -*/
-
-/* CodeStitch Root and Helpers */
-@media only screen and (min-width: 0em) {
-  // Website colors
-  :root {
-    --primary: #0a66c2;
-    --primaryLight: #3b8ede;
-    --primaryDark: #00487c;
-    --secondary: #64748b;
-    --secondaryLight: #cbd5e1;
-    --headerColor: #0f172a;
-    --bodyTextColor: #3f4a5f;
-    --bodyTextColorWhite: #FFF;
-
-    /* Modern surface + depth tokens */
-    --surface: #ffffff;
-    --surfaceMuted: #f5f7fa;
-    --borderColor: rgba(15, 23, 42, 0.08);
-    --radiusS: 0.5rem;
-    --radiusM: 1rem;
-    --radiusL: 1.5rem;
-    --shadowS: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08);
-    --shadowM: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.06);
-    --shadowL: 0 25px 50px -12px rgba(15, 23, 42, 0.18);
-    --gradientPrimary: linear-gradient(135deg, var(--primary) 0%, var(--primaryDark) 100%);
-
-    /* 13px - 16px */
-    --topperFontSize: clamp(0.8125rem, 1.6vw, 1rem);
-    /* 31px - 49px */
-    --headerFontSize: clamp(1.9375rem, 3.9vw, 3.0625rem);
-    --bodyFontSize: 1rem;
-
-    /* 60px - 100px top and bottom */
-    --sectionPadding: clamp(3.75rem, 7.82vw, 6.25rem) 1rem;
-  }
-
-  // Text styles - can be replaced using CodeStitch's "Content Flair" Stitches
-  .cs-topper {
-    font-size: var(--topperFontSize);
-    font-weight: 700;
-    line-height: 1.2em;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--primary);
-    display: block;
-  }
-  #my-breadcrumbs li{
-    color: #fff !important;
-  }
-  .cs-title {
-    font-size: var(--headerFontSize);
-    font-weight: 700;
-    line-height: 1.15em;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-    margin: 0 auto (16/16rem);
-    color: var(--headerColor);
-    position: relative;
-  }
-
-  .cs-text {
-    font-size: var(--bodyFontSize);
-    line-height: 1.6em;
-    width: 100%;
-    margin: 0 auto;
-    color: var(--bodyTextColor);
-  }
-
-  // Button - modern sitewide style. The !important flags intentionally
-  // override the many per-component (scoped) button variants so every
-  // .cs-button-solid across the site shares one consistent look.
-  .cs-button-solid {
-    font-size: (16/16rem);
-    font-weight: 700 !important;
-    line-height: (52/16em);
-    text-align: center;
-    text-transform: none !important;
-    text-decoration: none;
-    letter-spacing: 0.01em;
-    width: auto;
-    height: auto;
-    padding: 0 (36/16rem) !important;
-
-    color: #fff !important;
-    background: var(--gradientPrimary) !important;
-    border-radius: (50/16rem) !important;
-    box-shadow: 0 4px 14px rgba(10, 102, 194, 0.35);
-    display: inline-block;
-    position: relative;
-    z-index: 1;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease !important;
-
-    &:hover {
-      color: #fff !important;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(10, 102, 194, 0.45);
-      filter: brightness(1.08);
-    }
-
-    &:active {
-      transform: translateY(0);
-      box-shadow: 0 3px 10px rgba(10, 102, 194, 0.35);
-    }
-
-    /* disable the legacy black "wipe" effect used by per-component styles */
-    &:before {
-      display: none !important;
-    }
-  }
-
-  ::selection {
-    background: var(--primary);
-    color: #fff;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-  }
+:root {
+  --brand: #00487c;
+  --primary: #0b4aa2;
+  --primaryLight: #23c6d5;
+  --primaryDark: #071a42;
+  --accent: #efb43f;
+  --secondary: #53657d;
+  --secondaryLight: #c7d1dc;
+  --headerColor: #091d39;
+  --bodyTextColor: #42516a;
+  --bodyTextColorWhite: #fff;
+  --surface: #fff;
+  --surfaceMuted: #f0f5fa;
+  --borderColor: #d3dfe9;
+  --radiusS: .42rem;
+  --radiusM: .8rem;
+  --radiusL: 1.2rem;
+  --shadowS: 0 .5rem 1.6rem rgba(7,26,66,.065);
+  --shadowM: 0 1rem 2.8rem rgba(7,26,66,.13);
+  --shadowL: 0 1.5rem 4rem rgba(7,26,66,.18);
+  --gradientPrimary: linear-gradient(110deg, var(--primaryDark), var(--primary));
+  --type: Onest, "Segoe UI", Arial, sans-serif;
+  --gutter: clamp(1.25rem, 5.5vw, 6.5rem);
+  --masthead: clamp(4.8rem, 6.2vw, 5.75rem);
+  --measure: 85rem;
+  --space: clamp(3.75rem, 6.8vw, 7.5rem);
+  --sectionPadding: var(--space) var(--gutter);
+  --topperFontSize: .8rem;
+  --headerFontSize: clamp(2.15rem, 3.7vw, 3.75rem);
+  --bodyFontSize: clamp(1rem, 1.14vw, 1.125rem);
+  --ui-ease: cubic-bezier(.16, 1, .3, 1);
+  --ui-control-height: 3.15rem;
+  --ui-focus: 0 0 0 .22rem rgb(11 74 162 / 16%);
 }
-
-/* Fonts and general styles */
-@media only screen and (min-width: 0em) {
-  // Grab your fonts to locally host from https://google-webfonts-helper.herokuapp.com/fonts
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  body,
-  html {
-    font-family: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-    font-size: 100%;
-    margin: 0;
-    padding: 0;
-    color: var(--bodyTextColor);
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  *,
-  *:before,
-  *:after {
-    margin: 0;
-    box-sizing: border-box;
-    padding: 0;
-  }
-
-  body {
-    transition: background-color 0.3s;
-  }
-
-  .container {
-    width: 92%;
-    margin: auto;
-    position: relative;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    margin: 0;
-    color: var(--headerColor);
-    font-family: 'Poppins', Arial, sans-serif !important;
-    letter-spacing: -0.02em;
-  }
-
-  p,
-  li,
-  a {
-    font-size: (16/16rem);
-    line-height: 1.6em;
-    margin: 0;
-  }
-
-  p,
-  li {
-    color: var(--bodyTextColor);
-  }
-
-  a,
-  button {
-    &:hover {
-      cursor: pointer;
-    }
-  }
-
-  // Hidden Screen reader skip nav button
-  .skip {
-    opacity: 0;
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: -1111111;
-  }
+@media(max-width: 47.99rem) { :root { --masthead: 4.35rem; --gutter: clamp(1.1rem, 5vw, 2rem); } }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--masthead) + 1rem); background: white; }
+body { font: 430 1rem/1.6 var(--type); color: var(--bodyTextColor); margin: 0; -webkit-font-smoothing: antialiased; }
+h1,h2,h3,h4,h5,h6 { margin: 0; color: var(--headerColor); font-weight: 770; line-height: 1.1; letter-spacing: -.035em; text-wrap: balance; }
+h1 { font-weight: 820; letter-spacing: -.04em; }
+p, li { line-height: 1.65; }
+p { margin: 0; text-wrap: pretty; }
+strong, b { font-weight: 710; }
+a { color: var(--primary); text-underline-offset: .22em; text-decoration-thickness: .08em; }
+button, summary, select { cursor: pointer; }
+button, input, textarea, select { font: inherit; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--primaryLight); outline-offset: 4px; box-shadow: 0 0 0 3px var(--primaryDark); }
+::selection { background: var(--primary); color: white; }
+.skip { position: fixed; z-index: 15000; left: 1rem; top: 1rem; padding: .8rem 1rem; background: white; transform: translateY(-180%); }
+.skip:focus { transform: none; }
+.shell { width: calc(100% - 2 * var(--gutter)); max-width: var(--measure); margin-inline: auto; }
+.brand img { display: block; width: 112%; max-width: none; height: auto; margin-inline: -6%; }
+.cs-title { font-size: var(--headerFontSize); line-height: 1.08; margin: 0 0 1.2rem; color: var(--headerColor); }
+.cs-text { font-size: var(--bodyFontSize); line-height: 1.7; max-width: 69ch; color: var(--bodyTextColor); }
+.cs-topper { display: block; color: var(--primary); font-size: var(--topperFontSize); font-weight: 720; line-height: 1.35; text-transform: uppercase; letter-spacing: .1em; }
+.action, .cs-button-solid {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  width: fit-content; max-width: 100%; gap: .85rem; padding: 1rem 1.4rem; min-height: 3.45rem;
+  border: 0; border-radius: var(--radiusS); background: var(--primary); color: #fff;
+  text-decoration: none; font-size: 1rem; font-weight: 710; line-height: 1.35; letter-spacing: -.018em;
+  transition: background-color .2s, color .2s;
 }
-
-/* Reset Margins */
-@media only screen and (min-width: 1024px) {
-  body,
-  html {
-    margin: 0;
-    padding: 0;
-  }
+.action:hover, .cs-button-solid:hover { color: white; background: var(--brand); }
+.action:active, .cs-button-solid:active { background: var(--primaryDark); }
+.action--gold, .action--gold:active { color: var(--primaryDark); background: var(--accent); }
+.action--gold:hover { color: var(--primaryDark); background: #ffce69; }
+.action svg, .text-link svg { flex: none; transition: transform .35s var(--ui-ease); }
+.action:hover svg { transform: translate(.12rem,-.12rem); }
+.text-link { display: inline-flex; align-items: center; min-height: 44px; gap: .6rem; font-weight: 680; text-decoration: none; }
+.text-link:hover { text-decoration: underline; }
+.text-link:hover svg { transform: translateX(.24rem); }
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] > *:not(summary) { animation: open-panel .26s var(--ui-ease); }
+@keyframes open-panel { from { opacity: .45; transform: translateY(-.36rem); } }
+input:not([type="checkbox"], [type="radio"]), select, textarea {
+  color: var(--headerColor); background: white; border: 1px solid #acbdce; border-radius: var(--radiusS);
+  min-height: var(--ui-control-height); min-width: 0; max-width: 100%; transition: border-color .2s, box-shadow .2s;
 }
-
-/* Scale full website with the viewport width */
-@media only screen and (min-width: 2000px) {
-  body,
-  html {
-    font-size: 0.85vw;
-  }
-}
-
-/*-- -------------------------- -->
-<---      Dark Mode Toggle      -->
-<--- -------------------------- -*/
-
-/* Mobile - 360px */
-@media only screen and (min-width: 0rem) {
-  body.dark-mode {
-    #dark-mode-toggle {
-      .cs-sun {
-        opacity: 1;
-        transform: translate(-50%, -50%);
-      }
-
-      .cs-moon {
-        opacity: 0;
-        transform: translate(-50%, -150%);
-        fill: #fff;
-      }
-    }
-  }
-
-  #dark-mode-toggle {
-    width: (48/16rem);
-    height: (48/16rem);
-    padding: 0;
-    background: transparent;
-    border: none;
-    display: block;
-    position: absolute;
-    top: (10/16rem);
-    right: (70/16rem);
-    z-index: 1000;
-    overflow: hidden;
-
-    img,
-    svg {
-      width: (20/16rem);
-      height: (20/16rem);
-      //center image inside button
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
-
-    .cs-moon {
-      z-index: 2;
-      // Transition properties
-      transition: transform 0.3s, opacity 0.3s;
-
-      // fill: yellow; --> uncomment to change the color of the moon if needed
-    }
-
-    .cs-sun {
-      opacity: 0;
-      z-index: 1;
-      // Transition property
-      transform: translate(-50%, 100%);
-      transition: transform 0.3s, opacity 0.3s;
-    }
-  }
-}
-
-/* Desktop - 1024px */
-@media only screen and (min-width: 64rem) {
-  #dark-mode-toggle {
-    margin: 0;
-    position: relative;
-    top: auto;
-    right: auto;
-    transform: none;
-
-    &:hover {
-      cursor: pointer;
-    }
-  }
-}
-
-/* Hides the element on all screen sizes */
-.d-none {
-  display: none !important;
-}
-
-/* Displays the element as a block on large screens and above */
-@media (min-width: 992px) {
-  .d-lg-block {
-    display: block !important;
-  }
-}
-
-/* Displays the element as a block on all screen sizes by default */
-.d-block {
-  display: block !important;
-}
-
-/* Hides the element on large screens and above */
-@media (min-width: 992px) {
-  .d-lg-none {
-    display: none !important;
-  }
-}
-
-/* poppins-regular - latin */
-@font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
-  font-family: 'Poppins';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/assets/fonts/poppins-v21-latin-regular.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
-}
-/* poppins-italic - latin */
-@font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
-  font-family: 'Poppins';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/assets/fonts/poppins-v21-latin-italic.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
-}
-/* poppins-700 - latin */
-@font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
-  font-family: 'Poppins';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url('/assets/fonts/poppins-v21-latin-700.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
-}
-
-/* lora-regular - latin */
-@font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
-  font-family: 'Lora';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/assets/fonts/lora-v35-latin-regular.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
-}
-/* lora-italic - latin */
-@font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
-  font-family: 'Lora';
-  font-style: italic;
-  font-display: swap;
-  font-weight: 400;
-  src: url('/assets/fonts/lora-v35-latin-italic.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
-}
-/* lora-700 - latin */
-@font-face {
-  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
-  font-family: 'Lora';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url('/assets/fonts/lora-v35-latin-700.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+input::placeholder, textarea::placeholder { color: #617187; opacity: 1; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary) !important; box-shadow: var(--ui-focus); outline: 2px solid var(--primary); outline-offset: 1px; }
+input:disabled, select:disabled, textarea:disabled { color: var(--secondary); cursor: not-allowed; background: var(--surfaceMuted); }
+[hidden] { display: none !important; }
+.d-none { display: none !important; }
+.d-block { display: block !important; }
+@media (min-width: 992px) { .d-lg-block { display: block !important; } .d-lg-none { display: none !important; } }
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

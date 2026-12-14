@@ -1,7 +1,5 @@
 ---
-import { Breadcrumbs } from "astro-breadcrumbs";
-import "astro-breadcrumbs/breadcrumbs.css";
-import { Icon } from "astro-icon/components";
+import SiteBreadcrumbs from './SiteBreadcrumbs.astro';
 
 type ResponsiveImage = {
   src: string;
@@ -25,188 +23,27 @@ interface Props {
 }
 
 const { title, image, isIndustryByService, isPageHeading = false, compact = false } = Astro.props;
-
-// Get current path segments
-const pathSegments = Astro.url.pathname.split('/').filter(Boolean);
-
-// Function to format breadcrumb text
-const formatBreadcrumbText = (text: string) => {
-  return text
-    .split('-')
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-};
-
-// Only create custom crumbs for service by industry pages
-const customCrumbs = isIndustryByService && pathSegments.length >= 2 ? [
-  {
-    text: "Home",
-    href: "/",
-  },
-  {
-    text: formatBreadcrumbText(pathSegments[0]),
-    href: `/industries/${pathSegments[0]}/`,
-  },
-  {
-    text: formatBreadcrumbText(pathSegments[1]),
-    href: `/${pathSegments[0]}/${pathSegments[1]}/`,
-  }
-] : undefined;
 ---
-<section id="int-hero" class:list={{ "int-hero--compact": compact }}>
-{isPageHeading
-  ? <h1 id="home-h">{title}</h1>
-  : <p id="home-h" class="banner-title">{title}</p>}
-<div class="margin-bread">
-<Breadcrumbs linkTextFormat="capitalized" id="my-breadcrumbs" crumbs={isIndustryByService ? customCrumbs : undefined}> 
-    <Icon height="10" width="10" name="chevron-right" slot="separator"/>
-</Breadcrumbs>
-</div>
 
-<!-- standard <picture> attributes are supported. Set loading to lazy for assets below the fold -->
- <!-- Note: because we use the getImage function to generate an optimized image, we need to use special properties. More info on [the getImage() page](https://docs.astro.build/en/guides/images/#generating-images-with-getimage) -->
- <picture class="cs-background" aria-hidden="true">
-    <img
-      src={image.src}
-      srcset={image.srcSet}
-      sizes={image.sizes ?? "100vw"}
-      width={image.attributes.width}
-      height={image.attributes.height}
-      decoding="async"
-      alt=""
-      loading="eager"
-      fetchpriority="high"
-    />
- </picture>
-
+<section id="int-hero" class:list={{ compact }}>
+  <div class="shell">
+    <SiteBreadcrumbs isIndustryByService={isIndustryByService} onDark />
+    {isPageHeading ? <h1 id="home-h">{title}</h1> : <p id="home-h">{title}</p>}
+  </div>
+  <img src={image.src} srcset={image.srcSet} sizes={image.sizes ?? '100vw'}
+    width={image.attributes.width} height={image.attributes.height} decoding="async" alt="" loading="eager" fetchpriority="high" />
 </section>
-
-<style lang="less">
-    
-    /*-- -------------------------- -->
-    <---   Interior Page Header     -->
-    <--- -------------------------- -*/
-    
-    /* Mobile */
-    @media only screen and (min-width: 0em) {
-    .margin-bread {
-            margin-bottom: 5rem;
-            margin-top: 1rem;
-        }
-        #int-hero {
-            min-height: 30vh;
-            padding-top: (50/4rem);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            z-index: 1;
-    
-            &:before {
-                content: "";
-                width: 100%;
-                height: 100%;
-                background: linear-gradient(120deg, rgba(6, 17, 36, 0.92) 0%, rgba(9, 30, 66, 0.78) 60%, rgba(10, 102, 194, 0.55) 100%);
-                opacity: 1;
-                display: block;
-                position: absolute;
-                top: 0;
-                left: 0;
-                z-index: -1;
-            }
-    
-            picture {
-                width: 100%;
-                height: 100%;
-                position: absolute;
-                top: 0;
-                left: 0;
-                z-index: -2;
-    
-                img {
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                    position: absolute;
-                    top: 0;
-                    left: 0;
-                }
-            }
-    
-            h1,
-            .banner-title {
-                font-family: 'Poppins', Arial, sans-serif;
-                font-size: var(--headerFontSize);
-                font-weight: 700;
-                line-height: 1.15em;
-                letter-spacing: -0.02em;
-                text-align: center;
-                width: 96%;
-                max-width: (500/16rem);
-                margin: 0 auto;
-                margin-top: (16/16rem);
-                color: #fff;
-                position: relative;
-            }
-
-            p {
-                text-align: center;
-                width: 96%;
-                max-width: (400/16rem);
-                margin: auto;
-                margin-bottom: (30/16rem);
-                color: #fff;
-                display: block;
-            }
-
-            /* the banner title is a <p> when the page supplies its own <h1>, so
-               it must not inherit the narrower body-copy width above */
-            .banner-title {
-                max-width: (500/16rem);
-                margin-bottom: 0;
-            }
-        }
-    }
-
-    .landing-definition {
-        padding: 2rem 0 0;
-
-        h2 {
-            margin-bottom: 0.75rem;
-        }
-    }
-    
-    /* Small Desktop */
-    @media only screen and (min-width: 64em) {
-        #int-hero {
-            height: auto;
-            min-height: (300/16rem);
-            padding-block-start: (100/16rem);
-            background-attachment: fixed;
-            padding-block-end: (100/16rem);            
-        }
-
-        h1,
-        .banner-title {
-            margin-top: (160/16rem) !important;
-            margin-bottom: 1rem !important;
-        }
-        .margin-bread {
-            margin-bottom: 0rem;
-        }
-    }
-    #int-hero.int-hero--compact {
-        min-height: 0 !important;
-        padding: 10rem 1rem 2rem;
-    }
-    #int-hero.int-hero--compact #home-h {
-        max-width: 65rem;
-        margin: 0 auto 1rem !important;
-        font-size: clamp(2rem, 4vw, 3.5rem) !important;
-        letter-spacing: -.03em !important;
-        text-wrap: balance;
-    }
-    #int-hero.int-hero--compact .margin-bread { margin: 0; }
-    @media (min-width: 64rem) { #int-hero.int-hero--compact { padding-top: 12rem; } }
+<style>
+  section { isolation: isolate; position: relative; overflow: hidden; color: white; background: var(--primaryDark); }
+  .shell { padding-block: clamp(3.7rem, 6.8vw, 7.2rem); }
+  .compact .shell { padding-block: clamp(2.8rem, 5.1vw, 5.8rem); }
+  section::before, img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  img { object-position: center 44%; object-fit: cover; z-index: -2; }
+  :global(.route-services) img, :global(.route-resources) img, :global(.route-contact) img { object-position: center 15%; }
+  section::before { content: ''; z-index: -1; background: linear-gradient(92deg, #051935fa, rgba(5,25,53,.88) 40%, rgba(5,25,53,.17) 100%); }
+  #home-h { color: white; font-size: clamp(2.4rem, 5.1vw, 5.1rem); max-width: 21ch; font-weight: 800; line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; margin: 0; }
+  @media(max-width: 47.99rem) {
+    section::before { background: linear-gradient(60deg, #051935f5, #05193599); }
+    #home-h { font-size: clamp(2rem, 9.4vw, 3.45rem); }
+  }
 </style>

@@ -1,12 +1,12 @@
 ---
 FormalName: "Social Media Advertising"
 Name: "social-media-advertising"
-Title1: "Convert Emergency Restoration Leads"
-Description1: "<p class=\"cs-text\">Reach property owners during critical moments with targeted Facebook and Instagram advertising. Our social media ad campaigns combine precise location targeting with emergency-focused messaging to connect with customers when they need restoration services most.</p>"
-Title2: "Strategic Social Advertising for Restoration Companies"
-Description2: "<p class=\"cs-text\">We create targeted ad campaigns that showcase your restoration expertise, from emergency response capabilities to successful project completions. Our social advertising strategies help you reach property owners, managers, and insurance adjusters with the right message at the right time. We focus on emergency-ready campaigns that can activate quickly when disaster strikes.</p>"
+Title1: "Reach local customers on Facebook and Instagram"
+Description1: "<p class=\"cs-text\">We plan each ad around a specific service, area, and customer. That gives people a clear reason to visit your site or start a conversation with your team.</p>"
+Title2: "Match the ad to the next step"
+Description2: "<p class=\"cs-text\">We connect the ad to a relevant page and track the inquiries it brings in. Before increasing spend, we ask which calls and forms matched the work you want.</p>"
 Image: "src/assets/images/services/social-media-advertising1.jpg"
 Image2: "src/assets/images/services/social-media-advertising2.jpg"
-ShortDescription: "Convert more emergency restoration leads with strategic Facebook and Instagram advertising campaigns focused on your service area."
+ShortDescription: "Reach local customers on Facebook and Instagram, then see which ads drive inquiries."
 IconName: "loudspeaker"
 ---

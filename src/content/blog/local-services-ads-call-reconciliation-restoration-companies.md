@@ -1,5 +1,5 @@
 ---
-title: "How to Reconcile Local Services Ads Calls With Restoration Dispatch Records"
+title: "Match Local Services Ads Calls to Restoration Dispatch Records"
 description: "Use a weekly worksheet to match Local Services Ads calls with restoration intake and dispatch records, then assign each exception to an owner."
 author: Matt Pugh
 date: 2026-11-17T12:00:00.000-05:00

@@ -8,7 +8,7 @@ const answers = {
   'How quickly can I expect to see results?': offer.timing,
   'Who owns the website?': offer.ownership,
   'Can we keep our website if we leave?': offer.ownership,
-  'Do you work with restoration companies outside my area?': offer.territory,
-  "What's included in your marketing services?": `${offer.name}: ${offer.summary} Our U.S.-based team manages the work, with scope and budget documented in your proposal.`,
+  'Will you work with another restoration company in my area?': offer.territory,
+  "What's included in your marketing services?": `With the ${offer.name}, we manage your website, local search, ads, and lead tracking. Your proposal spells out the services, budget, and launch order you approve.`,
 };
 export default questions.map(faq => ({ ...faq, answer: answers[faq.question] || faq.answer }));

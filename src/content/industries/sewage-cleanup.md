@@ -1,6 +1,6 @@
 ---
 FormalName: "Sewage Cleanup"
 Name: "sewage-cleanup"
-Description: "Sewage cleanup services require precise targeting to reach customers during plumbing emergencies. Our digital marketing strategies emphasize your 24/7 availability and specialized equipment through emergency-focused PPC and organic search optimization. We help you dominate local searches for sewage-related emergencies while building authority through educational content about health risks and proper cleanup procedures."
+Description: "When a sewer backs up, property owners need to know whom to call. We make it clear that your team handles the cleanup and help separate those jobs from requests for plumbing repairs."
 Image: "src/assets/images/industries/sewage-cleanup.jpg"
 ---

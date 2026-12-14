@@ -3,19 +3,19 @@ import BaseLayout from 'src/layouts/BaseLayout.astro';
 import ChecklistSignup from '@components/ChecklistSignup.astro';
 import { offer } from '@data/offer.js';
 ---
-<BaseLayout title={offer.checklist} description="A practical self-check for restoration owners: review business information, useful service content, crawler access, and evidence of AI mentions and citations." noindex eagerAnalytics>
+<BaseLayout title={offer.checklist} description="Download a 10-point checklist to see how AI search tools find, describe, and link to your restoration business." noindex eagerAnalytics>
   <section class="checklist-page"><div class="checklist-shell">
     <div><h1>{offer.checklist}</h1>
-      <p class="intro">Find a useful place to start with AI visibility.</p>
-      <p>Ten checks to work through with your team or agency. Use the printable checklist to spot missing information, organize questions, and choose what to verify next.</p>
+      <p class="intro">Do AI answers name your company when someone asks for a local restoration crew?</p>
+      <p>Use these ten printable checks to review your business listings, service pages, and the answers customers see.</p>
       <ul><li>Business details and Google Business Profile</li><li>Useful service content and real evidence</li><li>Search access, AI mentions, and citations</li><li>Referrals, inquiries, and booked work</li></ul>
-      <p>This is a reusable self-check, not a custom audit or a guarantee of AI placement.</p>
-      <p>Already ready to talk? <a href="/schedule/">Request your {offer.session}</a>.</p>
+      <p>Mark where your company gets mentioned and where an answer links to your site. Share the checklist with your team to decide what to fix first.</p>
+      <p>Want to review your findings with Matt? <a href="/schedule/">Request a free strategy call</a>.</p>
     </div><ChecklistSignup />
   </div></section>
 </BaseLayout>
 <style>
-  .checklist-page { background: #edf2f5; padding: 12rem 1.25rem 5rem; }
+  .checklist-page { background: #edf2f5; padding: var(--space) 1.25rem 5rem; }
   .checklist-shell { max-width: 72rem; margin: auto; display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 3rem; align-items: start; }
   h1 { color: #071a42; font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1.12; letter-spacing: -.03em; }
   p, li { color: #42516a; line-height: 1.75; } p { margin: 1.25rem 0; max-width: 65ch; }

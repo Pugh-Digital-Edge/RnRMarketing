@@ -6,15 +6,15 @@ import "@styles/blog.less";
 
 const posts = await getCollection("blog");
 const featuredPosts = posts.filter((post) =>
-  post.data.tags.includes("featured")
+  post.data.tags.includes("featured") && Astro.url.pathname !== `/resources/${post.slug}/`
 );
 ---
 
 <!-- ============================================ --><!--                Featured Posts                --><!-- ============================================ -->
-<div class="blog-sidebar">
+<aside class="blog-sidebar" aria-label="Featured articles">
   <!--Featured-->
   <div class="blog-featured-group">
-    <span class="blog-header">Featured Posts</span>
+    <h2 class="blog-header">Featured guides</h2>
     {
       featuredPosts.map((post) => (
         <a class="blog-feature" href={`/resources/${post.slug}/`}>
@@ -35,4 +35,4 @@ const featuredPosts = posts.filter((post) =>
       ))
     }
   </div>
-</div>
+</aside>

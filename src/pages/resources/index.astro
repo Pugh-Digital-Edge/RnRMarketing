@@ -1,97 +1,114 @@
 ---
-import BaseLayout from "src/layouts/BaseLayout.astro";
-import CTA from "@components/CTA.astro";
-import { getCollection } from "astro:content";
-import { Image } from "astro:assets";
-
-import { formatDate } from "@libs/utils.js";
-import Landing from "@components/Landing.astro";
-import FeaturedPost from "@components/FeaturedPost.astro";
-import "@styles/blog.less";
-
-const posts = await getCollection("blog");
-posts.sort(
-  (a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf()
-);
-
-// Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
-import {getOptimizedImage} from "@libs/utils"
-import landingImage from "@assets/images/landing/hawaii.jpg";
-import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
-import FAQ from "@components/FAQ.astro";
-const optimizedImage = await getOptimizedImage(landingImage)
+import BaseLayout from 'src/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { ArrowUpRight, Search } from '@lucide/astro';
+import { getOptimizedImage } from '@libs/utils';
+import landingImage from '@assets/images/restoration-team-planning.png';
+import Landing from '@components/Landing.astro';
+import ArticleList from '@components/ArticleList.astro';
+import CaseStudyTeaser from '@components/CaseStudyTeaser.astro';
+import FAQ from '@components/FAQ.astro';
+import CTA from '@components/CTA.astro';
+const optimizedImage = await getOptimizedImage(landingImage);
+const posts = await getCollection('blog');
+posts.sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
-
-<BaseLayout
-  title="Restoration Marketing Tips"
-  description="Get restoration marketing tips in our resource center. Everything from PPC to reputation management."
-  preloadedImage = {optimizedImage}
->
-  <!-- ============================================ -->
-  <!--                    LANDING                   -->
-  <!-- ============================================ -->
-
-  <Landing
-    title="Restoration Marketing Resources & Insights"
-    image={optimizedImage}
-    isPageHeading
-  />
-
-  <!-- ============================================ -->
-  <!--              Main Blog Content               -->
-  <!-- ============================================ -->
-
-  <div class="blog-container main-content-wrapper">
-    <!--Main content -->
-    <div class="main-content">
-      <!-- ============================================ -->
-      <!--                 Blog Articles                -->
-      <!-- ============================================ -->
-      <article class="recent-articles"><div class="article-group"><h2 class="blog-h1">Restoration Website Audit</h2><p class="blog-desc">Review an example report with page evidence, a readiness score, and three practical next steps for your restoration website.</p><a href="/website-audit/" class="blog-link">Explore the website audit</a></div></article>
-      <article class="recent-articles"><div class="article-group"><h2 class="blog-h1">AI Visibility Checklist for Restoration Companies</h2><p class="blog-desc">Ten practical checks covering your business details, service content, search access, and AI mentions and citations. A reusable self-check you can work through with your team.</p><a href="/resources/ai-visibility-checklist/" class="blog-link">Get the free checklist</a></div></article>
-      {posts.length === 0 && <p>No Recent Posts</p>}
-      {
-        posts.length >= 1 &&
-          posts.map((post) => (
-            <article class="recent-articles">
-              <picture class="blog-mainImage">
-                <Image
-                  src={post.data.image}
-                  alt={post.data.imageAlt}
-                  width="795"
-                  height="400"
-                  decoding="async"
-                />
-              </picture>
-
-              <div class="article-group">
-                <div class="blog-authorGroup">
-                  <picture class="blog-author-img">
-                    <img
-                      src="/assets/images/matt profile.webp"
-                      alt="matt pugh"
-                      width="32"
-                      height="32"
-                      decoding="async"
-                    />
-                  </picture>
-                  <span class="blog-author">{post.data.author}</span>
-                  <span aria-hidden="true" class="blog-dot" />
-                  <span class="blog-date">{formatDate(post.data.date)}</span>
-                </div>
-                <h2 class="blog-h1">{post.data.title}</h2>
-                <p class="blog-desc">{post.data.description}</p>
-                <a href={`/resources/${post.slug}/`} class="blog-link">
-                  Continue Reading
-                </a>
-              </div>
-            </article>
-          ))
-      }
+<BaseLayout title="Restoration Marketing Guides & Tools" description="Build a 90-day restoration marketing plan, calculate the cost of a booked job, and learn how to turn more local searches into calls for your crews." preloadedImage={optimizedImage}>
+  <Landing title="Restoration marketing resources" image={optimizedImage} isPageHeading compact />
+  <div class="tools">
+    <div class="shell">
+      <a href="/resources/restoration-marketing-tips-for-your-restoration-company/#a-practical-90-day-marketing-sequence">
+        <h2>90-day restoration marketing plan <ArrowUpRight size={22} aria-hidden="true" /></h2>
+        <p>Choose a service area, find missed opportunities, and decide where to spend next.</p>
+      </a>
+      <a href="/services/ppc/#job-cost">
+        <h2>Cost per job calculator <ArrowUpRight size={22} aria-hidden="true" /></h2>
+        <p>Use your campaign costs, lead count, and bookings to see what it costs to win a job.</p>
+      </a>
+      <a href="/website-audit/">
+        <h2>Restoration website audit <ArrowUpRight size={22} aria-hidden="true" /></h2>
+        <p>Explore an example report and see three practical ways to improve a restoration website.</p>
+      </a>
+      <a href="/resources/ai-visibility-checklist/">
+        <h2>AI visibility checklist <ArrowUpRight size={22} aria-hidden="true" /></h2>
+        <p>Run ten checks on your content, business details, and visibility in search and AI answers.</p>
+      </a>
     </div>
-    <FeaturedPost />
   </div>
-  <CTA />
-  <FAQ />
+  <section class="library shell" aria-labelledby="library-heading">
+    <div class="library-head">
+      <h2 id="library-heading">Marketing guides</h2>
+      <form role="search" action="/resources/" method="get" hidden>
+        <Search size={20} aria-hidden="true" />
+        <input type="search" name="search" placeholder="Search guides" aria-label="Search guides" />
+      </form>
+    </div>
+    <p role="status" class="matches"></p>
+    <button type="button" class="text-link" hidden>Show all guides</button>
+    <ArticleList posts={posts} />
+  </section>
   <CaseStudyTeaser compact />
+  <FAQ />
+  <CTA />
 </BaseLayout>
+<script>
+  const library = document.querySelector<HTMLElement>('.library')!;
+  const form = library.querySelector('form')!;
+  const query = form.querySelector('input')!;
+  const clear = library.querySelector('button')!;
+  const status = library.querySelector('.matches')!;
+  const guides = Array.from(library.querySelectorAll<HTMLElement>('[data-article]')).map(node => ({
+    node, search: [node.innerText, node.dataset.tags].join(' ').toLowerCase(),
+  }));
+  function filter() {
+    const term = query.value.trim();
+    const words = term.toLowerCase().split(/\s+/);
+    let count = 0;
+    guides.forEach(({node, search}) => {
+      node.hidden = !words.every(word => search.includes(word));
+      if (!node.hidden) count++;
+    });
+    status.textContent = !term ? '' : count === 0 ? 'No matching guides. Try a service like SEO or PPC.' : `${count} matching ${count === 1 ? 'guide' : 'guides'}`;
+    clear.hidden = !term;
+  }
+  form.hidden = false;
+  query.value = new URL(location.href).searchParams.get('search') || '';
+  filter();
+  query.addEventListener('input', filter);
+  const saveSearch = () => {
+    const url = new URL(location.href);
+    if (query.value.trim()) url.searchParams.set('search', query.value.trim());
+    else url.searchParams.delete('search');
+    history.replaceState(history.state, '', url);
+  };
+  form.addEventListener('submit', event => { event.preventDefault(); filter(); saveSearch(); });
+  query.addEventListener('change', saveSearch);
+  clear.addEventListener('click', () => { query.value = ''; filter(); saveSearch(); query.focus(); });
+</script>
+<style>
+  .tools { background: var(--surfaceMuted); }
+  .tools .shell { padding-block: clamp(2rem,3.2vw,3rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5%; }
+  .tools a { display: block; color: var(--bodyTextColor); text-decoration: none; }
+  .tools a:nth-child(even) { border-left: 1px solid #b2c7dc; padding-left: 10%; }
+  .tools a:nth-child(-n+2) { padding-bottom: 1.6rem; }
+  .tools a:nth-child(n+3) { padding-top: 1.6rem; border-top: 1px solid #b2c7dc; }
+  .tools svg { flex: none; transition: transform .2s var(--ui-ease); }
+  .tools a:hover svg { transform: translate(.18rem, -.18rem); }
+  .tools h2 { display: flex; align-items: center; gap: .9rem; font-size: clamp(1.35rem, 1.65vw, 1.75rem); margin-bottom: .6rem; }
+  .tools a:hover h2, .tools svg { color: var(--primary); }
+  .tools p { max-width: 50ch; }
+  .library { padding-block: var(--space); }
+  .library-head { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; justify-content: space-between; margin-bottom: 2.6rem; }
+  .library h2 { font-size: var(--headerFontSize); }
+  form { position: relative; width: min(100%, 25rem); }
+  form svg { position: absolute; left: 1rem; top: calc(50% - 10px); pointer-events: none; }
+  input { width: 100%; padding: .75rem 1rem .75rem 3rem; }
+  .matches:not(:empty) { margin-top: -1rem; }
+  button { color: var(--primary); margin-bottom: 1.2rem; text-decoration: underline; }
+  @media(max-width: 43rem) {
+    .tools .shell { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
+    .tools a:nth-child(n) { border: 0; padding: 0; }
+    .tools a + a { padding-top: 1.25rem; border-top: 1px solid var(--borderColor); }
+    .tools h2 { justify-content: space-between; }
+  }
+</style>

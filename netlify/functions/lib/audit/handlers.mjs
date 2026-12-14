@@ -12,13 +12,15 @@ const messages = {
   QUEUE_FULL: 'The audit queue is full. Please try again shortly.',
   DAILY_BUDGET: 'Free audits are paused for today. Please try tomorrow or book a call.',
   MONTHLY_BUDGET: 'Free audits are paused. You can still book a call.',
-  RATE_LIMIT: 'Too many requests. Please wait a minute and try again.',
+  RATE_LIMIT: 'Too many requests. Please wait before trying again.',
+  DISPATCH_UNAVAILABLE: 'The scanner could not start this check. Try again later or explore the sample.',
   BOT_CHECK: 'Please complete the verification again.',
   BOT_UNAVAILABLE: 'Verification is temporarily unavailable. Please try again shortly.',
   ORIGIN_DENIED: 'This request is not allowed.',
   UNAUTHORIZED: 'This report link is invalid or has expired. Request a new audit.',
   NOT_FOUND: 'This audit is unavailable or has expired. Request a new audit.',
   INVALID_INPUT: 'Enter a public website, your main service, and service area.',
+  INVALID_REPORT_INPUT: 'Check the email address and try again. Marketing updates are optional.',
   INVALID_PAYLOAD: 'The request could not be read. Please check the form and try again.',
   REPORT_UNAVAILABLE: 'Email reports are not available yet. You can review the report here or book a call.',
   REPORT_PENDING: 'This report request already exists. Delivery could not be confirmed. Please contact us before requesting another copy.',
@@ -30,16 +32,30 @@ const headers = {
 };
 const json = (body, status = 200, extras = {}) => Response.json(body, { status, headers: { ...headers, ...extras } });
 const failure = (error) => {
-  const code = error?.code ?? 'UNAVAILABLE';
+  // Never reflect raw infrastructure/driver codes or messages to a visitor.
+  const code = Object.hasOwn(messages, error?.code) ? error.code : 'UNAVAILABLE';
   const quota = /QUOTA|BUDGET|QUEUE_FULL|RATE_LIMIT|ACTIVE_SESSION/.test(code);
-  const status = error?.status ?? (quota ? 429 : code === 'INVALID_INPUT' ? 422 : 503);
-  return json({ error: messages[code] ?? 'The audit service is temporarily unavailable. Please try again later or book a call.', code }, status, quota ? { 'Retry-After': code === 'RATE_LIMIT' || code === 'QUEUE_FULL' ? '60' : '3600' } : {});
+  const status = code !== 'UNAVAILABLE' && Number.isInteger(error?.status) && error.status >= 400 && error.status <= 599
+    ? error.status : quota ? 429 : 503;
+  let retryAfter = 0;
+  if (quota) {
+    const now = Date.now();
+    const nextUtc = new Date(now);
+    nextUtc.setUTCHours(24, 0, 0, 0);
+    if (code === 'MONTHLY_BUDGET') {
+      const current = new Date(now);
+      nextUtc.setTime(Date.UTC(current.getUTCFullYear(), current.getUTCMonth() + 1, 1));
+    }
+    const resetAt = code === 'RATE_LIMIT' ? error.resetAt : /QUOTA|BUDGET/.test(code) ? nextUtc.getTime() : undefined;
+    retryAfter = Number.isFinite(resetAt) ? Math.max(1, Math.ceil((resetAt - now) / 1000)) : code === 'ACTIVE_SESSION' ? 5 : 60;
+  }
+  return json({ error: messages[code] ?? 'The audit service is temporarily unavailable. Please try again later or book a call.', code }, status, retryAfter ? { 'Retry-After': String(retryAfter) } : {});
 };
 
 function cleanText(value, max) {
   if (typeof value !== 'string') throw new AuditError('INVALID_INPUT', 422);
   const result = value.normalize('NFKC').trim().replace(/\s+/g, ' ');
-  if (result.length < 2 || result.length > max || /[\u0000-\u001f\u007f]/.test(result)) throw new AuditError('INVALID_INPUT', 422);
+  if (result.length < 2 || result.length > max || /[\u0000-\u001f\u007f@]|https?:\/\//i.test(result)) throw new AuditError('INVALID_INPUT', 422);
   return result;
 }
 
@@ -59,7 +75,7 @@ function jobResponse(job) {
 
 async function rate(store, scope, key, limit, windowMs = 60000) {
   const result = await store.consumeRate({ scope, key, limit, windowMs });
-  if (!result.allowed) throw new AuditError('RATE_LIMIT', 429);
+  if (!result.allowed) throw Object.assign(new AuditError('RATE_LIMIT', 429), { resetAt: result.resetAt });
 }
 
 function authorizeJob(request, body, config) {
@@ -86,6 +102,7 @@ export function createAuditHandlers({ config, store, scan, deliver, dispatch = a
         if (request.method === 'GET' && !new URL(request.url).searchParams.has('jobId')) return json(publicConfig(config));
         throw new AuditError('UNAVAILABLE', 503);
       }
+      if (new URL(request.url).origin !== config.origin) throw new AuditError('ORIGIN_DENIED', 403);
       const ip = trustedIp(context);
       const ipHash = digest(config.signingSecret, 'ip', ip);
       if (request.method === 'GET') {
@@ -109,8 +126,13 @@ export function createAuditHandlers({ config, store, scan, deliver, dispatch = a
       // worst-case budget reservation in ONE strongly consistent transaction.
       const result = await store.submit({ key, input, ipHash, sessionHash: identity.hash });
       const accessToken = signToken(config.signingSecret, 'report', { jobId: result.job.id, exp: (result.job.finishedAt ?? result.job.createdAt) + config.cacheMs });
-      if (result.job.status === 'queued') {
-        try { await dispatch(); } catch { /* Queued work expires safely; no unreserved inline fallback. */ }
+      if (result.job.status === 'queued' && !result.deduplicated) {
+        try { await dispatch(); }
+        catch {
+          // Do not leave a known dispatch failure blocking the session for ten
+          // minutes. Never retry or release costs on an uncertain response.
+          if (await store.failUndispatched(result.job.id)) throw new AuditError('DISPATCH_UNAVAILABLE', 503);
+        }
       }
       return json({ ...jobResponse(result.job), accessToken, cached: result.cached, deduplicated: result.deduplicated }, result.job.status === 'complete' ? 200 : 202, { 'Set-Cookie': identity.cookie, 'Retry-After': '3' });
     } catch (error) {
@@ -124,6 +146,7 @@ export function createAuditHandlers({ config, store, scan, deliver, dispatch = a
     try {
       if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405, { Allow: 'POST' });
       if (!config.enabled || !config.reportEnabled) throw new AuditError('REPORT_UNAVAILABLE', 503);
+      if (new URL(request.url).origin !== config.origin) throw new AuditError('ORIGIN_DENIED', 403);
       requireOrigin(request, config);
       const ip = trustedIp(context);
       const ipHash = digest(config.signingSecret, 'ip', ip);
@@ -131,7 +154,7 @@ export function createAuditHandlers({ config, store, scan, deliver, dispatch = a
       const body = await readJson(request);
       const { id, token } = authorizeJob(request, body, config);
       const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-      if (!validEmail(email) || typeof body.marketingConsent !== 'boolean') throw new AuditError('INVALID_INPUT', 422);
+      if (!validEmail(email) || typeof body.marketingConsent !== 'boolean') throw new AuditError('INVALID_REPORT_INPUT', 422);
       const job = currentJob(await store.read(id), config);
       if (job.status !== 'complete') throw new AuditError('REPORT_UNAVAILABLE', 409);
       await bot(body.botToken, 'audit_report', ip, config);
@@ -170,7 +193,7 @@ export function createAuditHandlers({ config, store, scan, deliver, dispatch = a
   }
 
   async function worker(request) {
-    if (!config.enabled || request.method !== 'POST') return new Response(null, { status: 403 });
+    if (!config.enabled || request.method !== 'POST' || new URL(request.url).origin !== config.origin) return new Response(null, { status: 403 });
     try {
       const token = request.headers.get('authorization')?.replace(/^Bearer /, '');
       verifyToken(config.signingSecret, 'worker', token);

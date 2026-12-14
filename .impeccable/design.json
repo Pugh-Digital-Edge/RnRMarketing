@@ -1,47 +1,430 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-08-06T00:00:00.000Z",
+  "generatedAt": "2026-12-14T15:52:18.496Z",
   "title": "Design System: Remediation & Restoration Marketing",
   "extensions": {
+    "colorMeta": {
+      "brand": {
+        "role": "primary",
+        "displayName": "R&R blue",
+        "tonalRamp": [
+          "oklch(15% 0.1073 248.58)",
+          "oklch(26% 0.1073 248.58)",
+          "oklch(38% 0.1073 248.58)",
+          "oklch(49% 0.1073 248.58)",
+          "oklch(61% 0.1073 248.58)",
+          "oklch(72% 0.1073 248.58)",
+          "oklch(84% 0.1073 248.58)",
+          "oklch(95% 0.1073 248.58)"
+        ]
+      },
+      "logo-gray": {
+        "role": "neutral",
+        "displayName": "Logo gray",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Cobalt",
+        "tonalRamp": [
+          "oklch(15% 0.1548 258.89)",
+          "oklch(26% 0.1548 258.89)",
+          "oklch(38% 0.1548 258.89)",
+          "oklch(49% 0.1548 258.89)",
+          "oklch(61% 0.1548 258.89)",
+          "oklch(72% 0.1548 258.89)",
+          "oklch(84% 0.1548 258.89)",
+          "oklch(95% 0.1548 258.89)"
+        ]
+      },
+      "primary-dark": {
+        "role": "primary",
+        "displayName": "Navy",
+        "tonalRamp": [
+          "oklch(15% 0.0801 262.53)",
+          "oklch(26% 0.0801 262.53)",
+          "oklch(38% 0.0801 262.53)",
+          "oklch(49% 0.0801 262.53)",
+          "oklch(61% 0.0801 262.53)",
+          "oklch(72% 0.0801 262.53)",
+          "oklch(84% 0.0801 262.53)",
+          "oklch(95% 0.0801 262.53)"
+        ]
+      },
+      "primary-light": {
+        "role": "secondary",
+        "displayName": "Cyan",
+        "tonalRamp": [
+          "oklch(15% 0.1238 204.92)",
+          "oklch(26% 0.1238 204.92)",
+          "oklch(38% 0.1238 204.92)",
+          "oklch(49% 0.1238 204.92)",
+          "oklch(61% 0.1238 204.92)",
+          "oklch(72% 0.1238 204.92)",
+          "oklch(84% 0.1238 204.92)",
+          "oklch(95% 0.1238 204.92)"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Gold",
+        "tonalRamp": [
+          "oklch(15% 0.1448 80.65)",
+          "oklch(26% 0.1448 80.65)",
+          "oklch(38% 0.1448 80.65)",
+          "oklch(49% 0.1448 80.65)",
+          "oklch(61% 0.1448 80.65)",
+          "oklch(72% 0.1448 80.65)",
+          "oklch(84% 0.1448 80.65)",
+          "oklch(95% 0.1448 80.65)"
+        ]
+      },
+      "accent-hover": {
+        "role": "secondary",
+        "displayName": "Pale gold",
+        "tonalRamp": [
+          "oklch(15% 0.1309 83.54)",
+          "oklch(26% 0.1309 83.54)",
+          "oklch(38% 0.1309 83.54)",
+          "oklch(49% 0.1309 83.54)",
+          "oklch(61% 0.1309 83.54)",
+          "oklch(72% 0.1309 83.54)",
+          "oklch(84% 0.1309 83.54)",
+          "oklch(95% 0.1309 83.54)"
+        ]
+      },
+      "heading": {
+        "role": "neutral",
+        "displayName": "Heading ink",
+        "tonalRamp": [
+          "oklch(15% 0.0601 257.36)",
+          "oklch(26% 0.0601 257.36)",
+          "oklch(38% 0.0601 257.36)",
+          "oklch(49% 0.0601 257.36)",
+          "oklch(61% 0.0601 257.36)",
+          "oklch(72% 0.0601 257.36)",
+          "oklch(84% 0.0601 257.36)",
+          "oklch(95% 0.0601 257.36)"
+        ]
+      },
+      "body": {
+        "role": "neutral",
+        "displayName": "Body slate",
+        "tonalRamp": [
+          "oklch(15% 0.0458 260.49)",
+          "oklch(26% 0.0458 260.49)",
+          "oklch(38% 0.0458 260.49)",
+          "oklch(49% 0.0458 260.49)",
+          "oklch(61% 0.0458 260.49)",
+          "oklch(72% 0.0458 260.49)",
+          "oklch(84% 0.0458 260.49)",
+          "oklch(95% 0.0458 260.49)"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Muted blue",
+        "tonalRamp": [
+          "oklch(15% 0.0443 255.73)",
+          "oklch(26% 0.0443 255.73)",
+          "oklch(38% 0.0443 255.73)",
+          "oklch(49% 0.0443 255.73)",
+          "oklch(61% 0.0443 255.73)",
+          "oklch(72% 0.0443 255.73)",
+          "oklch(84% 0.0443 255.73)",
+          "oklch(95% 0.0443 255.73)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "surface-muted": {
+        "role": "neutral",
+        "displayName": "Pale blue",
+        "tonalRamp": [
+          "oklch(15% 0.0086 247.91)",
+          "oklch(26% 0.0086 247.91)",
+          "oklch(38% 0.0086 247.91)",
+          "oklch(49% 0.0086 247.91)",
+          "oklch(61% 0.0086 247.91)",
+          "oklch(72% 0.0086 247.91)",
+          "oklch(84% 0.0086 247.91)",
+          "oklch(95% 0.0086 247.91)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Divider blue",
+        "tonalRamp": [
+          "oklch(15% 0.0189 242.99)",
+          "oklch(26% 0.0189 242.99)",
+          "oklch(38% 0.0189 242.99)",
+          "oklch(49% 0.0189 242.99)",
+          "oklch(61% 0.0189 242.99)",
+          "oklch(72% 0.0189 242.99)",
+          "oklch(84% 0.0189 242.99)",
+          "oklch(95% 0.0189 242.99)"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field outline",
+        "tonalRamp": [
+          "oklch(15% 0.0306 248.21)",
+          "oklch(26% 0.0306 248.21)",
+          "oklch(38% 0.0306 248.21)",
+          "oklch(49% 0.0306 248.21)",
+          "oklch(61% 0.0306 248.21)",
+          "oklch(72% 0.0306 248.21)",
+          "oklch(84% 0.0306 248.21)",
+          "oklch(95% 0.0306 248.21)"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Phone error red",
+        "tonalRamp": [
+          "oklch(15% 0.1821 29.51)",
+          "oklch(26% 0.1821 29.51)",
+          "oklch(38% 0.1821 29.51)",
+          "oklch(49% 0.1821 29.51)",
+          "oklch(61% 0.1821 29.51)",
+          "oklch(72% 0.1821 29.51)",
+          "oklch(84% 0.1821 29.51)",
+          "oklch(95% 0.1821 29.51)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Homepage display",
+        "purpose": "Short offer on the jobsite photograph."
+      },
+      "headline": {
+        "displayName": "Section heading",
+        "purpose": "Introduce a section or grouped questions."
+      },
+      "title": {
+        "displayName": "Service title",
+        "purpose": "Identify a linked service before its description."
+      },
+      "body": {
+        "displayName": "Introductory text",
+        "purpose": "Explain a section within 69ch."
+      },
+      "label": {
+        "displayName": "Contact label",
+        "purpose": "Keep field names visible above the controls."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Use sentence case on shared buttons."
+      }
+    },
     "shadows": [
-      { "name": "quiet-lift", "value": "0 0.35rem 1.2rem rgba(8,22,50,.10)", "purpose": "Resting cards and forms." },
-      { "name": "active-lift", "value": "0 1rem 2rem rgba(8,22,50,.18)", "purpose": "Hovered cards and conversion surfaces." }
+      {
+        "name": "shadowS",
+        "value": "0 .5rem 1.6rem rgba(7,26,66,.065)",
+        "purpose": "Separate the booking calendar from the pale background."
+      },
+      {
+        "name": "shadowM",
+        "value": "0 1rem 2.8rem rgba(7,26,66,.13)",
+        "purpose": "Lift menus and hovered related case studies."
+      },
+      {
+        "name": "shadowL",
+        "value": "0 1.5rem 4rem rgba(7,26,66,.18)",
+        "purpose": "Frame the navy service evidence section."
+      },
+      {
+        "name": "paid-form",
+        "value": "0 1.5rem 4rem rgba(0, 8, 30, 0.34)",
+        "purpose": "Separate the inquiry form from the darkened photograph."
+      }
     ],
     "motion": [
-      { "name": "standard-ease", "value": "cubic-bezier(.2,.8,.2,1)", "purpose": "Short hover and focus transitions." }
+      {
+        "name": "ui-ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Ease the photograph, disclosures, arrows and chart bars."
+      },
+      {
+        "name": "settle",
+        "value": "1.8s",
+        "purpose": "Settle the first jobsite photo from scale 1.045."
+      },
+      {
+        "name": "open-panel",
+        "value": ".26s",
+        "purpose": "Reveal a disclosure from 0.36rem above."
+      },
+      {
+        "name": "rise",
+        "value": ".72s",
+        "purpose": "Show chart bars on first entry with 80ms between columns."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "(prefers-reduced-motion: reduce)",
+        "purpose": "Remove CSS motion and smooth scrolling, skip chart animation and set Embla duration to zero."
+      }
     ],
     "breakpoints": [
-      { "name": "mobile", "value": "767px" }
+      {
+        "name": "paid-fields-min",
+        "value": "42rem"
+      },
+      {
+        "name": "single-article-list-max",
+        "value": "42.49rem"
+      },
+      {
+        "name": "compact-masthead-max",
+        "value": "45rem"
+      },
+      {
+        "name": "mobile-photo-max",
+        "value": "47.99rem"
+      },
+      {
+        "name": "single-service-column-max",
+        "value": "57rem"
+      },
+      {
+        "name": "single-article-column-max",
+        "value": "60rem"
+      },
+      {
+        "name": "paid-split-min",
+        "value": "64rem"
+      },
+      {
+        "name": "two-article-columns-max",
+        "value": "64.99rem"
+      },
+      {
+        "name": "desktop-nav-min",
+        "value": "68rem"
+      }
     ]
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Blue strategy link",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Rectangular assessment and conversion action.",
-      "html": "<button class=\"ds-btn-primary\">REQUEST AN ASSESSMENT</button>",
-      "css": ".ds-btn-primary{background:#0b4aa2;color:#fbfcf8;border:0;border-radius:.35rem;padding:1.15rem 1.5rem;font:700 .72rem/1.2 Poppins,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;transition:transform .2s,background .2s,box-shadow .2s}.ds-btn-primary:hover{background:#23c6d5;color:#071a42;transform:translateY(-2px);box-shadow:0 1rem 2rem rgba(8,22,50,.18)}.ds-btn-primary:focus-visible{outline:3px solid #efb43f;outline-offset:3px}"
+      "description": "A call request on a white background.",
+      "html": "<a class=\"ds-button-primary\" href=\"/schedule/\">Request your free session <svg aria-hidden=\"true\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7h10v10 M7 17 17 7\"/></svg></a>",
+      "css": ".ds-button-primary{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:.85rem;padding:1rem 1.4rem;min-height:3.45rem;border:0;border-radius:var(--radiusS,.42rem);background:var(--primary,#0b4aa2);color:var(--surface,#fff);text-decoration:none;font:710 1rem/1.35 var(--type, Onest, \"Segoe UI\", Arial, sans-serif);letter-spacing:-.018em;transition:background-color .2s,color .2s}.ds-button-primary:hover{background:var(--brand,#00487c)}.ds-button-primary:active{background:var(--primaryDark,#071a42)}.ds-button-primary:focus-visible{outline:3px solid var(--primaryLight,#23c6d5);outline-offset:4px;box-shadow:0 0 0 3px var(--primaryDark,#071a42)}.ds-button-primary svg{flex:none;transition:transform .35s var(--ui-ease,cubic-bezier(.16,1,.3,1))}.ds-button-primary:hover svg{transform:translate(.12rem,-.12rem)}@media(prefers-reduced-motion:reduce){.ds-button-primary,.ds-button-primary svg{transition:none}}"
     },
     {
-      "name": "Proof Card",
+      "name": "Gold assessment link",
+      "kind": "button",
+      "refersTo": "button-gold",
+      "description": "A service assessment on a dark background.",
+      "html": "<a class=\"ds-button-gold\" href=\"/contact/\">Request an SEO assessment <svg aria-hidden=\"true\" width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7h10v10 M7 17 17 7\"/></svg></a>",
+      "css": ".ds-button-gold{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:.85rem;padding:1rem 1.4rem;min-height:3.45rem;border:0;border-radius:var(--radiusS,.42rem);background:var(--accent,#efb43f);color:var(--primaryDark,#071a42);text-decoration:none;font:710 1rem/1.35 var(--type, Onest, \"Segoe UI\", Arial, sans-serif);letter-spacing:-.018em;transition:background-color .2s,color .2s}.ds-button-gold:hover{background:#ffce69}.ds-button-gold:active{background:var(--accent,#efb43f)}.ds-button-gold:focus-visible{outline:3px solid var(--primaryLight,#23c6d5);outline-offset:4px;box-shadow:0 0 0 3px var(--primaryDark,#071a42)}.ds-button-gold svg{flex:none;transition:transform .35s var(--ui-ease,cubic-bezier(.16,1,.3,1))}.ds-button-gold:hover svg{transform:translate(.12rem,-.12rem)}@media(prefers-reduced-motion:reduce){.ds-button-gold,.ds-button-gold svg{transition:none}}"
+    },
+    {
+      "name": "Paid territory request",
+      "kind": "button",
+      "refersTo": "button-territory",
+      "description": "The full-width submit control belongs to the single paid inquiry form.",
+      "html": "<button class=\"ds-territory\" type=\"button\">Check my territory <svg aria-hidden=\"true\" width=\"1.35rem\" height=\"1.35rem\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h13m-5-5 5 5-5 5\"/></svg></button>",
+      "css": ".ds-territory{width:100%;min-height:3.7rem;padding:.85rem 1rem;display:flex;align-items:center;justify-content:center;gap:.75rem;border:0;border-radius:.25rem;background:var(--rm-mustard,var(--accent,#efb43f));color:var(--rm-ink,var(--primaryDark,#071a42));box-shadow:0 .75rem 1.5rem rgba(7,26,66,.16);font:800 .84rem/1.6 var(--type, Onest, \"Segoe UI\", Arial, sans-serif);letter-spacing:.055em;text-transform:uppercase;cursor:pointer;transition:transform .3s cubic-bezier(.19,1,.22,1),box-shadow .3s cubic-bezier(.19,1,.22,1),background .2s ease}.ds-territory:hover{transform:translateY(-3px);background:#f7c960;box-shadow:0 1rem 2rem rgba(7,26,66,.23)}.ds-territory:active{transform:translateY(0)}.ds-territory:focus-visible{outline:3px solid var(--rm-mustard,var(--accent,#efb43f));outline-offset:3px}.ds-territory:disabled{cursor:not-allowed;opacity:.55}@media(prefers-reduced-motion:reduce){.ds-territory{transition:none}}"
+    },
+    {
+      "name": "Contact field",
+      "kind": "input",
+      "refersTo": "contact-input",
+      "description": "Use persistent labels and native input types.",
+      "html": "<label class=\"ds-field\">Email<input type=\"email\" name=\"email\" autocomplete=\"email\" required placeholder=\"Email\"></label>",
+      "css": ".ds-field{display:grid;gap:.45rem;min-width:0;color:var(--headerColor,#091d39);font:620 .94rem/1.6 var(--type, Onest, \"Segoe UI\", Arial, sans-serif)}.ds-field input{min-width:0;min-height:var(--ui-control-height,3.15rem);padding:.75rem .94rem;background:var(--surface,#fff);color:var(--headerColor,#091d39);border:1px solid #acbdce;border-radius:var(--radiusS,.42rem);font:430 1rem/1.4 var(--type, Onest, \"Segoe UI\", Arial, sans-serif);transition:border-color .2s,box-shadow .2s}.ds-field input::placeholder{color:#617187;opacity:1}.ds-field input:focus,.ds-field input:focus-visible{border-color:var(--primary,#0b4aa2);box-shadow:var(--ui-focus,0 0 0 .22rem rgb(11 74 162 / 16%));outline:2px solid var(--primary,#0b4aa2);outline-offset:1px}.ds-field input:disabled{color:var(--secondary,#53657d);background:var(--surfaceMuted,#f0f5fa);cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-field input{transition:none}}"
+    },
+    {
+      "name": "Main navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Current page and direct links in the white masthead.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"/case-studies/\" aria-current=\"page\">Case Studies</a><a href=\"/about/\">About</a><a href=\"/contact/\">Contact</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;flex-wrap:wrap;gap:clamp(.95rem,1.75vw,2rem);background:var(--surface,#fff)}.ds-nav a{display:flex;align-items:center;min-height:44px;font:640 clamp(.875rem,1vw,.98rem)/1.35 var(--type, Onest, \"Segoe UI\", Arial, sans-serif);letter-spacing:-.018em;text-decoration:none;color:var(--headerColor,#091d39)}.ds-nav a:hover,.ds-nav a[aria-current]{color:var(--primary,#0b4aa2)}.ds-nav a:focus-visible{outline:3px solid var(--primaryLight,#23c6d5);outline-offset:4px;box-shadow:0 0 0 3px var(--primaryDark,#071a42)}"
+    },
+    {
+      "name": "Reported result",
+      "kind": "custom",
+      "refersTo": "result-link",
+      "description": "The market, period and metric travel with the link to its case study.",
+      "html": "<a class=\"ds-result\" href=\"/case-studies/chicago-restoration-lead-growth/\"><strong>+260%</strong><span>Local Services Ads leads <svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 7h10v10 M7 17 17 7\"/></svg><small>Chicago area · May–Jul 2026</small></span></a>",
+      "css": ".ds-result{display:flex;align-items:center;flex-wrap:wrap;gap:clamp(.75rem,1.25vw,1.45rem);background:var(--surface,#fff);text-decoration:none;color:var(--headerColor,#091d39);font:690 clamp(.88rem,1.12vw,1.12rem)/1.25 var(--type, Onest, \"Segoe UI\", Arial, sans-serif)}.ds-result strong{color:var(--primary,#0b4aa2);font-size:clamp(2.2rem,3.85vw,4rem);font-weight:800;line-height:1;letter-spacing:-.04em}.ds-result svg{vertical-align:-.14em;color:var(--primary,#0b4aa2);transition:transform .2s var(--ui-ease,cubic-bezier(.16,1,.3,1))}.ds-result small{display:block;color:var(--secondary,#53657d);font-size:clamp(.74rem,.9vw,.87rem);font-weight:510;margin-top:.32rem}.ds-result:hover span{color:var(--primary,#0b4aa2);text-decoration:underline}.ds-result:hover svg{transform:translate(2px,-2px)}.ds-result:focus-visible{outline:3px solid var(--primaryLight,#23c6d5);outline-offset:4px;box-shadow:0 0 0 3px var(--primaryDark,#071a42)}@media(prefers-reduced-motion:reduce){.ds-result svg{transition:none}}"
+    },
+    {
+      "name": "Service evidence",
       "kind": "card",
-      "refersTo": "card",
-      "description": "Framed evidence surface for metrics and service narratives.",
-      "html": "<article class=\"ds-proof-card\"><span>REPORTED OUTCOME</span><strong>62 → 124</strong><p>Reported organic sessions</p></article>",
-      "css": ".ds-proof-card{background:#fbfcf8;color:#42516a;border:1px solid rgba(8,22,50,.16);border-radius:.65rem;padding:1.5rem;box-shadow:0 .35rem 1.2rem rgba(8,22,50,.10)}.ds-proof-card span{color:#0b4aa2;font:700 .72rem/1.2 Poppins,Arial,sans-serif;letter-spacing:.16em}.ds-proof-card strong{display:block;color:#0b4aa2;font:800 2.5rem/1 Poppins,Arial,sans-serif;letter-spacing:-.055em;margin:.75rem 0 .35rem}.ds-proof-card p{margin:0;font:400 1rem/1.5 Poppins,Arial,sans-serif}"
+      "refersTo": "evidence-card",
+      "description": "Show what the reporting measures when a service has no isolated outcome to quote.",
+      "html": "<aside class=\"ds-evidence\" aria-label=\"What the reporting must answer\"><h2>What the reporting must answer</h2><ul><li>Source and landing page</li><li>Qualified, booked, and sold status</li><li>Revenue and cost by channel</li></ul><p>Activity totals are not persuasive by themselves. The useful questions are whether the inquiry fit the service area, booked, sold, and produced enough value to justify the source.</p></aside>",
+      "css": ".ds-evidence{padding:clamp(1.6rem,2.45vw,2.7rem);background:var(--surface,#fff);color:var(--bodyTextColor,#42516a);border-radius:var(--radiusM,.8rem);font:430 1rem/1.6 var(--type, Onest, \"Segoe UI\", Arial, sans-serif)}.ds-evidence h2{margin:0 0 1rem;color:var(--headerColor,#091d39);font-size:clamp(1.35rem,1.8vw,1.78rem);font-weight:770;line-height:1.1;letter-spacing:-.035em}.ds-evidence ul{list-style:none;margin:0;padding:0}.ds-evidence li{border-top:1px solid var(--borderColor,#d3dfe9);padding-block:1rem;font-size:1.02rem;line-height:1.44;font-weight:570;color:var(--headerColor,#091d39)}.ds-evidence p{margin:0;padding-top:1rem;border-top:1px solid var(--borderColor,#d3dfe9);font-size:.885rem;line-height:1.58}"
+    },
+    {
+      "name": "Program disclosure",
+      "kind": "custom",
+      "refersTo": "program-details",
+      "description": "A ruled row expands to explain the work included in the program.",
+      "html": "<details class=\"ds-program\"><summary>Your website <svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14 M12 5v14\"/></svg></summary><p>A website built and maintained around your services, territory, and the next step a property owner needs to take.</p></details>",
+      "css": ".ds-program{font:430 1rem/1.65 var(--type, Onest, \"Segoe UI\", Arial, sans-serif);color:var(--bodyTextColor,#42516a);border-block:1px solid var(--borderColor,#d3dfe9)}.ds-program summary{display:flex;align-items:center;gap:1rem;justify-content:space-between;list-style:none;line-height:1.25;padding:1.23rem 0;font-size:clamp(1.1rem,1.5vw,1.45rem);font-weight:670;color:var(--headerColor,#091d39);letter-spacing:-.024em;cursor:pointer}.ds-program summary::-webkit-details-marker{display:none}.ds-program summary:hover,.ds-program[open] summary{color:var(--primary,#0b4aa2)}.ds-program summary:focus-visible{outline:3px solid var(--primaryLight,#23c6d5);outline-offset:4px;box-shadow:0 0 0 3px var(--primaryDark,#071a42)}.ds-program svg{flex-shrink:0;transition:transform .25s var(--ui-ease,cubic-bezier(.16,1,.3,1))}.ds-program[open] svg{transform:rotate(45deg)}.ds-program p{margin:-.25rem 0 1.3rem;max-width:56ch}.ds-program[open] p{animation:ds-open .26s var(--ui-ease,cubic-bezier(.16,1,.3,1))}@keyframes ds-open{from{opacity:.45;transform:translateY(-.36rem)}}@media(prefers-reduced-motion:reduce){.ds-program svg{transition:none}.ds-program[open] p{animation:none}}"
     }
   ],
   "narrative": {
-    "northStar": "Cobalt Tile Hall",
-    "overview": "The site treats restoration marketing like a working signal system: cobalt fields carry the promise, chalk surfaces carry the explanation, and mustard marks show where to act. A fine tile-seam grid gives the pages a repeatable material language without turning the interface into a decorative pattern exercise.",
-    "keyCharacteristics": ["Cobalt-first hero fields", "Chalk-white reading surfaces", "Mustard as a scarce directional signal", "Whole-tile proof framing"],
-    "rules": [
-      { "name": "The Signal Scarcity Rule", "body": "Mustard is a directional signal, not a fill color for whole sections.", "section": "colors" },
-      { "name": "The Big Promise Rule", "body": "Let the first viewport state the value plainly before secondary explanation begins.", "section": "typography" },
-      { "name": "The Structural Lift Rule", "body": "Shadows support hierarchy; they do not turn every component into a floating pill.", "section": "elevation" }
+    "northStar": "Field photography spread",
+    "overview": "A restoration owner should recognize the work, see what changed for another company and know how to reach Matt. A wide jobsite photograph introduces the trade. White reading areas give the numbers, reporting periods and next steps room to stand out.\n\nThe homepage uses the top option from the original concept study, candidate 4, seed `67d97ff1`. The first scene in `src/assets/images/storm-response.webp` is illustrative. The original R&R colors, SVG artwork and current offer take precedence over the study’s orange accents and placeholder copy.",
+    "keyCharacteristics": [
+      "Original blue and gray mark on white.",
+      "Left-aligned offer over a darkened photograph with the subject in view.",
+      "Linked results with a named metric, market and reporting window.",
+      "Gold call requests on navy and blue actions on white."
     ],
-    "dos": ["Do use dark cobalt to introduce a promise, mechanism, or proof moment.", "Do keep actions rectangular, specific, and easy to find."],
-    "donts": ["Don't turn every surface into a card or every action into a pill.", "Don't let the tile grid overpower copy, evidence, or form completion."]
+    "rules": [
+      {
+        "name": "The Logo Rule",
+        "body": "Use the original SVG with its proportions and colors intact.",
+        "section": "colors"
+      },
+      {
+        "name": "The Metric Rule",
+        "body": "Keep the reporting window and metric name legible wherever a large number appears.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do describe the free 30-minute strategy call with Matt and use the terms in `src/data/offer.js`.",
+      "Do qualify territory availability and follow each client’s agreed channel plan.",
+      "Do preserve client anonymity, source context and accessible controls."
+    ],
+    "donts": [
+      "Don't present illustrative scenes as client work or imply guaranteed results.",
+      "Don't claim the agency serves only restoration companies.",
+      "Don't count a request or calendar view as a confirmed booking."
+    ]
   }
 }

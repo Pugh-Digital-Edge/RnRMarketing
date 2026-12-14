@@ -1,6 +1,6 @@
 ---
-title: "Google Ads for Restoration Companies: A Practical Campaign Framework"
-description: "Plan Google Ads for a restoration company around service intent, territory, qualified calls, landing pages, and booked-job measurement."
+title: "How to Plan Google Ads for a Restoration Company"
+description: "Build a Google Ads plan for your restoration company. Choose service areas and keywords, match ads to landing pages, and compare booked jobs."
 author: Matt Pugh
 date: 2026-09-23T14:00:00.000Z
 image: src/assets/images/blog/google-ads-restoration-companies-v2.webp

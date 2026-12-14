@@ -2,26 +2,20 @@
 import { offer } from "@data/offer.js";
 import BaseLayout from "src/layouts/BaseLayout.astro";
 import { getOptimizedImage } from "@libs/utils";
-import landingImage from "@assets/images/landing/blue-abstract.jpeg";
+import { Image } from "astro:assets";
+import { Play, Plus } from "@lucide/astro";
+import founder from "@assets/images/matt.webp";
+import landingImage from "@assets/images/restoration-team-planning.png";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 
 const optimizedImage = await getOptimizedImage(landingImage);
-
-const proofImages = [
-  {
-    src: "/assets/images/schedule/leadflow-proof-3.webp",
-    alt: "Restoration marketing client proof",
-    width: 1200,
-    height: 244,
-  },
-];
 
 const serviceSchema = {
   "@context": "https://schema.org",
   "@type": "Service",
   name: "Free Lead Flow Acceleration Session",
   description:
-    "Free 30-minute session for restoration contractors looking to identify lead opportunities through focused digital marketing.",
+    "Free 30-minute call for restoration contractors looking to identify lead opportunities through focused digital marketing.",
   url: "https://remediationrestorationmarketing.com/schedule/",
   provider: {
     "@type": "Organization",
@@ -36,47 +30,47 @@ const serviceSchema = {
 
 const assessmentSteps = [
   {
-    name: "Review your market opportunity",
-    text: "We look at where restoration demand is strongest in your service area and where competitors are winning.",
+    name: "Choose the jobs you want",
+    text: "Tell Matt which services and towns matter most, and where your crews have room to take on more work.",
   },
   {
-    name: "Inspect visibility and lead flow",
-    text: "We review the website, local search, and paid advertising gaps holding back your emergency lead flow.",
+    name: "See what customers see",
+    text: "Look at your Google listing, search results, and website alongside the companies a property owner might call instead.",
   },
   {
-    name: "Leave with prioritized next steps",
-    text: "You leave with practical recommendations for capturing more qualified restoration jobs.",
+    name: "Decide what to fix first",
+    text: "Pick a practical next step, from tightening ad coverage to making it easier to call from a service page.",
   },
 ];
 
 const assessmentFaqs = [
   {
-    question: "What happens after I request a session?",
-    answer: "After submitting, choose a time for your free Lead Flow Acceleration Session with Matt on the confirmation page. We review your territory, visibility, and priorities together.",
+    question: "How do I choose a time?",
+    answer: "Submit your details, then choose an available time on Matt’s calendar on the next page. Complete the booking there to confirm your appointment.",
   },
   {
-    question: "How long is the session?",
-    answer: "About 30 minutes. We discuss your market and priorities. You leave with our reusable AI visibility checklist and a clearer sense of what to work on first; a custom written audit is not included.",
+    question: "What’s included in the free call?",
+    answer: `Our ${offer.session} is a 30-minute call with Matt Pugh, the founder of R&R. You’ll review your local competition, website, and priorities together. ${offer.takeaway}`,
   },
   {
-    question: "What will you review before the call?",
-    answer: "We look at your website, local search presence, service area, restoration keywords, and visible competitor activity so the session is specific to your market.",
+    question: "What will Matt look at before we talk?",
+    answer: "Matt checks how your company appears when someone searches for the services you offer in the towns you cover. He’ll also look at your website and local competitors.",
   },
   {
-    question: "Is this just a sales pitch?",
-    answer: "No. The session is designed to give you practical observations about where restoration leads may be leaking and which growth moves are worth prioritizing.",
+    question: "Do I need to sign up for anything?",
+    answer: "The call is free. You can use Matt’s recommendations on your own or ask for a proposal if you’d like our team to do the work.",
   },
   {
     question: "Do you work with my competitors?",
-    answer: "We partner with one restoration company per agreed service territory, subject to availability.",
+    answer: offer.territory,
   },
   {
-    question: "Who is this best for?",
-    answer: "It is built for restoration contractors who want more water damage, fire damage, mold remediation, storm cleanup, or commercial restoration leads in a defined service area.",
+    question: "Who is the call for?",
+    answer: "Restoration owners and operators who want more water damage, fire damage, mold remediation, storm cleanup, or commercial work in their service area.",
   },
   {
-    question: "Do I need to prepare anything?",
-    answer: "Just share accurate contact details, your company name, service area, and the services you want to grow. If there is a specific challenge you want reviewed, include it in the goals field.",
+    question: "What should I bring?",
+    answer: "Just your questions. If there’s a specific issue, like too many calls from outside your territory, mention it on the form so Matt can look into it.",
   },
 ];
 
@@ -84,8 +78,8 @@ const howToSchema = {
   "@context": "https://schema.org",
   "@type": "HowTo",
   "@id": "https://remediationrestorationmarketing.com/schedule/#assessment-process",
-  name: "How to prepare for a restoration marketing session",
-  description: "A three-step process for reviewing restoration marketing opportunities and choosing the next practical growth moves.",
+  name: "How to plan your restoration marketing with Matt",
+  description: "Choose your priority jobs, review what property owners see, and decide what to improve first.",
   step: assessmentSteps.map((step) => ({ "@type": "HowToStep", ...step })),
 };
 
@@ -102,8 +96,8 @@ const faqSchema = {
 ---
 
 <BaseLayout
-  title="Free Lead Flow Acceleration Session for Restoration Contractors"
-  description="Request a free Lead Flow Acceleration Session for your restoration company. Share your territory, services, and goals so we can review your lead opportunities."
+  title="Free Restoration Marketing Strategy Call | R&R Marketing"
+  description="Request a free 30-minute strategy call with Matt Pugh. Review local competitors, your website, and where to focus your restoration marketing budget."
   preloadedImage={optimizedImage}
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify(serviceSchema)}></script>
@@ -111,17 +105,18 @@ const faqSchema = {
   <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)}></script>
 
   <section id="schedule-hero">
+    <img class="scene" src={optimizedImage.src} srcset={optimizedImage.srcSet} sizes="100vw"
+      width={optimizedImage.attributes.width} height={optimizedImage.attributes.height} loading="eager" fetchpriority="high" alt="" />
     <div class="cs-container">
-      <span class="hero-eyebrow">One restoration company per market</span>
-      <h1>More <span>Water, Fire, and Mold</span> Jobs From Your Service Area</h1>
+      <h1>Get a free <span>restoration marketing</span> strategy call</h1>
       <p>
-        Explore the {offer.name} with Matt in a free {offer.session}. We review your territory, visibility, and lead opportunities. {offer.takeaway}
+        Spend 30 minutes with our founder, Matt Pugh. See how local customers find you, where you’re losing calls, and what to fix first.
       </p>
-      <a href="#lead-form" class="cs-button-solid">Request Your Free Session</a>
+      <a href="#lead-form" class="cs-button-solid">Request a free strategy call</a>
       <ul class="hero-trust">
-        <li>30-minute session</li>
+        <li>30-minute call</li>
         <li>No obligation</li>
-        <li>Founder-led</li>
+        <li>AI visibility checklist included</li>
       </ul>
     </div>
   </section>
@@ -129,15 +124,21 @@ const faqSchema = {
   <section id="schedule-main">
     <div class="cs-container">
       <div class="cs-media">
-        <h2>A Quick Word Before You Book</h2>
-        <p class="cs-video-intro">A short intro to the session and how to get yours scheduled.</p>
+        <h2>Meet Matt before your call</h2>
+        <p class="cs-video-intro">See what Matt will review and how to choose a time.</p>
         <div class="cs-video" aria-label="Lead Flow Acceleration Session video">
           <button class="cs-video-placeholder" type="button" data-youtube-id="SA49vYXmCM0" aria-label="Play Lead Flow Acceleration Session video">
-            <img src="https://i.ytimg.com/vi/SA49vYXmCM0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async" />
-            <span aria-hidden="true">Play video</span>
+            <Image src={founder} width={420} alt="" loading="lazy" />
+            <span aria-hidden="true"><Play size={17} fill="currentColor" /> Play video</span>
           </button>
         </div>
-        <a href="#lead-form" class="cs-brand-card-link cs-button-solid">Request your free Acceleration Session</a>
+        <blockquote>
+          "Thank you for your time this morning Matt! I was concerned that this would be a sales pitch or a waste of
+          time, but I can honestly say that you exceeded my expectations. You came prepared with details on our website,
+          our rankings, and actionable insights. It was refreshing to talk with a real expert without feeling like I was
+          getting the hard sale."
+          <cite>Jason Fogus, TRW Contracting</cite>
+        </blockquote>
       </div>
 
       <!-- This legacy inquiry path owns the single complete Netlify registration. -->
@@ -162,15 +163,14 @@ const faqSchema = {
             <input name="bot-field" />
           </label>
         </p>
-        <span class="cs-topper">REQUEST YOUR SESSION</span>
-        <h2>Tell Us Where You Want More Jobs</h2>
+        <h2>Where do you want more jobs?</h2>
         <p>
-          Takes about 60 seconds. We review your details and get back to you within one business day.
+          Tell Matt about your service area and company. After you submit the form, choose a time on his calendar.
         </p>
         <ul class="cs-form-outcomes" aria-label="Session outcomes">
-          <li>Know which services to prioritize first</li>
-          <li>See where competitors are outranking you</li>
-          <li>Get a prioritized list of what to fix</li>
+          <li>Choose your priority services</li>
+          <li>Compare your local search results</li>
+          <li>Leave with a plan for your next move</li>
         </ul>
 
         <label>
@@ -193,11 +193,11 @@ const faqSchema = {
           <p id="schedule-phone-error" data-phone-error role="alert" hidden>Please enter a valid phone number, including the area code.</p>
         </div>
         <label class="cs-full">
-          Service Area
+          Service area
           <input required type="text" name="service-area" placeholder="City, state, or ZIP codes" />
         </label>
 
-        <button class="cs-button-solid cs-form-continue" type="button">Next Step (30 Seconds)</button>
+        <button class="cs-button-solid cs-form-continue" type="button">Continue to company details</button>
 
         <div class="cs-form-step" data-step="2">
           <label>
@@ -205,7 +205,7 @@ const faqSchema = {
             <input required type="text" name="company" placeholder="Company name" />
           </label>
           <label>
-            Primary Service
+            Primary service
             <select name="primary-service" required>
               <option value="">Select a service</option>
               <option>Water Damage Restoration</option>
@@ -217,63 +217,36 @@ const faqSchema = {
             </select>
           </label>
           <label class="cs-full">
-            What are you trying to improve?
+            What would you like to improve? (optional)
             <textarea
               name="goals"
-              placeholder="Example: more emergency water calls, better Google rankings, lower cost per lead..."
+              placeholder="More emergency water calls, fewer out-of-area leads, or a lower cost per job"
             ></textarea>
           </label>
 
-          <button class="cs-button-solid" type="submit">Request My Free Session</button>
-          <small>We use these details to prepare your session. No obligation and no sales pressure. We don’t work with competing restoration companies in the same market.</small>
+          <button class="cs-button-solid" type="submit">Request my free call</button>
+          <small>Matt uses your details to prepare for the call. Choose a time on the next page to confirm your booking.</small>
         </div>
         <p data-form-status role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
 
-  <section id="schedule-results">
-    <div class="cs-container">
-      <div class="cs-copy">
-        <span class="cs-topper">Client Proof</span>
-        <h2 class="cs-title">What Changes When Restoration Marketing Gets Focused</h2>
-        <p class="cs-text">
-          Target the right keywords in the right territory and your website stops being a brochure. It becomes a
-          predictable source of leads, estimates, and booked jobs.
-        </p>
-      </div>
-      <div class="cs-gallery">
-        {proofImages.map((image) => (
-          <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
-        ))}
-      </div>
-      <blockquote>
-        "Thank you for your time this morning Matt! I was concerned that this would be a sales pitch or a waste of
-        time, but I can honestly say that you exceeded my expectations. You came prepared with details on our website,
-        our rankings, and actionable insights. It was refreshing to talk with a real expert without feeling like I was
-        getting the hard sale."
-        <cite>Jason Fogus, TRW Contracting</cite>
-      </blockquote>
-      <a href="#lead-form" class="cs-button-solid">Request Your Free Acceleration Session</a>
-    </div>
-  </section>
-
-  <CaseStudyTeaser compact />
+  <CaseStudyTeaser id="schedule-results" />
 
   <section id="schedule-proof">
     <div class="cs-container">
       <div class="cs-content">
-        <span class="cs-topper">A FOCUSED WORKING SESSION</span>
-        <h2 class="cs-title">What We Review in Your Session</h2>
+        <h2 class="cs-title">What we’ll cover on the call</h2>
         <p class="cs-text">
-          We look at your market, your visibility, and your competition, then tell you what to fix first.
+          {offer.takeaway}
         </p>
       </div>
       <ul>
         {assessmentSteps.map((step) => (
           <li>
             <strong>{step.name}</strong>
-            {step.text}
+            <span>{step.text}</span>
           </li>
         ))}
       </ul>
@@ -282,151 +255,37 @@ const faqSchema = {
 
   <section id="schedule-faq">
     <div class="cs-container">
-      <span class="cs-topper">FAQ</span>
-      <h2 class="cs-title">Acceleration Session Questions</h2>
+      <h2 class="cs-title">Questions about your strategy call</h2>
       <div class="cs-faq-list">
         {assessmentFaqs.map((faq, index) => (
           <details open={index === 0}>
-            <summary>{faq.question}</summary>
+            <summary>{faq.question}<Plus size={20} aria-hidden="true" /></summary>
             <p>{faq.answer}</p>
           </details>
         ))}
       </div>
     </div>
   </section>
-
-  <button class="schedule-mobile-cta" type="button">Request Your Free Session</button>
 </BaseLayout>
 
 <style lang="less">
   @media only screen and (min-width: 0rem) {
     #schedule-hero {
-      padding: clamp(9rem, 16vw, 13rem) 1rem clamp(3rem, 6vw, 5rem);
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      color: #fff;
-      // Layered depth: two brand-family glows over a darkened photo. Opacities
-      // are set from measurement, not taste. hero.webp contains near-white
-      // pixels (253,255,254), so a lighter stack pushed the worst-case
-      // background to rgb(40,126,182) and dropped body copy to 3.81:1. At these
-      // values the lightest point of the gradient is rgb(29,107,156), which
-      // holds 5.78:1 for white text and 3.72:1 for the accent at 60px.
-      background:
-        radial-gradient(85rem 38rem at 14% -12%, rgba(59, 142, 222, 0.28), transparent 60%),
-        radial-gradient(65rem 34rem at 88% 6%, rgba(35, 198, 213, 0.18), transparent 62%),
-        linear-gradient(160deg, rgba(6, 28, 68, 0.96) 0%, rgba(0, 60, 105, 0.95) 55%, rgba(6, 28, 68, 0.97) 100%),
-        url("/assets/images/hero.webp") center/cover;
-
-      // Faint blueprint grid, faded out at the edges so it never fights the copy.
-      &::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        background-image:
-          linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-        background-size: 4.5rem 4.5rem;
-        -webkit-mask-image: radial-gradient(72% 62% at 50% 38%, #000 28%, transparent 100%);
-        mask-image: radial-gradient(72% 62% at 50% 38%, #000 28%, transparent 100%);
-      }
-
-      .cs-container {
-        width: 100%;
-        max-width: 73.125rem;
-        margin: auto;
-        text-align: center;
-      }
-
-      .hero-eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.5rem 1.05rem;
-        margin-bottom: clamp(1.25rem, 2.5vw, 1.75rem);
-        border: 1px solid rgba(239, 180, 63, 0.5);
-        border-radius: 2rem;
-        // Dark fill rather than a tinted one: amber-on-amber measured 3.45:1,
-        // below AA for text this size. Against this it clears 7:1.
-        background: rgba(7, 26, 66, 0.55);
-        color: #f6c964;
-        font-family: "Poppins", Arial, sans-serif;
-        font-size: 0.78rem;
-        font-weight: 700;
-        line-height: 1;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-      }
-
-      .hero-eyebrow::before {
-        content: "";
-        width: 0.45rem;
-        height: 0.45rem;
-        border-radius: 50%;
-        background: #efb43f;
-        box-shadow: 0 0 0 0.25rem rgba(239, 180, 63, 0.2);
-      }
-
-      h1 {
-        font-size: clamp(2.25rem, 5.5vw, 3.75rem);
-        line-height: 1.08em;
-        letter-spacing: -0.03em;
-        max-width: 22ch;
-        margin: 0 auto 1.25rem;
-        color: #fff;
-        text-wrap: balance;
-      }
-
-      h1 span {
-        color: #9ed6ff;
-      }
-
-      p {
-        font-size: clamp(1.0625rem, 2vw, 1.25rem);
-        line-height: 1.6em;
-        max-width: 46rem;
-        margin: 0 auto;
-        color: #fff;
-      }
-
-      .cs-button-solid {
-        margin-top: clamp(1.75rem, 3vw, 2.25rem);
-      }
-
-      .hero-trust {
-        list-style: none;
-        padding: 0;
-        margin: clamp(1.75rem, 3.5vw, 2.5rem) 0 0;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.75rem 2rem;
-      }
-
-      .hero-trust li {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        color: #fff;
-        font-size: 0.9375rem;
-        font-weight: 600;
-      }
-
-      .hero-trust li::before {
-        content: "✓";
-        width: 1.25rem;
-        height: 1.25rem;
-        display: grid;
-        place-items: center;
-        border-radius: 50%;
-        background: rgba(134, 200, 255, 0.16);
-        color: #86c8ff;
-        font-size: 0.7rem;
-        font-weight: 700;
-      }
+      position: relative; isolation: isolate; color: white; background: var(--primaryDark);
+      padding: clamp(2.8rem, 5vw, 5rem) var(--gutter);
+      .scene { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
+      &::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#061833fa, #061833e8 34%, #06183397 69%, #06183342); }
+      .cs-container { max-width: var(--measure); margin: auto; }
+      h1 { color: white; font-size: clamp(2.4rem, 4.4vw, 4.45rem); line-height: 1.04; max-width: 22ch; }
+      h1 span { color: #65e1e8; }
+      p { color: #eef5ff; max-width: 63ch; margin: 1.4rem 0 1.8rem; font-size: var(--bodyFontSize); }
+      .cs-button-solid { color: var(--primaryDark); background: var(--accent); }
+      .cs-button-solid:hover { background: #ffce69; }
+      .hero-trust { display: flex; flex-wrap: wrap; gap: .45rem 1.3rem; margin-top: 1.25rem; }
+      li { display: flex; gap: .4rem; align-items: center; font-size: .91rem; font-weight: 580; }
+      li::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: var(--primaryLight); }
+      @media(max-width: 50rem) { &::before { background: #061833ce; } }
     }
-
     #schedule-main {
       padding: clamp(2.5rem, 6vw, 5rem) 1rem;
 
@@ -475,34 +334,35 @@ const faqSchema = {
           border: 0;
           position: relative;
           display: grid;
-          place-items: center;
+          align-items: center;
+          justify-items: start;
           overflow: hidden;
-          color: #fff;
-          background: #111;
+          background: linear-gradient(116deg, var(--primaryDark) 12%, var(--brand), var(--primary));
           cursor: pointer;
 
           img {
-            width: 100%;
-            height: 100%;
+            width: 53%;
+            height: auto;
             position: absolute;
-            inset: 0;
-            object-fit: cover;
+            right: 0;
+            top: 5%;
           }
 
           span {
+            margin-left: 9%;
             min-height: 3rem;
-            padding: 0.8rem 1.1rem;
-            border-radius: 0.35rem;
+            padding: .8rem 1.1rem;
+            border-radius: var(--radiusS);
             position: relative;
             display: inline-flex;
             align-items: center;
-            color: #fff;
-            background: rgba(7, 26, 66, 0.94);
-            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.28);
-            font: 700 0.875rem/1 Poppins, Arial, sans-serif;
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
+            gap: .6rem;
+            color: var(--primaryDark);
+            background: var(--accent);
+            font: 710 clamp(.87rem, 1.1vw, 1rem)/1 var(--type);
           }
+
+          &:hover span { background: #ffce69; }
 
           &:focus-visible {
             outline: 0.2rem solid var(--primaryLight);
@@ -511,31 +371,27 @@ const faqSchema = {
         }
       }
 
-      .cs-brand-card-link {
-        display: inline-flex;
-        margin-top: 1.5rem;
-        border-radius: 0.5rem;
-
-        &:focus-visible {
-          outline: 0.2rem solid var(--primary);
-          outline-offset: 0.25rem;
-        }
-
+      blockquote {
+        border-top: 1px solid var(--borderColor);
+        margin-top: 2.3rem;
+        padding-top: 2rem;
+        color: var(--headerColor);
+        font-size: clamp(1.06rem, 1.35vw, 1.23rem);
+        font-weight: 560;
+        line-height: 1.6;
+        letter-spacing: -.012em;
       }
+      cite { display: block; font-size: 1rem; margin-top: 1rem; color: var(--primary); font-weight: 660; font-style: normal; }
 
       #lead-form {
         padding: clamp(1.25rem, 3vw, 2rem);
-        scroll-margin-top: 9rem;
-        border-top: 0.375rem solid var(--primary);
+        border: 1px solid var(--borderColor);
         border-radius: 0.5rem;
         background: #fff;
         box-shadow: 0 1.25rem 3rem rgba(7, 11, 71, 0.12);
         display: grid;
         gap: 1rem;
 
-        .cs-topper {
-          text-align: center;
-        }
 
         p {
           text-align: center;
@@ -640,202 +496,50 @@ const faqSchema = {
       }
     }
 
-    .schedule-mobile-cta {
-      position: fixed;
-      right: 1rem;
-      bottom: 1rem;
-      left: 1rem;
-      z-index: 900;
-      min-height: 3.5rem;
-      border: 0;
-      border-radius: 0.5rem;
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 1rem 2rem rgba(7, 11, 71, 0.22);
-      font-family: "Poppins", Arial, sans-serif;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition:
-        opacity 0.2s ease,
-        transform 0.2s ease,
-        visibility 0.2s ease;
+    #schedule-proof, #schedule-faq {
+      padding: var(--sectionPadding);
+      .cs-container {
+        max-width: var(--measure);
+        margin: auto;
+        display: grid;
+        gap: clamp(2rem, 6vw, 6.25rem);
+        align-items: start;
+      }
     }
-
-    .schedule-mobile-cta.is-hidden {
-      opacity: 0;
-      transform: translateY(1rem);
-      visibility: hidden;
-      pointer-events: none;
-    }
-
     #schedule-proof {
-      padding: var(--sectionPadding);
-      background: #f3f3f4;
-
-      .cs-container {
-        width: 100%;
-        max-width: 73.125rem;
-        margin: auto;
-      }
-
-      .cs-content {
-        text-align: center;
-        max-width: 48rem;
-        margin: 0 auto clamp(2rem, 4vw, 3rem);
-      }
-
-      ul {
-        padding: 0;
-        margin: 0;
-        display: grid;
-        gap: 1rem;
-      }
-
+      background: var(--surfaceMuted);
+      .cs-content { max-width: 38rem; }
+      ul { list-style: none; border-bottom: 1px solid var(--borderColor); }
       li {
-        list-style: none;
-        padding: 1.5rem;
-        border-left: 0.25rem solid var(--primary);
-        background: #fff;
-        border-radius: 0.5rem;
-      }
-
-      strong {
-        font-family: "Poppins", Arial, sans-serif;
-        font-size: 1.125rem;
-        color: var(--headerColor);
-        display: block;
-        margin-bottom: 0.5rem;
-      }
-    }
-
-    #schedule-results {
-      padding: var(--sectionPadding);
-
-      .cs-container {
-        width: 100%;
-        max-width: 73.125rem;
-        margin: auto;
-        text-align: center;
-      }
-
-      .cs-copy {
-        max-width: 48rem;
-        margin: 0 auto 2rem;
-      }
-
-      .cs-gallery {
         display: grid;
-        justify-items: center;
-        gap: 1rem;
-        margin-bottom: 2rem;
+        gap: .5rem;
+        padding-block: 1.45rem;
+        border-top: 1px solid var(--borderColor);
       }
-
-      img {
-        width: 100%;
-        max-width: 64rem;
-        height: auto;
-        border-radius: 0.5rem;
-        box-shadow: 0 1rem 2rem rgba(7, 11, 71, 0.12);
-      }
-
-      blockquote {
-        max-width: 52rem;
-        margin: 0 auto 2rem;
-        font-size: clamp(1.125rem, 2.5vw, 1.5rem);
-        line-height: 1.45em;
-        color: var(--headerColor);
-        font-weight: 700;
-      }
-
-      cite {
-        font-size: 1rem;
-        font-style: normal;
-        color: var(--primary);
-        display: block;
-        margin-top: 1rem;
-      }
+      strong { color: var(--headerColor); line-height: 1.25; font-size: clamp(1.23rem, 1.7vw, 1.6rem); }
     }
-
     #schedule-faq {
-      padding: var(--sectionPadding);
-      background: #f3f3f4;
-
-      .cs-container {
-        width: 100%;
-        max-width: 52rem;
-        margin: auto;
-        text-align: center;
-      }
-
-      .cs-title {
-        margin-bottom: 2rem;
-      }
-
-      .cs-faq-list {
-        display: grid;
-        gap: 0.75rem;
-        text-align: left;
-      }
-
-      details {
-        border: 1px solid #d7dce5;
-        border-radius: 0.5rem;
-        background: #fff;
-        box-shadow: 0 0.75rem 1.5rem rgba(7, 11, 71, 0.06);
-      }
-
+      .cs-faq-list { border-bottom: 1px solid var(--borderColor); }
+      details { border-top: 1px solid var(--borderColor); }
       summary {
-        padding: 1.125rem 3rem 1.125rem 1.25rem;
+        padding-block: 1.35rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
         color: var(--headerColor);
-        cursor: pointer;
-        font-family: "Poppins", Arial, sans-serif;
-        font-size: 1rem;
-        line-height: 1.35em;
-        font-weight: 700;
-        list-style: none;
-        position: relative;
+        font-weight: 660;
+        font-size: clamp(1.08rem, 1.36vw, 1.3rem);
+        line-height: 1.32;
       }
-
-      summary::-webkit-details-marker {
-        display: none;
-      }
-
-      summary::after {
-        content: "+";
-        width: 1.75rem;
-        height: 1.75rem;
-        border-radius: 50%;
-        background: var(--primary);
-        color: #fff;
-        display: grid;
-        place-items: center;
-        position: absolute;
-        top: 50%;
-        right: 1rem;
-        transform: translateY(-50%);
-        font-size: 1.125rem;
-        line-height: 1;
-      }
-
-      details[open] summary::after {
-        content: "-";
-      }
-
-      details p {
-        padding: 0 1.25rem 1.25rem;
-        margin: -0.25rem 0 0;
-        color: #353535;
-        line-height: 1.6em;
-      }
+      summary svg { flex: none; transition: transform .22s var(--ui-ease); }
+      details[open] summary svg { transform: rotate(45deg); }
+      summary:hover, details[open] summary { color: var(--primary); }
+      details p { padding-bottom: 1.5rem; }
     }
   }
 
   @media only screen and (min-width: 48rem) {
-    .schedule-mobile-cta {
-      display: none;
-    }
-
     #schedule-main {
       #lead-form {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -844,7 +548,6 @@ const faqSchema = {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .cs-topper,
         h2,
         p,
         .cs-form-outcomes,
@@ -861,13 +564,7 @@ const faqSchema = {
       }
     }
 
-    #schedule-proof ul {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    #schedule-results .cs-gallery {
-      grid-template-columns: minmax(0, 1fr);
-    }
+    #schedule-proof .cs-container, #schedule-faq .cs-container { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); }
   }
 
   @media only screen and (min-width: 64rem) {
@@ -879,107 +576,6 @@ const faqSchema = {
     }
   }
 
-  @media only screen and (min-width: 0rem) {
-    // Dark mode has to fight two pre-existing global rules in refresh.less:
-    //   :43  h1..h6 { color: var(--headerColor) !important }  -> near-black headings
-    //   :130 #schedule-main #lead-form { background: rgba(251,252,248,.9) !important }
-    //   :196 input, select, textarea { background: #fff !important }
-    // Those carry !important and dark.less does not, so every colour below that
-    // targets a heading, the form card, or a field needs !important to land.
-    // Note also that var(--accent) is NOT usable here: refresh.less:21 defines it
-    // as the amber signal (#efb43f) and overrides dark.less:13 (#334756), so the
-    // old rules were painting the FAQ cards and form fields amber.
-    body.dark-mode {
-      #schedule-main,
-      #schedule-results {
-        background: var(--dark);
-      }
-
-      // The brand blue topper (#0b4aa2) sits at 1.62:1 on the dark card.
-      // The lighter accent used elsewhere on the site clears 7.5:1.
-      #lead-form .cs-topper,
-      #schedule-faq .cs-topper {
-        color: #86c8ff !important;
-      }
-
-      #schedule-main {
-        .cs-media h2,
-        .cs-video-intro,
-        #lead-form h2,
-        #lead-form label,
-        #lead-form p,
-        #lead-form .cs-form-outcomes li {
-          color: var(--bodyTextColorWhite) !important;
-        }
-
-        #lead-form {
-          background: var(--medium) !important;
-          border-color: rgba(255, 255, 255, 0.14) !important;
-          box-shadow: none !important;
-
-          input,
-          select,
-          textarea {
-            // Was white-on-white: the rule set white text but refresh.less:196
-            // forced a #fff background, so typed input was invisible.
-            color: var(--bodyTextColorWhite) !important;
-            background: var(--dark) !important;
-            border-color: rgba(255, 255, 255, 0.22) !important;
-          }
-
-          input::placeholder,
-          textarea::placeholder {
-            color: rgba(255, 255, 255, 0.55) !important;
-          }
-
-          small {
-            color: var(--bodyTextColorWhite);
-            opacity: 0.8;
-          }
-        }
-      }
-
-      #schedule-proof {
-        background: var(--medium);
-
-        .cs-title,
-        li,
-        strong {
-          color: var(--bodyTextColorWhite) !important;
-        }
-
-        li {
-          background: var(--medium);
-          border-left-color: var(--primaryLight);
-        }
-      }
-
-      #schedule-results {
-        .cs-title,
-        .cs-text,
-        blockquote,
-        cite {
-          color: var(--bodyTextColorWhite) !important;
-        }
-      }
-
-      #schedule-faq {
-        background: var(--medium);
-
-        .cs-title,
-        summary,
-        details p {
-          color: var(--bodyTextColorWhite) !important;
-        }
-
-        details {
-          background: var(--medium);
-          border-color: rgba(255, 255, 255, 0.16);
-          box-shadow: none;
-        }
-      }
-    }
-  }
 </style>
 
 <script>
@@ -1002,7 +598,6 @@ const faqSchema = {
   const leadForm = document.querySelector("#lead-form");
   const continueButton = leadForm?.querySelector(".cs-form-continue");
   const secondStep = leadForm?.querySelector("[data-step='2']");
-  const mobileCta = document.querySelector(".schedule-mobile-cta");
   const secondStepRequired = secondStep?.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[required]');
   if (secondStep instanceof HTMLElement) {
     secondStep.hidden = true;
@@ -1030,7 +625,8 @@ const faqSchema = {
     if (continueButton instanceof HTMLElement) {
       continueButton.hidden = true;
     }
-    secondStep.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    secondStep.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
+    secondStep.scrollIntoView({ block: "nearest" });
     return true;
   };
 
@@ -1056,18 +652,4 @@ const faqSchema = {
     }
   });
 
-  mobileCta?.addEventListener("click", () => {
-    leadForm?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  if (leadForm && mobileCta && "IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        mobileCta.classList.toggle("is-hidden", entry.isIntersecting);
-      },
-      { threshold: 0.15 },
-    );
-
-    observer.observe(leadForm);
-  }
 </script>

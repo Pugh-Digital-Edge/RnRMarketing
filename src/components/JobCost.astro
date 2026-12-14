@@ -1,0 +1,109 @@
+---
+import { ArrowUpRight, RotateCcw } from '@lucide/astro';
+const numbers = [
+  { key: 'spend', label: 'Campaign cost ($)', value: 2400, min: 0, step: 0.01 },
+  { key: 'leads', label: 'Leads', value: 20, min: 1, step: 1 },
+  { key: 'bookings', label: 'Jobs booked', value: 6, min: 0, step: 1 },
+];
+---
+<section class="job-cost" id="job-cost" data-cost-tool aria-labelledby="cost-heading">
+  <div class="shell">
+    <div class="intro">
+      <h2 id="cost-heading">What does a booked job cost you?</h2>
+      <p>Take one campaign. Add its ad spend and management fees for the same month. Count each lead once, then count all the jobs those leads booked.</p>
+      <p>Compare campaigns using the cost per job. A higher-priced lead can still be the better buy if it brings in more work.</p>
+      <a class="text-link" href="/schedule/">Review your numbers with Matt <ArrowUpRight size={17} aria-hidden="true" /></a>
+    </div>
+    <div class="math" hidden data-cost-controls>
+      <div class="heading">
+        <h3>Cost per booked job</h3>
+        <button type="button" data-example><RotateCcw size={15} aria-hidden="true" /> Reset example</button>
+      </div>
+      <p id="cost-hint">Enter the cost, leads, and booked jobs from one campaign.</p>
+      <div class="inputs">
+        {numbers.map(({ key, label, value, min, step }) => (
+          <label>{label}
+            <input type="number" inputmode={step === 1 ? 'numeric' : 'decimal'} value={value} min={min} step={step}
+              data-amount={key} aria-describedby="cost-hint cost-error" autocomplete="off" />
+          </label>
+        ))}
+      </div>
+      <p id="cost-error" role="alert" hidden></p>
+      <dl aria-live="polite" aria-atomic="true">
+        <div><dt>Cost per lead</dt><dd data-lead-cost></dd></div>
+        <div><dt>Cost per booked job</dt><dd data-job-cost></dd></div>
+      </dl>
+      <p data-cost-summary></p>
+    </div>
+    <noscript>Divide the campaign cost by the number of leads to get cost per lead. Divide the same cost by the number of booked jobs to get cost per job.</noscript>
+  </div>
+</section>
+<script>
+  import { jobCost } from '../libs/job-cost.mjs';
+
+  const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  document.querySelectorAll<HTMLElement>('[data-cost-tool]').forEach(tool => {
+    const controls = tool.querySelector<HTMLElement>('[data-cost-controls]')!;
+    const fields = Array.from(tool.querySelectorAll<HTMLInputElement>('[data-amount]'));
+    const lead = tool.querySelector<HTMLElement>('[data-lead-cost]')!;
+    const job = tool.querySelector<HTMLElement>('[data-job-cost]')!;
+    const summary = tool.querySelector<HTMLElement>('[data-cost-summary]')!;
+    const error = tool.querySelector<HTMLElement>('#cost-error')!;
+    const update = () => {
+      const [spend, leads, bookings] = fields.map(field => field.valueAsNumber);
+      const result = jobCost(spend, leads, bookings);
+      const invalid = result.field || (fields[0].validity.stepMismatch ? 'spend' : '');
+      fields.forEach(field => field.setAttribute('aria-invalid', String(field.dataset.amount === invalid)));
+      error.hidden = !invalid;
+      error.textContent = result.error || (invalid ? 'Enter the campaign cost in dollars and cents.' : '');
+      if (invalid || result.perLead === undefined) {
+        lead.textContent = job.textContent = '—';
+        summary.textContent = '';
+        return;
+      }
+      lead.textContent = usd.format(result.perLead);
+      job.textContent = result.perJob == null ? '—' : usd.format(result.perJob);
+      const example = fields.every(field => field.value === field.defaultValue);
+      summary.textContent = bookings === 0
+        ? 'No bookings yet. Add the first job to see what it cost to win.'
+        : (example ? 'Example' : 'Your numbers') + ' · ' + usd.format(spend) + ' ÷ ' + bookings.toLocaleString('en-US') + (bookings === 1 ? ' job' : ' jobs');
+    };
+    fields.forEach(field => field.addEventListener('input', update));
+    tool.querySelector('[data-example]')!.addEventListener('click', () => {
+      fields.forEach(field => { field.value = field.defaultValue; });
+      update();
+    });
+    update();
+    controls.hidden = false;
+  });
+</script>
+<style>
+  .job-cost { background: var(--surfaceMuted); padding-block: var(--space); }
+  .shell { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.12fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); }
+  h2 { max-width: 18ch; font-size: var(--headerFontSize); line-height: 1.06; }
+  p { margin: 1rem 0; max-width: 52ch; }
+  .text-link { margin-top: .5rem; }
+  .math { min-width: 0; background: var(--primaryDark); color: white; padding: clamp(1.2rem, 3.2vw, 3rem); border-radius: var(--radiusM); }
+  .heading { display: flex; align-items: center; justify-content: space-between; gap: .3rem 1rem; flex-wrap: wrap; }
+  h3 { font-size: 1.3rem; color: white; }
+  button { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; font-size: .89rem; color: #c6e8ff; background: transparent; border: 0; cursor: pointer; }
+  button:hover { text-decoration: underline; color: white; }
+  .math p { color: #d5e8fa; font-size: .93rem; margin: .6rem 0 1.2rem; }
+  .inputs { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: .85rem; }
+  label { display: grid; align-items: end; color: white; gap: .6rem; min-width: 0; font-size: .9rem; font-weight: 620; }
+  input { display: block; width: 100%; min-width: 0; min-height: 50px; border: 2px solid white; border-radius: .4rem; color: var(--headerColor); background: white; padding: .7rem; font: inherit; font-size: 1.05rem; }
+  input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+  input[aria-invalid="true"] { border-color: var(--accent); }
+  #cost-error { color: #ffd78a; }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); margin-top: 1.65rem; border-top: 1px solid #ffffff42; padding-top: 1.4rem; gap: 1rem; }
+  dt { color: white; font-size: .91rem; margin-bottom: .45rem; }
+  dd { font-weight: 740; letter-spacing: -.04em; font-size: clamp(1.45rem, 2.7vw, 2.5rem); color: white; line-height: 1.12; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  dl div:last-child dd { color: var(--accent); }
+  .math [data-cost-summary] { margin: 1.2rem 0 0; overflow-wrap: anywhere; }
+  @media(max-width: 58rem) { .shell { grid-template-columns: minmax(0,1fr); } }
+  @media(max-width: 37rem) {
+    .inputs { grid-template-columns: 1fr 1fr; }
+    label:first-child { grid-column: 1 / -1; }
+    dl { grid-template-columns: minmax(0,1fr); }
+  }
+</style>

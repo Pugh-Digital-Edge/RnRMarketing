@@ -7,7 +7,7 @@ import Landing from "@components/Landing.astro";
 
 // Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
 import {getOptimizedImage} from "@libs/utils";
-import landingImage from "@assets/images/landing/sierra-nevada.jpg";
+import landingImage from "@assets/images/restoration-team-planning.png";
 import buildingImage from "@assets/images/contact/building.jpeg";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 import { Image } from 'astro:assets';
@@ -17,7 +17,7 @@ const optimizedImage = await getOptimizedImage(landingImage);
 
 <BaseLayout
   title="Contact Our Restoration Marketing Agency"
-  description="Request a free Lead Flow Acceleration Session for your restoration company. We’ll review your territory, visibility, and lead opportunities; one company per territory, subject to availability."
+  description="Contact R&R Marketing to check availability in your service area. We work with one restoration company per agreed territory."
   preloadedImage={optimizedImage}
 >
   <!-- ============================================ -->
@@ -25,7 +25,7 @@ const optimizedImage = await getOptimizedImage(landingImage);
   <!-- ============================================ -->
 
   <Landing
-    title="Contact Our Restoration Marketing Team"
+    title="Contact R&amp;R Marketing"
     image={optimizedImage}
     isPageHeading
     compact
@@ -36,7 +36,7 @@ const optimizedImage = await getOptimizedImage(landingImage);
   <!-- ============================================ -->
 
   <section id="cs-contact">
-    <div class="cs-container">
+    <div class="shell">
       <form id="cs-form" name="Contact Form" method="post" action="/.netlify/functions/submit-lead" data-lead-phone-form netlify-honeypot="bot-field">
           <input type="hidden" name="form-name" value="Contact Form" />
           <p hidden aria-hidden="true">
@@ -45,10 +45,9 @@ const optimizedImage = await getOptimizedImage(landingImage);
               </label>
           </p>
         <div class="cs-content">
-          <span class="cs-topper">CHECK TERRITORY AVAILABILITY</span>
-          <h2 class="cs-title m-0">Check your service territory.</h2>
+          <h2 class="cs-title m-0">Check your service territory</h2>
           <p class="cs-text">
-              We work with one restoration company per service territory. Share your ZIP code and goals, and we’ll confirm availability and explain the next step.
+              We reserve each agreed service territory for one restoration company. Tell us which towns you cover and what work you want to book.
           </p>
         </div>
         <label>
@@ -95,8 +94,8 @@ const optimizedImage = await getOptimizedImage(landingImage);
             id="message"
             placeholder="Which cities do you serve, and what would you like to improve?"></textarea>
         </label>
-        <p class="form-guidance">Include a valid phone number to enable sending. We will review your territory and contact you about availability and next steps.</p>
-        <Button class="cs-button-solid" type="submit">Request Territory Check</Button>
+        <p class="form-guidance">Enter a valid phone number to send your request. We’ll follow up about availability in your area.</p>
+        <Button class="cs-button-solid" type="submit">Check my territory</Button>
         <p data-form-status role="status" aria-live="polite"></p>
       </form>
       <div class="cs-right-section">
@@ -136,364 +135,3 @@ const optimizedImage = await getOptimizedImage(landingImage);
   </section>
   <CaseStudyTeaser compact />
 </BaseLayout>
-
-<style lang="less">
-  /* PAGE-SPECIFIC STYLES FOR THE CONTACT PAGE */
-
-  /*-- -------------------------- -->
-<---          Contact           -->
-<--- -------------------------- -*/
-
-  /* Mobile - 360px */
-  @media only screen and (min-width: 0em) {
-    :root {
-      /* 13px - 16px */
-      --topperFontSize: clamp(0.8125rem, 1.6vw, 1rem);
-      /* 31px - 49px */
-      --headerFontSize: clamp(1.9375rem, 4.5vw, 3.0625rem);
-      --bodyFontSize: 1rem;
-
-      /* 60px - 100px top and bottom */
-      --sectionPadding: clamp(3.75em, 7.82vw, 6.25em) 1rem;
-    }
-
-    #cs-contact {
-      padding: var(--sectionPadding);
-
-      .cs-container {
-        width: 100%;
-        /* changes to 1280px at desktop */
-        max-width: (800/16rem);
-        margin: auto;
-      }
-
-      .cs-content {
-        width: 100%;
-        border: 0;
-        outline: 0;
-      }
-
-      .cs-topper {
-        text-align: left;
-        /* 8px - 12px */
-        margin-bottom: clamp(0.5rem, 1.4vw, 0.75rem);
-      }
-
-      .cs-title {
-        text-align: left;
-        max-width: (800/16rem);
-      }
-
-      .cs-text {
-        text-align: left;
-        /* 404px - 522px */
-        max-width: clamp(25.25rem, 30vw, 32.625rem);
-        margin: 0 auto 0 0;
-        /* 40px - 48px */
-        margin-bottom: clamp(2.5rem, 6.3vw, 3rem);
-      }
-
-      #cs-form {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 1.25rem 1.5rem;
-        min-width: 0;
-        width: 100%;
-        margin-bottom: (40/16rem);
-        .cs-content,
-        [data-phone-field],
-        .cs-label-message,
-        .cs-button-solid,
-        [data-form-status] { grid-column: 1 / -1; }
-        .form-guidance { grid-column: 1 / -1; margin: 0; font-size: .9rem; line-height: 1.65; }
-
-        [data-phone-field] {
-          min-width: 0;
-          gap: 1.25rem 1.5rem;
-          align-items: start;
-        }
-
-        [data-phone-error] { grid-column: 1 / -1; }
-        [data-form-status]:empty { display: none; }
-        .cs-content .cs-text { margin-bottom: 0.75rem; }
-
-        label {
-          min-width: 0;
-          width: 100%;
-          font-size: (16/16rem);
-          font-weight: 700;
-          line-height: 1.5em;
-          /* 12px - 20px */
-          margin-bottom: 0;
-          color: var(--headerColor);
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-start;
-          align-items: flex-start;
-        }
-
-        .cs-label-message {
-          /* 32px - 48px */
-          margin-bottom: 0.5rem;
-        }
-
-        input,
-        select,
-        textarea {
-          min-width: 0;
-          font-family: inherit;
-          font-size: (16/16rem);
-          width: 100%;
-          height: (56/16rem);
-          margin-top: (4/16rem);
-          /* prevents border & padding from affecting height */
-          box-sizing: border-box;
-          padding-inline: (16/16rem);
-          background-color: var(--surfaceMuted);
-          border: 1px solid var(--borderColor);
-          border-radius: (10/16rem);
-          transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
-
-          &:hover {
-            border-color: var(--primary);
-          }
-
-          &:focus {
-            outline: none;
-            background-color: #fff;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.15);
-          }
-        }
-
-        textarea {
-          font-family: inherit;
-          min-height: (120/16rem);
-          padding-top: (20/16rem);
-        }
-
-        .cs-button-solid {
-          width: 100%;
-          border: none;
-        }
-      }
-
-      .cs-right-section {
-        height: (320/16rem);
-        /* 24px - 40px top & bottom */
-        /* 20px - 40px left & right */
-        padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
-        border-radius: var(--radiusM);
-        box-shadow: var(--shadowM);
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        align-items: flex-start;
-        position: relative;
-        isolation: isolate;
-        /* cuts off corners on img tag */
-        overflow: hidden;
-
-        > :not(.cs-bg-picture) {
-          position: relative;
-          z-index: 2;
-        }
-      }
-
-      .cs-header {
-        /* 16px - 20px */
-        font-size: clamp(1rem, 3vw, 1.25rem);
-        font-weight: 700;
-        line-height: 1.2em;
-        margin-bottom: (8/16rem);
-        color: var(--bodyTextColorWhite);
-        display: block;
-      }
-
-      .cs-link {
-        /* 16px - 20px */
-        font-size: clamp(1rem, 3vw, 1.25rem);
-        line-height: 1.2em;
-        text-decoration: none;
-        margin-bottom: (20/16rem);
-        color: var(--bodyTextColorWhite);
-        display: block;
-        position: relative;
-
-        &:before {
-          /* Animated underline */
-          content: "";
-          width: 100%;
-          height: 2px;
-          /* current color of the parent */
-          background: currentColor;
-          opacity: 1;
-          display: block;
-          position: absolute;
-          bottom: (-2/16rem);
-          left: 0;
-          transform: scaleX(0);
-          transform-origin: left;
-          transition: transform 0.3s;
-        }
-
-        &:hover {
-          &:before {
-            transform: scaleX(1);
-          }
-        }
-
-        &:last-of-type {
-          margin-bottom: 0;
-        }
-      }
-
-      .cs-block {
-        /* sends second address line to the bottom on its own line */
-        display: block;
-      }
-
-      .cs-bg-picture {
-        width: 100%;
-        height: 100%;
-        display: block;
-        position: absolute;
-        top: 0;
-        left: 0;
-        z-index: 0;
-        pointer-events: none;
-        transition: transform 0.6s;
-
-        &:before {
-          /* background color overlay */
-          content: "";
-          width: 100%;
-          height: 100%;
-          background: linear-gradient(
-            180deg,
-            rgba(0, 0, 0, 0) 0%,
-            rgba(0, 0, 0, 0.8) 100%
-          );
-          display: block;
-          position: absolute;
-          top: 0;
-          left: 0;
-          z-index: 1;
-        }
-
-        img {
-          width: 100%;
-          height: 100%;
-          /* Makes img tag act as a background image */
-          object-fit: cover;
-          position: absolute;
-          top: 0;
-          left: 0;
-          z-index: 0;
-        }
-      }
-    }
-  }
-
-  /* Tablet - 700px */
-  @media only screen and (min-width: 43.75em) {
-    #cs-contact {
-      #cs-form {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        [data-phone-field] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      }
-    }
-  }
-
-  /* Small Desktop - 1024px */
-  @media only screen and (min-width: 64em) {
-    #cs-contact {
-      .cs-container {
-        max-width: (1280/16rem);
-        display: flex;
-        justify-content: flex-end;
-        align-items: flex-start;
-        gap: (80/16rem);
-      }
-
-      #cs-form {
-        max-width: (630/16rem);
-        label {
-          width: 100%;
-        }
-      }
-
-      .cs-right-section {
-        width: 40%;
-        max-width: (542/16rem);
-        /* changes to 578px at 1300px wide */
-        height: (686/16rem);
-        /* prevents flexbox from squishing it */
-        flex: none;
-
-        &:hover {
-          .cs-bg-picture {
-            transform: scale(1.1);
-          }
-        }
-      }
-
-      .cs-block {
-        /* goes back to inline so it stays "in line" with the rest of the text */
-        display: inline-block;
-      }
-    }
-  }
-
-  /* Small Desktop - 1300px */
-  @media only screen and (min-width: 81.25em) {
-    #cs-contact {
-      #cs-form {
-        label { max-width: 100%; }
-      }
-
-      .cs-right-section {
-        height: (578/16rem);
-      }
-    }
-  }
-
-  /* Dark Mode */
-  @media only screen and (min-width: 0em) {
-    body.dark-mode {
-      #cs-contact {
-        .cs-text,
-        .cs-title {
-          color: var(--bodyTextColorWhite);
-        }
-
-        .cs-topper {
-          color: var(--primaryLight);
-        }
-
-        #cs-form {
-          label,
-          input,
-          textarea {
-            color: var(--bodyTextColorWhite);
-            background-color: transparent;
-
-            &::placeholder {
-              /* lighten up the color of the text by 40%*/
-              filter: brightness(1.4);
-            }
-          }
-        }
-
-        .cs-bg-picture {
-          background-color: #000;
-
-          img {
-            /* lets parent background-color bleed through and darken it */
-            opacity: 0.5;
-          }
-        }
-      }
-    }
-  }
-</style>

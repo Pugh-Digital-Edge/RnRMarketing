@@ -1,9 +1,9 @@
 ---
 title: "How to Market a Restoration Company: 12 Practical Ideas"
-description: "Build a restoration marketing plan around qualified demand, service-area visibility, call quality, referral relationships, and booked-job tracking."
+description: "Turn 12 ideas into a 90-day restoration marketing plan. Pick a service area, improve ads and local search, and track which calls turn into booked work."
 author: Matt Pugh
 date: 2024-11-18T23:04:00.000Z
-updated: 2026-08-10T18:00:00.000Z
+updated: 2026-12-14T16:47:00.000Z
 image: src/assets/images/blog/how-to-market-restoration-company.webp
 imageAlt: "Restoration company owner and marketing strategist reviewing a territory-based marketing plan."
 tags:
@@ -20,9 +20,9 @@ faqs:
     answer: "Track spend, source, service requested, territory, qualified-lead status, booked inspection or job, and documented revenue. Calls and forms alone do not show whether marketing produced useful work."
 ---
 
-The best way to market a restoration company is to connect local demand with the services, territory, and job types the business can actually handle. That usually means combining local SEO, paid search, a clear website, reputation management, referral relationships, and disciplined lead tracking. **Remediation & Restoration Marketing** recommends measuring qualified calls and booked work rather than impressions or raw lead volume alone, so marketing decisions stay tied to operations.
+**Start your restoration marketing plan with the jobs you want to book this month.** If your water crew has openings in three towns, a call from a homeowner with a flooded basement in one of those towns is the one you want your site and ads to earn.
 
-The twelve ideas below are not a checklist of channels to buy all at once. They are building blocks for a system restoration owners can prioritize according to capacity, service mix, market conditions, and evidence.
+Use these 12 ideas to decide how to reach that customer. Then follow the [90-day plan](#a-practical-90-day-marketing-sequence) to put the work on your calendar and measure the jobs it brings in.
 
 ## 1. Define the Restoration Work You Want More Of
 
@@ -167,20 +167,32 @@ Do not combine every service and territory into one blended number. A commercial
 
 ## A Practical 90-Day Marketing Sequence
 
-### Days 1–30: establish the operating truth
+Choose one service and one area. Start a weekly scorecard with six columns for the source, spend, inquiries, qualified calls, booked jobs, and the reason a job fell through. Put one person in charge of the numbers and another in charge of the next action.
 
-Define qualified leads, priority services, territory, capacity, call routing, and sales stages. Audit the website, Business Profile, campaign settings, tracking numbers, forms, and existing source data. Correct inaccurate claims or location information before buying more traffic.
+### Days 1–30 · Find out where you lose calls
 
-### Days 31–60: align acquisition and conversion
+- **Owner** — Mark the ZIP codes your crews can reach and how many more jobs you can take there.
+- **Dispatcher** — Review the last month of inquiries. Mark which ones fit, which went unanswered, and which turned into jobs.
+- **Marketing lead** — Search for that service from a phone. Compare your Google listing, ads, and website. Test the phone number and contact form.
 
-Improve the highest-priority service pages, tighten paid-search structure, strengthen internal links, and standardize review requests. Train the call team on lead stages and rejection reasons. Start one useful content or relationship-development initiative tied to an identified audience.
+**By day 30** you should know which source brought in the most booked work and where good calls slipped away.
 
-### Days 61–90: connect outcomes and decide
+### Days 31–60 · Fix the biggest obstacle
 
-Reconcile source data with inspections, estimates, booked jobs, and revenue where available. Review performance by service and territory. Increase investment only where lead quality, capacity, and economics support it. Document the next test and the condition that would cause the team to stop it.
+- **Owner** — Choose one problem to solve first. For example, if callers keep asking whether you serve their town, start with coverage.
+- **Marketing lead** — Put the towns you serve and a tap-to-call number on the service page. Check that your ads cover the same area.
+- **Dispatcher** — Track how many people ask about coverage and how many schedule work. Follow up on missed calls and record the outcome.
 
-## The Bottom Line
+**By day 60** compare those numbers with the first month. Keep the change if more of the right callers book work.
 
-Good restoration marketing is not a collection of disconnected tactics. It is a system that connects the company’s actual capabilities to local demand, makes the buying path clear, and follows each opportunity far enough to support a business decision.
+### Days 61–90 · Decide where the next dollar goes
 
-Start with qualified demand, territory, and tracking. Then choose the SEO, PPC, website, reputation, social, content, and relationship work that closes a specific gap. That approach gives restoration owners a clearer basis for growth without relying on invented results or vanity metrics.
+- **Marketing lead** — Use the [cost per booked job calculator](/services/ppc/#job-cost) for each campaign.
+- **Dispatcher** — Confirm how many jobs each caller booked. In [one Chicago campaign](/case-studies/chicago-restoration-lead-growth/), a single ad lead brought in three jobs.
+- **Owner** — Compare the cost of winning a job with what that work earned. Pick one campaign to expand, improve, or pause and set a review date.
+
+**By day 90** you’ll have a budget decision tied to the work your crews want and can take.
+
+## Build a Plan for Your Market
+
+[Request a free strategy call with Matt](/schedule/). In 30 minutes, you’ll look at a local search together and choose the first steps for your service area.
