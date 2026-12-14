@@ -68,12 +68,14 @@ export async function reserve({ store, clock, request, ip }, site) {
   // Any future paid API or cost change needs a separately approved ledger.
   if (HTML_SCAN_MAX_METERED_COST_MICROS !== 0) throw new AuditError('STORAGE', 503);
   const token = request.headers.get('X-Audit-Token');
-  if (!token || !request.headers.has('cookie')) throw new AuditError('UNAUTHORIZED', 401);
+  if (!token) throw new AuditError('TICKET_REQUIRED', 401);
+  if (!request.headers.has('cookie')) throw new AuditError('SESSION_REQUIRED', 401);
   return transact(store, clock, ({ entries, salt, day }, now) => {
     const payload = verifyToken(salt, 'homepage', token, now);
     const visitor = session(request, { signingSecret: salt }, now).hash;
     const network = digest(salt, 'ip', ip);
-    if (visitor !== payload.visitor || network !== payload.ip) throw new AuditError('UNAUTHORIZED', 401);
+    if (visitor !== payload.visitor) throw new AuditError('SESSION_REQUIRED', 401);
+    if (network !== payload.ip) throw new AuditError('NEW_CONNECTION', 401);
     const ticket = digest(salt, 'use', payload.id);
     const domain = digest(salt, 'site', site);
     if (entries.some(row => row.ticket === ticket)) throw new AuditError('UNAUTHORIZED', 401);

@@ -70,7 +70,7 @@ function fixture() {
       } },
     run: (url, init = {}, address = ip) => homepageRequest(new Request(url, init), { ip: address }, state.options),
     grant: async (address = ip, Cookie = '') => {
-      const response = await state.run(endpoint + '?challenge=1', { headers: { 'X-Audit-Action': 'homepage', Cookie } }, address);
+      const response = await state.run(endpoint, { method: 'POST', headers: { Origin: origin, 'X-Audit-Action': 'homepage', Cookie } }, address);
       assert.equal(response.status, 200);
       const header = response.headers.get('set-cookie');
       assert.match(header, /HttpOnly; Secure; SameSite=Strict/);
@@ -123,6 +123,10 @@ test('requests are bound to the expected browser, origin and purpose, with no pr
   const f = fixture();
   const grant = await f.grant();
   assert.equal((await f.run(endpoint + '?challenge=1')).status, 403);
+  assert.equal((await f.run(endpoint, { method: 'POST', headers: { 'X-Audit-Action': 'homepage' } })).status, 403);
+  assert.equal((await f.post(grant, valid, ip, { 'X-Audit-Action': 'homepage' })).status, 400);
+  const legacy = await f.run(endpoint + '?challenge=1', { headers: { 'X-Audit-Action': 'homepage' } });
+  assert.equal(legacy.status, 200);
   assert.equal((await f.post({})).status, 401);
   assert.equal((await f.post(grant, valid, '203.0.113.9')).status, 401);
   assert.equal((await f.post(grant, valid, ip, { Origin: 'https://another.example' })).status, 403);

@@ -311,7 +311,11 @@ const homepageConfig = { enabled: true, reportEnabled: false, mode: 'homepage' }
 test('URL alone runs a full homepage check and prefills only the separate optional review', async () => {
   const url = 'https://your-restoration.com/';
   const ui = setup({ config: homepageConfig, handle: (endpoint, options) => {
-    if (endpoint.endsWith('?challenge=1')) return response({ token: 'once' });
+    if (options.headers['X-Audit-Action'] === 'homepage') {
+      assert.equal(options.method, 'POST');
+      assert.equal(options.body, undefined);
+      return response({ token: 'once' });
+    }
     assert.equal(options.headers['X-Audit-Token'], 'once');
     assert.deepEqual(JSON.parse(options.body), { url });
     return response({ status: 'complete', report: completeReport(ui, { url, pages: [{ url, status: 'checked' }] }) });
@@ -344,7 +348,7 @@ test('URL alone runs a full homepage check and prefills only the separate option
 });
 
 test('a blocked homepage never receives a fictional score and the address can be corrected', async () => {
-  const ui = setup({ config: homepageConfig, handle: path => path.endsWith('?challenge=1')
+  const ui = setup({ config: homepageConfig, handle: (path,options) => options.headers['X-Audit-Action'] === 'homepage'
     ? response({token:'once'}) : response({code:'UNAVAILABLE',error:'Please check the homepage address.'},{status:422}) });
   await drain();
   await ui.get('[data-audit-form]').dispatch('submit');

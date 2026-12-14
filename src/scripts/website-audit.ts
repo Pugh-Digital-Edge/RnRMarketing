@@ -570,8 +570,8 @@ export function setupWebsiteAudit(root: ParentNode = document) {
         progressTitle.textContent = "Checking your homepage";
         progressText.textContent = "Looking for ways to call, service areas, customer proof and search details.";
         const controller = requestController;
-        const ticket = await request<{ token: string }>(AUDIT_ENDPOINT + "?challenge=1",
-          { headers: { "X-Audit-Action": "homepage" } }, controller, 8000);
+        const ticket = await request<{ token: string }>(AUDIT_ENDPOINT,
+          { method: "POST", headers: { "X-Audit-Action": "homepage" } }, controller, 8000);
         if (currentSequence !== sequence) return;
         if (!ticket.data?.token || typeof ticket.data.token !== "string") throw new AuditRequestError(PUBLIC_PREVIEW_NOTICE);
         const { data } = await request<JobResponse>(AUDIT_ENDPOINT, {

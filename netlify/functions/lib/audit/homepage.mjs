@@ -6,7 +6,10 @@ import { issueTicket, reserve, release } from './homepage-limits.mjs';
 
 const configuration = Object.freeze({ enabled: true, mode: 'homepage', reportEnabled: false });
 const messages = {
-  UNAUTHORIZED: 'We couldn’t verify this request. Allow cookies for this site and try again.',
+  UNAUTHORIZED: 'This scan request has expired. Please try again.',
+  SESSION_REQUIRED: 'Allow cookies for this site and try your scan again.',
+  NEW_CONNECTION: 'Your connection changed. Please try your scan again.',
+  TICKET_REQUIRED: 'We couldn’t verify this request. Reload the page and try again.',
   INVALID_TARGET: 'Enter a public website address, such as yourcompany.com.',
   INVALID_PAYLOAD: 'Enter just your website address and try again.',
   ORIGIN_DENIED: 'Start your scan on the R&R website.',
@@ -51,12 +54,15 @@ export async function homepageRequest(request, context, {
       throw new AuditError('ORIGIN_DENIED', 403);
     }
     if (request.method === 'GET' && !url.search) return respond(configuration);
-    const challenge = request.method === 'GET' && url.search === '?challenge=1';
-    if (!challenge && (request.method !== 'POST' || url.search)) throw new AuditError('INVALID_PAYLOAD', 405);
-    if (challenge) {
-      if (request.headers.get('X-Audit-Action') !== 'homepage') throw new AuditError('ORIGIN_DENIED', 403);
-    } else {
-      requireOrigin(request, { origin });
+    // Use the same non-cacheable POST route for issuance and redemption.
+    // Keep the existing GET handshake for tabs opened before this release.
+    const legacy = request.method === 'GET' && url.search === '?challenge=1';
+    if (!legacy && (request.method !== 'POST' || url.search)) throw new AuditError('INVALID_PAYLOAD', 405);
+    if (!legacy) requireOrigin(request, { origin });
+    const challenge = request.headers.get('X-Audit-Action') === 'homepage';
+    if (legacy && !challenge) throw new AuditError('ORIGIN_DENIED', 403);
+    if (challenge && !legacy && (request.headers.has('X-Audit-Token') || request.headers.has('content-type'))) {
+      throw new AuditError('INVALID_PAYLOAD', 400);
     }
     const state = {
       clock, request, ip: trustedIp(context),
