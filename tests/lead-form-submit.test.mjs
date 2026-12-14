@@ -48,7 +48,7 @@ function setup(value, action = "/thank-you/", responseOk, options = {}) {
     document: { querySelectorAll: () => [form] },
     PHONE_VALIDATION_MESSAGE, validatePhoneNumber, URL, URLSearchParams,
     FormData: class { forEach(callback) { callback(phone.value, "phone"); } },
-    fetch: () => { fetches++; return responseOk === 'timeout' ? Promise.reject(new DOMException('Timed out', 'TimeoutError')) : responseOk === 'reject' ? Promise.reject(Error('network')) : responseOk === undefined ? new Promise(() => {}) : Promise.resolve({ ok: responseOk, headers: { get: () => options.contentType || (options.accepted ? "application/json" : "text/html") }, json: async () => options.malformed ? Promise.reject(Error('bad JSON')) : options.receipt || { ok: true, stage: 'request_accepted', submissionId: 'submission-1234', receiptSource: 'netlify_http' } }); },
+    fetch: () => { fetches++; return responseOk === 'timeout' ? Promise.reject(new DOMException('Timed out', 'TimeoutError')) : responseOk === 'reject' ? Promise.reject(Error('network')) : responseOk === undefined ? new Promise(() => {}) : Promise.resolve({ ok: responseOk, status: options.status, headers: { get: () => options.contentType || (options.accepted ? "application/json" : "text/html") }, json: async () => options.malformed ? Promise.reject(Error('bad JSON')) : options.receipt || { ok: true, stage: 'request_accepted', submissionId: 'submission-1234', receiptSource: 'netlify_http' } }); },
   };
   vm.runInNewContext(script, context);
   return { phone, button, error, status, receipts, redirects, timeouts, get fetches() { return fetches; },
@@ -205,4 +205,17 @@ test('static HTML 200, malformed JSON, wrong stage and wrong ID never create a r
     await s.submitAndWait(); assert.deepEqual(s.redirects, []); assert.deepEqual(s.receipts, []);
     assert.equal(s.button.disabled, false);
   }
+});
+
+test('verified form rejection explains the fix and keeps values without a receipt', async () => {
+  const message = 'Please remove pasted HTML and enter plain text. A regular URL is fine.';
+  const form = setup('(202) 555-0147', '/.netlify/functions/submit-lead', false, {
+    accepted: true, redirect: true, status: 422, receipt: { error: message },
+  });
+  await form.submitAndWait();
+  assert.equal(form.status.textContent, message);
+  assert.equal(form.phone.value, '+12025550147');
+  assert.equal(form.button.disabled, false);
+  assert.deepEqual(form.receipts, []);
+  assert.deepEqual(form.redirects, []);
 });

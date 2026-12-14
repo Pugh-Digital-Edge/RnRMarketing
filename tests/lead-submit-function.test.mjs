@@ -34,3 +34,17 @@ test('malformed request JSON is rejected before provider forwarding', async t =>
  const response = await submit(new Request('https://example.test/.netlify/functions/submit-lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{broken' }));
  assert.equal(response.status, 422);
 });
+
+test('pasted link markup is rejected before alerts; plain-text links keep the normal route', async t => {
+  const requestFields = { ...fields, 'form-name': 'Contact Form' };
+  const provider = t.mock.method(globalThis, 'fetch', async () => new Response('Accepted', { status: 200 }));
+  for (const message of ['A pitch <a href="https://example.test">Click</a>', '<IFRAME src="https://example.test">']) {
+    const blocked = await submit(request({ ...requestFields, Message: message }));
+    assert.equal(blocked.status, 422);
+    assert.match((await blocked.json()).error, /plain text/);
+  }
+  assert.equal(provider.mock.callCount(), 0);
+  const accepted = await submit(request({ ...requestFields, Message: 'Here is my report: https://example.test/report' }));
+  assert.equal(accepted.status, 200);
+  assert.equal(provider.mock.callCount(), 1);
+});

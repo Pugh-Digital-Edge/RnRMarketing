@@ -1,6 +1,10 @@
 import { validatePhoneNumber } from './phone.js';
 
 export const LEAD_FORMS = new Set(['Schedule Lead Form', 'Contact Form', 'Chat Widget Submission']);
+const freeTextFields = ['name', 'company', 'service-area', 'goals', 'Message', 'message'];
+// These are plain-text lead fields. Keep ordinary URLs (e.g. a loss report)
+// and remove the ability to submit actual hyperlink/embed markup as a lead.
+const pastedLinkMarkup = /<\s*(?:a\b[^<>]{0,512}\bhref\s*=|(?:iframe|object|embed)\b)/i;
 const scopes = new Set(['full-program', 'paid-led', 'single-service', 'not-sure']);
 
 export async function readLeadFields(request) {
@@ -31,6 +35,9 @@ export function validateLeadFields(fields) {
   if (!LEAD_FORMS.has(formName)) return { error: 'Unknown lead form.' };
   if (fields.get('bot-field') || fields.get('chat-bot-field') || fields.get('test-flow') === '1') {
     return { ignored: true };
+  }
+  if (freeTextFields.some(key => pastedLinkMarkup.test(fields.get(key) || ''))) {
+    return { error: 'Please remove pasted HTML and enter plain text. A regular URL is fine.' };
   }
   const phone = validatePhoneNumber(fields.get('phone') || '', fields.get('phone-country') || 'US');
   if (!phone.valid) return { error: 'Please enter a valid phone number, including the area code.' };

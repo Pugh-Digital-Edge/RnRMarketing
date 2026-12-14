@@ -137,3 +137,13 @@ test('native contact/chat recovery retains multiline messages in escaped textare
     if (form === 'Contact Form') assert.match(html, /<input type="text" name="zip"/);
   }
 });
+
+test('pasted hyperlink markup is blocked even on a direct static form post', async () => {
+  const contact = { 'form-name': 'Contact Form', name: 'QA', email: 'qa@example.test', phone: '+12025550147' };
+  const junk = request({ ...contact, Message: '<a href="https://example.test">An unrelated link</a>' }, '/');
+  const response = await gate(junk, { next() { throw Error('must not store'); } });
+  assert.equal(response.status, 422);
+  assert.match((await response.json()).error, /plain text/);
+  const plain = request({ ...contact, Message: 'Report: https://example.test/report' }, '/');
+  assert.equal(await (await gate(plain, { next() { return new Response('provider'); } })).text(), 'provider');
+});

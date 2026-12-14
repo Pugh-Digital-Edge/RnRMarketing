@@ -122,7 +122,18 @@ function setupLeadForm(form: HTMLFormElement) {
           ? { signal: AbortSignal.timeout(15_000) } : {}),
       });
 
-      if (!response.ok) throw new Error("Lead submission failed");
+      if (!response.ok) {
+        if (response.status === 422 && response.headers?.get("content-type")?.includes("application/json")) {
+          const rejection = await response.json().catch(() => null);
+          if (typeof rejection?.error === "string" && rejection.error.length <= 160) {
+            if (status) status.textContent = rejection.error;
+            form.dispatchEvent(new Event("lead-request-error"));
+            submitButtons.forEach((button) => { button.disabled = false; });
+            return;
+          }
+        }
+        throw new Error("Lead submission failed");
+      }
       if (requestReceipt) {
         const id = form.querySelector<HTMLInputElement>("[data-submission-id]")?.value;
         if (!response.headers?.get("content-type")?.includes("application/json")) throw new Error("Missing request receipt");
@@ -142,7 +153,6 @@ function setupLeadForm(form: HTMLFormElement) {
       form.reset();
       touched = false;
       error.hidden = true;
-      const status = form.querySelector<HTMLElement>("[data-form-status]");
       if (status) status.textContent = "Thanks. Your message was sent.";
       validate();
     } catch (error) {
