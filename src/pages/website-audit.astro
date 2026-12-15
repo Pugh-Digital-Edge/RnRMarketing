@@ -594,24 +594,6 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
   .wa .wa-hero h1 { letter-spacing:-.04em !important; font-size:clamp(2.75rem,5.85vw,4.75rem); margin:0; }
   .wa .wa-lede { max-width:55ch; text-wrap:balance; margin:1.25rem auto 0; font-size:var(--bodyFontSize); line-height:1.55; }
   .wa .wa-scan-panel { margin:0; }
-  .wa:is([data-audit-mode="homepage"],[data-audit-mode="loading"]) .wa-scan-panel {
-    padding:0; background:transparent; color:white;
-    & :is([data-audit-form-title],[data-audit-form-copy]) { display:none; }
-    & [data-audit-form] { margin:0; grid-template-columns:minmax(0,1fr) auto; gap:.65rem .85rem; }
-    & [data-audit-form] > .wa-field:has(#audit-url) { display:contents; }
-    & label[for="audit-url"] { grid-column:1/-1; line-height:1.4; font-size:1rem; }
-    & .wa-domain { grid-column:1; grid-row:2; }
-    & #audit-url { min-height:3.65rem; height:100%; font-size:1rem; background:white; }
-    & #audit-url:focus { outline:3px solid #74ecf6; outline-offset:3px; }
-    & [data-audit-submit] { grid-column:2; grid-row:2; gap:1.6rem; }
-    & #audit-url-help { grid-column:1/-1; font-size:.875rem; color:#d1e0f1; line-height:1.5; }
-    & .wa-sample-action { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25rem 1rem; border:0; margin:1rem 0 0; padding:0; }
-    & .wa-sample-action button { color:#8ae9f3; font-size:1rem; text-decoration-thickness:1px; }
-    & .wa-sample-action button:focus-visible,& [data-audit-submit]:focus-visible { outline-color:#74ecf6; }
-    & .wa-intro-note { font-size:.875rem; line-height:1.5; }
-    & .wa-form-error { background:white; }
-    & .wa-setup { color:white; }
-  }
   .wa .wa-method { align-items:start; }
   .wa .wa-method h2 { margin:0; line-height:1.07; max-width:16ch; }
   .wa .wa-method>div>p:not(.wa-eyebrow),.wa .wa-method-items p { font-size:var(--bodyFontSize); line-height:1.6; margin-top:.65rem; color:var(--bodyTextColor); }
@@ -645,12 +627,6 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
     .wa .wa-intro { text-align:left; justify-self:start; }
     .wa .wa-hero h1 { font-size:clamp(2.15rem,11vw,3.7rem); letter-spacing:-.045em !important; }
     .wa .wa-lede { text-wrap:pretty; margin:1rem 0 0; }
-    .wa:is([data-audit-mode="homepage"],[data-audit-mode="loading"]) .wa-scan-panel {
-      & [data-audit-form] { grid-template-columns:minmax(0,1fr); gap:.65rem; }
-      & #audit-url { min-height:3.35rem; }
-      & [data-audit-submit] { grid-column:1; grid-row:3; padding:.8rem 1.15rem; }
-      & .wa-sample-action { margin-top:.8rem; gap:.25rem; flex-direction:column; align-items:flex-start; }
-    }
     .wa .wa-method { padding-block:2.3rem; gap:1.65rem; }
     .wa .wa-method-items { gap:1.2rem; }
     .wa .wa-method-items>div { padding-bottom:1.2rem; }
@@ -740,5 +716,35 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
     .wa .wa-report .wa-fix p,.wa .wa-report .wa-evidence,.wa .wa-report .wa-category p { margin-top:3pt !important; }
     .wa .wa-report summary,.wa .wa-report .wa-check-body,.wa .wa-report .wa-scope-body { display:block; padding:0; }
     .wa .wa-check-state { margin-right:8pt; }
+  }
+</style>
+
+<!-- Compile these nested selectors before Netlify minifies the inline styles. -->
+<style is:global lang="less">
+  .wa:is([data-audit-mode="homepage"],[data-audit-mode="loading"]) .wa-scan-panel {
+    padding:0; background:transparent; color:white;
+    & :is([data-audit-form-title],[data-audit-form-copy]) { display:none; }
+    & [data-audit-form] { margin:0; grid-template-columns:minmax(0,1fr) auto; gap:.65rem .85rem; }
+    & [data-audit-form] > .wa-field:has(#audit-url) { display:contents; }
+    & label[for="audit-url"] { grid-column:1/-1; line-height:1.4; font-size:1rem; }
+    & .wa-domain { grid-column:1; grid-row:2; }
+    & #audit-url { min-height:3.65rem; height:100%; font-size:1rem; background:white; }
+    & #audit-url:focus { outline:3px solid #74ecf6; outline-offset:3px; }
+    & [data-audit-submit] { grid-column:2; grid-row:2; gap:1.6rem; }
+    & #audit-url-help { grid-column:1/-1; font-size:.875rem; color:#d1e0f1; line-height:1.5; }
+    & .wa-sample-action { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25rem 1rem; border:0; margin:1rem 0 0; padding:0; }
+    & .wa-sample-action button { color:#8ae9f3; font-size:1rem; text-decoration-thickness:1px; }
+    & .wa-sample-action button:focus-visible,& [data-audit-submit]:focus-visible { outline-color:#74ecf6; }
+    & .wa-intro-note { font-size:.875rem; line-height:1.5; }
+    & .wa-form-error { background:white; }
+    & .wa-setup { color:white; }
+  }
+  @media(max-width:700px) {
+    .wa:is([data-audit-mode="homepage"],[data-audit-mode="loading"]) .wa-scan-panel {
+      & [data-audit-form] { grid-template-columns:minmax(0,1fr); gap:.65rem; }
+      & #audit-url { min-height:3.35rem; }
+      & [data-audit-submit] { grid-column:1; grid-row:3; padding:.8rem 1.15rem; }
+      & .wa-sample-action { margin-top:.8rem; gap:.25rem; flex-direction:column; align-items:flex-start; }
+    }
   }
 </style>
