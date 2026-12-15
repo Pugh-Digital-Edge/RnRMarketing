@@ -15,12 +15,12 @@
   .blog-h1 { margin: 1.25rem 0 1.5rem; font-size: clamp(2.15rem, 4.05vw, 4.1rem); line-height: 1.05; }
   .blog-authorGroup { display: flex; align-items: center; gap: .6rem .9rem; flex-wrap: wrap; margin-bottom: 2rem; color: var(--secondary); font-size: .93rem; }
   .blog-author { color: var(--headerColor); font-weight: 660; }
-  .blog-author-img img { border-radius: 50%; }
+  .blog-author-img img { display: block; width: 2rem; height: 2rem; border-radius: 50%; background: var(--surfaceMuted); }
   .blog-dot { width: .23rem; height: .23rem; border-radius: 50%; background: #8191a6; }
   .blog-mainImage img { width: 100%; aspect-ratio: 1.85; object-fit: cover; border-radius: var(--radiusM); }
 }
 #blog-content {
-  margin: 2.5rem auto 0; max-width: 70ch; color: #273f56;
+  margin: 2.5rem auto 0; max-width: 65ch; color: #273f56;
   font-size: clamp(1.04rem, 1.32vw, 1.19rem); line-height: 1.77;
   h2, h3, h4 { line-height: 1.18; margin: 2em 0 .65em; }
   h2 { font-size: clamp(1.7rem, 2.7vw, 2.55rem); }
@@ -49,9 +49,15 @@
   [open] summary::after { transform: rotate(225deg); }
   [open] summary { color: var(--primary); }
 }
+@media(min-width: 60.01rem) and (max-width: 75rem) {
+    .blog-container { gap: 4%; grid-template-columns: minmax(0, 2.1fr) minmax(17rem, 1fr); }
+    .blog-sidebar .blog-feature { grid-template-columns: 3.5rem auto; gap: .75rem; }
+    .blog-sidebar .feature-h3 { font-size: 1rem; }
+}
 @media(max-width: 60rem) {
   .blog-container { grid-template-columns: minmax(0,1fr); gap: 3rem; max-width: 46rem; }
 }
 @media(max-width: 32rem) {
+    .blog-article .blog-h1 { font-size: clamp(1.85rem, 8.6vw, 2.15rem); text-wrap: balance; }
   .blog-article .blog-authorGroup { gap: .5rem; font-size: .85rem; }
 }

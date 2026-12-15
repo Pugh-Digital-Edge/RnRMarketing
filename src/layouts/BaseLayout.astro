@@ -214,15 +214,14 @@ const absoluteOpenGraphImage = openGraphImage.startsWith('http')
                     }
                 }
                 </script>
-            <!-- Prioritize only the responsive hero asset needed for this viewport. -->
-            {preloadedImageMobile && preloadedImage ? (
-                <>
-                    <link rel="preload" href={preloadedImageMobile.src} imagesrcset={preloadedImageMobile.srcSet} imagesizes={preloadedImageMobile.sizes ?? '100vw'} media="(max-width: 600px)" as="image" fetchpriority="high" />
-                    <link rel="preload" href={preloadedImage.src} imagesrcset={preloadedImage.srcSet} imagesizes={preloadedImage.sizes ?? '100vw'} media="(min-width: 601px)" as="image" fetchpriority="high" />
-                </>
-            ) : preloadedImage ? (
-                <link rel="preload" href={preloadedImage.src} imagesrcset={preloadedImage.srcSet} imagesizes={preloadedImage.sizes ?? '100vw'} as="image" fetchpriority="high" />
-            ) : null}
+            <!-- One format per viewport. Browsers without AVIF use the high-priority WebP in the picture. -->
+            {[
+              { image: preloadedImageMobile?.avif, media: "(max-width: 600px)" },
+              { image: preloadedImage?.avif, media: preloadedImageMobile ? "(width > 600px)" : undefined },
+            ].map(({ image, media }) => image && (
+                <link rel="preload" as="image" type={image.type} media={media} href={image.src}
+                    imagesrcset={image.srcSet} imagesizes={image.sizes} fetchpriority="high" />
+            ))}
             <link rel="preload" href={displayFace} as="font" type="font/woff2" crossorigin />
             <link rel="preload" href={bodyFace} as="font" type="font/woff2" crossorigin />
             <meta name="google-site-verification" content="Uhclxmf6JyErwpzjc2QhHZuENaQhwtR-TNMMiQVTT6o" />
@@ -242,8 +241,7 @@ const absoluteOpenGraphImage = openGraphImage.startsWith('http')
 
             <!--Favicons-->
             <link rel="icon" type="image/png" href="/assets/favicons/favicon-96x96.png" sizes="96x96" />
-            <link rel="icon" type="image/svg+xml" href="/assets/favicons/favicon.svg" />
-            <link rel="shortcut icon" href="/assets/favicons/favicon.ico" />
+            <link rel="icon" type="image/svg+xml" href="/assets/favicons/favicon.svg" sizes="any" />
             <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicons/apple-touch-icon.png" />
             <link rel="manifest" href="/assets/favicons/site.webmanifest" />
             <meta name="msapplication-TileColor" content="#da532c">
@@ -481,7 +479,7 @@ const absoluteOpenGraphImage = openGraphImage.startsWith('http')
             </main>
             {!conversionOnly && <Footer />}
             <script>
-                import "@scripts/lead-phone-form";
+                import "@scripts/lead-phone-loader";
             </script>
             <style is:global>
                 [data-phone-field] { display: grid; gap: 0.5rem; }

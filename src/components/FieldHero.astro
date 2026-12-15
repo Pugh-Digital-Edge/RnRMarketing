@@ -4,7 +4,7 @@ import { getOptimizedImage } from '@libs/utils';
 import drying from '@assets/images/restoration-drying-hero.png';
 import fire from '@assets/images/fire-restoration-inspection.png';
 
-const { storm } = Astro.props;
+const { storm, stormMobile } = Astro.props;
 // Lucide's cloud-lightning, droplet and flame paths on the same 24-unit grid.
 const images = [
   { ...storm, name: 'Storm damage cleanup', label: 'Storm cleanup', focus: '85%',
@@ -22,8 +22,23 @@ const bands = [0, 2, 4, 5, 6, 6, 5, 3, 0, 1, 2, 3, 4, 5];
     <div class="reel">
       {images.map((photo, i) => (
         <div class="frame" style={`--focus: ${photo.focus}`} data-active={i === 0 ? '' : undefined} data-name={photo.name} data-label={photo.label} data-icon={photo.icon}>
-          <img src={photo.src} srcset={photo.srcSet} sizes="100vw" width={photo.attributes.width} height={photo.attributes.height}
-            alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'low'} decoding="async" />
+          {i === 0 ? (
+            <picture>
+              <source media="(max-width: 600px)" type="image/avif" srcset={stormMobile.avif.srcSet} sizes={stormMobile.sizes} />
+              <source media="(max-width: 600px)" srcset={stormMobile.srcSet} sizes={stormMobile.sizes} />
+              <source type="image/avif" srcset={photo.avif.srcSet} sizes={photo.sizes} />
+              <img src={photo.src} srcset={photo.srcSet} sizes={photo.sizes} width={photo.attributes.width} height={photo.attributes.height}
+                alt="" loading="eager" fetchpriority="high" decoding="async" />
+            </picture>
+          ) : (
+            <template>
+              <picture>
+                <source type="image/avif" srcset={photo.avif.srcSet} sizes={photo.sizes} />
+                <img src={photo.src} srcset={photo.srcSet} sizes={photo.sizes} width={photo.attributes.width} height={photo.attributes.height}
+                  alt="" decoding="async" />
+              </picture>
+            </template>
+          )}
         </div>
       ))}
     </div>
@@ -74,9 +89,33 @@ const bands = [0, 2, 4, 5, 6, 6, 5, 3, 0, 1, 2, 3, 4, 5];
     const rail = EmblaCarousel(field.querySelector<HTMLElement>('.photos')!, {
       loop: true, duration: 30, breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } },
     }, [Fade()]);
+    // A CSS-hidden or lazy slide is still close enough for browsers to fetch.
+    // Keep the two alternate scenes inert until a visitor reaches for them.
+    const frames = rail.slideNodes();
+    const prepare = () => {
+      for (const template of field.querySelectorAll<HTMLTemplateElement>('.frame template')) {
+        template.replaceWith(template.content);
+      }
+    };
+    controls.addEventListener('pointerenter', prepare, { once: true });
+    controls.addEventListener('focusin', prepare, { once: true });
+    field.querySelector('.photos')!.addEventListener('pointerdown', prepare, { once: true, passive: true });
+    let last = frames[0].querySelector('img')!;
     const update = () => {
       const index = rail.selectedScrollSnap();
-      const frames = rail.slideNodes();
+      if (index) prepare();
+      const frame = frames[index];
+      const target = frame.querySelector('img')!;
+      // Keep the last decoded scene behind an incoming slide on a slow swipe.
+      if (!target.naturalWidth && last.naturalWidth) {
+        frame.style.backgroundImage = `url("${last.currentSrc}")`;
+        frame.style.backgroundPosition = getComputedStyle(last).objectPosition;
+        target.addEventListener('load', () => {
+          frame.style.removeProperty('background-image');
+          frame.style.removeProperty('background-position');
+          if (rail.selectedScrollSnap() === index) last = target;
+        }, { once: true });
+      } else if (target.naturalWidth) last = target;
       const { name, label, icon } = frames[index].dataset;
       if (caption.textContent !== label) {
         caption.textContent = label!;
@@ -122,7 +161,7 @@ const bands = [0, 2, 4, 5, 6, 6, 5, 3, 0, 1, 2, 3, 4, 5];
   }
   .reel { display: flex; height: 100%; touch-action: pan-y pinch-zoom; cursor: grab; }
   .reel:active { cursor: grabbing; }
-  .frame { flex: 0 0 100%; min-width: 0; position: relative; overflow: hidden; }
+  .frame { flex: 0 0 100%; min-width: 0; position: relative; overflow: hidden; background-size: cover; }
   .frame img { object-fit: cover; object-position: var(--focus) center; user-select: none; }
   /* A short sweep in the horizontal rhythm of the R&R mark. No extra photo layers. */
   .shutter { position: absolute; inset: 0; display: grid; pointer-events: none; }
@@ -189,6 +228,9 @@ const bands = [0, 2, 4, 5, 6, 6, 5, 3, 0, 1, 2, 3, 4, 5];
     .hero-actions { margin-top: 1.5rem; column-gap: 1.3rem; }
     .action { font-size: 1rem; min-height: 3.4rem; }
     .results-link { font-size: .95rem; }
+  }
+  @media (max-width: 600px) {
+    .frame:first-child img { object-position: 93% center; }
   }
   @media (max-width: 29.99rem) {
     .controls { gap: .55rem; }

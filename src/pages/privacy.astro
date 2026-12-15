@@ -1,4 +1,5 @@
 ---
+import CompanyEmail from "@components/CompanyEmail.astro";
 import BaseLayout from "src/layouts/BaseLayout.astro";
 import Landing from "@components/Landing.astro";
 // Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
@@ -37,7 +38,7 @@ import client from "@data/client.json";
 
     <h2>Your choices and questions</h2>
     <p>You can manage cookies and website storage through your browser settings. Blocking them can affect website measurement or functionality. You can contact us with questions about information you have provided, or to request access, correction, deletion, or an end to follow-up. Contacting us does not require submitting another website form.</p>
-    <p>Email: <a href={`mailto:${client.email}`}>{client.email}</a><br />Phone: <a href={`tel:${client.phoneForTel}`}>{client.phoneFormatted}</a></p>
+    <p>Email: <a href={`mailto:${client.email}`}><CompanyEmail /></a><br />Phone: <a href={`tel:${client.phoneForTel}`}>{client.phoneFormatted}</a></p>
   </article>
 </BaseLayout>
 

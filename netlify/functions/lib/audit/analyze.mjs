@@ -240,32 +240,32 @@ function hasCoverageWording(text, headings) {
 // Each step includes an observable result the owner can check with the team.
 // Keep this copy static, just like the homepage evidence. No scraped text.
 const completionTests = {
-  'tap-to-call': 'One tap opens the dialer with your dispatch number.',
-  'service-clarity': 'A new visitor can name the problem you solve and what your crew does first.',
-  'area-clarity': 'A homeowner can tell whether you serve their town before tapping Call.',
-  'contact-route': 'A test request reaches your team and the customer sees what happens next.',
-  'indexing-directive': 'Your web team confirms the search setting matches your plan for this page.',
-  https: 'Both the homepage and the contact form open over HTTPS without a warning.',
-  viewport: 'You can read the service and tap the call button without zooming or scrolling sideways.',
-  'trust-cues': 'A visitor can see a current credential or a real customer story beside the service.',
-  'company-information': 'A homeowner can find out who will arrive at their door.',
-  'primary-heading': 'Someone reading just the heading can describe your main service.',
-  'page-title': 'Your browser tab identifies both the company and the service.',
-  'meta-description': 'The description names the work, your area and how to reach you.',
+  'tap-to-call': 'One tap brings up the right number on your phone.',
+  'service-clarity': 'A homeowner can tell what you fix and what you’ll do when you arrive.',
+  'area-clarity': 'A homeowner can check their town before calling.',
+  'contact-route': 'Your team gets the message and the sender knows when to expect a reply.',
+  'indexing-directive': 'Your web designer confirms search engines can list the page or explains why it’s hidden.',
+  https: 'Your browser shows a secure connection on your homepage and contact page.',
+  viewport: 'You can read the page and tap the number without zooming or scrolling sideways.',
+  'trust-cues': 'A homeowner can see an example of how you helped someone with a similar problem.',
+  'company-information': 'A visitor can find out who will show up at the door.',
+  'primary-heading': 'Someone can tell what you do from the headline alone.',
+  'page-title': 'Your company name and main service show up in the browser tab.',
+  'meta-description': 'Your web designer can show you the new sentence in your website’s search settings.',
 };
 
 function homepageFixes(checks, url, readable) {
   const verification = [
-    ['tap-to-call', 'Test the call to dispatch', 'A working link still needs to reach the person who can dispatch a crew.', 'Open the homepage on your phone and tap the number. Try once during business hours and again after hours.', 'Both calls reach the person or service your team expects.'],
-    ['service-clarity', 'Try the five-second test', 'Someone dealing with property damage needs to know quickly whether you can help.', 'Show someone your homepage on a phone for five seconds. Ask what you do, where you work and how to get help.', 'They can answer all three questions without a hint.'],
-    ['trust-cues', 'Check the proof beside your call button', 'A homeowner is deciding who to let into their property.', 'Look at the review, project photo or credential closest to the call button. Confirm it is current and yours to share.', 'The proof relates to the job the customer needs and your team can back it up.'],
+    ['tap-to-call', 'See who answers after hours', 'When a pipe bursts at midnight, the caller needs to know if someone can come out tonight.', 'Open your homepage on your phone and tap the number. Call once during the day and once after hours.', 'Both calls reach the right person or give clear instructions for getting help.'],
+    ['service-clarity', 'Try the five-second test', 'You already know your business. A first-time visitor has to work it out from the page.', 'Show a neighbor your homepage for five seconds, then put the phone away. Ask what you fix, where you work and how to reach you.', 'They can answer all three questions without another look.'],
+    ['trust-cues', 'Check a review or certification', 'A homeowner may choose your crew because of a review or a qualification they see on the page.', 'Find a customer quote or certification on the page. Compare it with the original review or the date on the certificate.', 'The customer approved the quote or your certificate is still current.'],
   ];
   const fixes = [];
   if (!readable) {
     fixes.push({
-      title: 'Check the final homepage address',
-      why: 'The checker couldn’t read this homepage. Your site may still open normally for visitors.',
-      action: 'Open the site in a browser, copy the final address including www if present, and try again. Some sites require JavaScript or a person to verify access.',
+      title: 'Check your homepage address',
+      why: 'We couldn’t open the page. Your customers may still be able to see it.',
+      action: 'Open your homepage in a browser. Once it loads, copy the address from the top of the window and try again.',
       evidence: checks[0].evidence,
     });
   }
@@ -279,7 +279,7 @@ function homepageFixes(checks, url, readable) {
   for (const [id, title, why, action, doneWhen] of verification) {
     const check = checks.find(item => item.id === id);
     if (check.status === 'fail' || fixes.length === 3) continue;
-    fixes.push({ title, why, action, doneWhen, evidence: readable ? check.evidence : [{ url, text: 'This is a manual check. The homepage was unavailable to the scanner.' }] });
+    fixes.push({ title, why, action, doneWhen, evidence: readable ? check.evidence : [{ url, text: 'You can try this yourself even though we couldn’t open the page.' }] });
   }
   return fixes;
 }
@@ -303,74 +303,74 @@ export function analyzeHomepage(page, generatedAt) {
     checks.push({ id, category, label, status, evidence, recommendation: status === 'fail' ? action : verify, title, why });
   };
 
-  add('tap-to-call', 'mobile-contact', 'Tap-to-call link', phone,
-    'The homepage includes a telephone link. No call was placed.',
-    numberInText ? 'The text includes a phone number, but we couldn’t find a usable telephone link.' : 'We couldn’t find a usable telephone link in the homepage HTML.',
-    'Make it easy to call from a phone', 'A homeowner dealing with water or fire damage may need to reach your crew immediately.',
-    'Put a clearly labeled call button near the main service. Tap it on a phone and confirm the dialer opens with the right number.',
-    'Tap the call button on a phone and check the number shown in the dialer.');
-  add('service-clarity', 'service-location', 'Specific restoration work named', services.length,
-    'The homepage text matches these service categories. ' + services.join(', ') + '.',
-    'We couldn’t match a specific type of restoration work in the homepage text.',
-    'Name the damage your crew handles', 'A property owner needs to recognize their problem before they decide to call.',
-    'Use the opening heading to name the main service you provide. In the next sentence, explain what your crew does when it arrives.',
-    'Make sure the first screen names the service customers most often need and accurately describes what you offer.');
-  add('area-clarity', 'service-location', 'Service area described', hasCoverageWording(text, facts?.h1s || []),
-    'The homepage pairs a place name with wording about service or coverage. Actual dispatch boundaries were not verified.',
-    'We couldn’t connect a named place to service or coverage wording in the homepage text.',
-    'Tell customers where your crew goes', 'A visitor can know what you do and still wonder whether you can reach their property.',
-    'Name your main city or county near the first call button. If coverage varies, link to the areas you actually serve.',
-    'Compare the locations named on the homepage with the areas your crew can reach.');
-  add('contact-route', 'mobile-contact', 'Another way to request help', contact,
-    facts?.hasForm ? 'We found a contact form. It was not submitted.' : 'We found a contact page or email link. Delivery was not tested.',
-    'We couldn’t find a contact form, contact page link or email link in the homepage HTML.',
-    'Give visitors a way to request a callback', 'Some customers need to explain a job when they can’t make a call.',
-    'Place a short request form or contact link next to the number. State who replies and give a response time your team can meet.',
-    'Check that a request reaches the right person and the visitor sees a confirmation.');
-  add('indexing-directive', 'search-technical', 'No homepage noindex instruction', !facts?.robots.some(value => noindexPattern.test(value)),
-    'No noindex instruction appeared in the homepage robots tags or response header. Actual indexing was not checked.',
-    'A homepage robots tag or response header includes a noindex instruction.',
-    'Confirm whether this page should appear in search', 'A noindex instruction asks search engines to leave the page out of results.',
-    'Ask the site owner to check whether the instruction is intentional. If the page should be public, review it in the owner’s search tools before changing anything.',
-    'Use the owner’s search tools to confirm whether the current homepage is indexed.');
-  add('https', 'search-technical', 'Secure homepage connection', url.startsWith('https:'),
-    'The final homepage was retrieved over HTTPS.', 'The final homepage was retrieved over HTTP.',
-    'Check the connection before asking for details', 'Customers may hesitate to share their information on an unsecured page.',
-    'Have your web team verify the certificate and direct visitors to the HTTPS homepage before they enter contact details.',
-    'Check that the contact and form pages also use secure connections.');
-  add('viewport', 'mobile-contact', 'Mobile screen width declared', viewportPattern.test(facts?.viewport || ''),
-    'The homepage declares a device-width viewport. We didn’t measure the screen layout.',
-    'We couldn’t find a device-width viewport declaration in the homepage HTML.',
-    'Check the layout on a small phone', 'A visitor may miss important details if the page opens zoomed out.',
-    'Open the homepage on a small phone. If text or buttons are hard to use, ask your web team to check the viewport and responsive layout.',
-    'Make sure the main service and phone number are easy to read without zooming.');
-  add('trust-cues', 'trust', 'Credentials, experience or quotes', facts?.hasQuote || trustPattern.test(text) || /\b(?:google reviews?|client reviews?|customer testimonials?)\b/i.test(text),
-    facts?.hasQuote ? 'We found a quotation on the homepage. Make sure visitors can tell who said it.' : 'We found wording about credentials, experience or customer feedback.',
-    'We couldn’t identify credential, review or experience wording in the homepage text.',
-    'Give customers a reason to trust the crew', 'Homeowners want to know who is qualified to work inside their property.',
-    'Place one current credential, relevant project example or approved customer review near the service it supports.',
-    'Check the accuracy of claims and permissions for customer feedback.');
-  add('company-information', 'trust', 'Company or team information', company,
-    'The homepage includes a company section, an ownership statement or a link to team information.',
-    'We couldn’t identify company or team information in the homepage HTML.',
-    'Introduce the people who will respond', 'A customer deciding who to call may want to know who will arrive.',
-    'Add a short introduction to your crew or link to a page showing who handles the first visit.',
-    'Check that team information is current and easy to find from the homepage.');
-  add('primary-heading', 'search-technical', 'Main heading', facts?.h1s.length,
-    'The homepage includes a nonempty H1 heading.', 'We couldn’t find a nonempty H1 in the homepage HTML.',
-    'Give visitors a clear main heading', 'The main heading helps readers identify the page and the work it describes.',
-    'Use a main heading that names your core service in language a homeowner would recognize.',
-    'Read the heading on its own and check whether a new visitor can tell what you do.');
-  add('page-title', 'search-technical', 'Page title', facts?.title,
-    'The homepage has a nonempty title element.', 'We couldn’t find a nonempty homepage title.',
-    'Make the browser tab easy to recognize', 'A customer comparing companies may have several pages open.',
-    'Give the homepage a concise title identifying your company and primary service.',
-    'Check that the title identifies your business and accurately describes the page.');
-  add('meta-description', 'search-technical', 'Page description', facts?.description,
-    'The homepage has a nonempty meta description.', 'We couldn’t find a nonempty meta description in the homepage HTML.',
-    'Write your homepage description', 'Someone choosing between search results may see your description before they see your site.',
-    'In the homepage meta description, name your main service, the area you cover and how a customer can ask for help.',
-    'Check that the description agrees with the service and coverage stated on the page.');
+  add('tap-to-call', 'mobile-contact', 'Calling from a phone', phone,
+    'We found a phone number visitors can tap to call.',
+    numberInText ? 'We found a phone number, but no link to call it.' : 'We couldn’t find a number visitors can tap to call.',
+    'Add a call button at the top', 'Someone standing in a flooded basement shouldn’t have to copy your number.',
+    'Put a “Call now” button beside your number near the top of the homepage. Link it to the line your team answers.',
+    'Tap the number on your phone and check that the right number comes up.');
+  add('service-clarity', 'service-location', 'The work you do', services.length,
+    'Your homepage mentions ' + services.map(service => service.toLowerCase()).join(', ') + '.',
+    'We couldn’t tell which kinds of damage your crew handles.',
+    'Name the damage you handle', 'Someone with a soaked carpet may be looking for water cleanup and wonder what “full-service restoration” covers.',
+    'Name the job in your headline. If you handle floods, try “Water damage cleanup.” Then explain what your crew does first.',
+    'Read the top of the page. Would someone with a damaged home recognize the job they need?');
+  add('area-clarity', 'service-location', 'Towns you serve', hasCoverageWording(text, facts?.h1s || []),
+    'We found a place name alongside a description of where you work.',
+    'We couldn’t find a town or county listed as part of your service area.',
+    'Show where your crew works', 'A homeowner may call the next company if they can’t tell whether you come to their town.',
+    'List the towns or counties you serve next to your phone number. For a longer list, add a “See all areas we serve” link.',
+    'Ask the person who answers the phone if the list still matches where you send crews.');
+  add('contact-route', 'mobile-contact', 'Getting in touch online', contact,
+    facts?.hasForm ? 'We found a form on the homepage.' : 'We found a link to a contact page or email address.',
+    'We couldn’t find a form, email link or link to a contact page.',
+    'Offer a callback', 'A homeowner at work may be able to type a quick message but can’t step away to call.',
+    'Add a “Request a callback” link beside your number. Ask for a name and phone number, then say when you’ll call back.',
+    'Send a test message. Check who gets it and what the customer sees afterward.');
+  add('indexing-directive', 'search-technical', 'Permission to appear in search', !facts?.robots.some(value => noindexPattern.test(value)),
+    'We found no setting on the homepage asking search engines to leave it out.',
+    'Your homepage asks search engines to leave it out of results.',
+    'Check if your homepage is hidden from search', 'A setting left over from a redesign can keep your homepage out of Google.',
+    'Ask your web designer if the page is hidden on purpose. If it should be public, have them change the setting and check it in Google.',
+    'Ask your web designer to show you whether Google lists your homepage.');
+  add('https', 'search-technical', 'Secure connection', url.startsWith('https:'),
+    'The homepage opened over a secure connection.', 'The homepage opened without a secure connection.',
+    'Use a secure connection', 'A warning from the browser can stop someone from sending you their address or phone number.',
+    'Ask your web designer to make the secure version of your site open automatically. Have them check the contact form, too.',
+    'Open your contact form and check for a security warning before entering any details.');
+  add('viewport', 'mobile-contact', 'Fit on a phone screen', viewportPattern.test(facts?.viewport || ''),
+    'The page tells phones to use the width of the screen.',
+    'We couldn’t find the setting that tells the page how wide a phone screen is.',
+    'Check the page on a small phone', 'Tiny text and buttons make it harder to call when someone needs help.',
+    'Open the page on a small phone. If you need to zoom in, send your web designer a screenshot and ask them to resize the page for phones.',
+    'Open the page on your phone. Can you read the headline and tap the number without zooming?');
+  add('trust-cues', 'trust', 'Reviews and experience', facts?.hasQuote || trustPattern.test(text) || /\b(?:google reviews?|client reviews?|customer testimonials?)\b/i.test(text),
+    facts?.hasQuote ? 'We found a quote on the homepage.' : 'We found a mention of training, experience or customer feedback.',
+    'We couldn’t find a review or details about your crew’s training or experience.',
+    'Show how you helped a customer', 'A review about a real cleanup gives a homeowner a better idea of what to expect.',
+    'Choose a review that says what went wrong and how your crew helped. Get permission to share it beside that service.',
+    'Check that your qualifications are current and you have permission to share any customer quotes.');
+  add('company-information', 'trust', 'The people behind the business', company,
+    'We found details about your company or a link to your team.',
+    'We couldn’t find an introduction to your company or a link to your team.',
+    'Introduce the crew', 'A customer who’s about to open the door to a stranger wants to know who’s coming.',
+    'Add a photo of your team and a sentence about who handles the first visit. You can also link to your About page.',
+    'Check that the people and roles on your website still match your team.');
+  add('primary-heading', 'search-technical', 'Homepage headline', facts?.h1s.length,
+    'We found a main headline on the homepage.', 'We couldn’t find a main headline on the homepage.',
+    'Put the job in your headline', 'A clear headline helps a homeowner decide in seconds whether to call.',
+    'Ask your web designer to make the name of your main service the headline at the top of the page.',
+    'Read the headline on its own. Does it tell a homeowner what you do?');
+  add('page-title', 'search-technical', 'Title in the browser tab', facts?.title,
+    'The homepage has a title for the browser tab.', 'We couldn’t find a title for the browser tab.',
+    'Put your company name in the browser tab', 'When a customer has several websites open, a clear title helps them return to yours.',
+    'Ask your web designer to start the homepage title with your company name and add the service you’re best known for.',
+    'Open a few websites in separate tabs. Can you pick out yours by name?');
+  add('meta-description', 'search-technical', 'Description for search results', facts?.description,
+    'We found a homepage description for search engines.', 'We couldn’t find a short description for search engines.',
+    'Give Google a short description', 'Google may show this sentence under your page title. It helps people decide which company to call.',
+    'Write one sentence about the work you do, where you do it and how to call. Ask your web designer to save it as your homepage description.',
+    'Check that the description names your main service and the area you cover.');
 
   const categories = CATEGORY_DEFINITIONS.map(category => {
     const group = checks.filter(check => check.category === category.id);
@@ -385,11 +385,11 @@ export function analyzeHomepage(page, generatedAt) {
     fixes: homepageFixes(checks, url, !!facts),
     pages: [{ url, status: page.status, ...(!facts ? { reason: page.reason } : {}) }],
     limitations: [
-      facts ? 'Only the public homepage HTML was checked. Each of the four categories has equal weight in the score.' :
-        'The homepage was unavailable. No checks were scored and the next steps are manual suggestions.',
-      'The scanner does not run JavaScript, inspect other pages, submit forms or make calls. Features added later in the browser may be missed.',
-      'Service and location wording are clues. Coverage, credentials, customer reviews and business identity were not independently verified.',
-      'This check does not measure screen layout, search rankings, indexing, traffic, leads or sales.',
+      facts ? 'Only the public homepage was checked. Each of the four sections counts for a quarter of your score.' :
+        'We couldn’t open your homepage, so there’s no score. You can still try the steps above.',
+      'We read what loads first. We can miss things that appear later, like a floating call button.',
+      'We didn’t place a call, send a form or test the layout on a phone. Your team can confirm the service area, reviews and qualifications.',
+      'The score covers what’s on the page. It doesn’t measure Google rankings, visits, calls or sales.',
     ],
   };
 }

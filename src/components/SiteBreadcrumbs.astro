@@ -10,7 +10,7 @@ interface Props {
 
 const { current, onDark = false, isIndustryByService = false } = Astro.props;
 const segments = Astro.url.pathname.split('/').filter(Boolean);
-const titleCase = (slug: string) => slug.split('-').map(word =>
+const titleCase = (slug: string) => slug === 'tos' ? 'Terms of Use' : slug.split('-').map(word =>
   ['seo', 'ppc', 'ai'].includes(word) ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1)
 ).join(' ');
 const crumbs = [

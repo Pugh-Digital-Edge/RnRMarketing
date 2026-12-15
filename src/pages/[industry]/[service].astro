@@ -11,7 +11,7 @@ import MarketingFramework from "@components/MarketingFramework.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 import JobCost from "@components/JobCost.astro";
 import ServiceSchema from "@components/ServiceSchema.astro";
-import { Image } from 'astro:assets';
+import ServicePhoto from '@components/ServicePhoto.astro';
 
 export async function getStaticPaths() {
   const services = await getCollection('services');
@@ -41,7 +41,9 @@ if (!service || !industry) {
 import { getOptimizedImage } from "@libs/utils";
 import ServicesDisplay from "@components/ServicesDisplay.astro";
 import Icon from "node_modules/astro-icon/components/Icon.astro";
-const optimizedImage = await getOptimizedImage(industry.data.Image);
+// Keep enough height for the worker in portrait originals. Both placements
+// use the same image candidates, so the second view needs no extra download.
+const optimizedImage = await getOptimizedImage(industry.data.Image, { aspect: Math.max(1, industry.data.Image.width / industry.data.Image.height) });
 const pagePath = `/${industry.data.Name}/${service.data.Name}/`;
 const isWaterDamagePpc = industry.data.Name === "water-damage-restoration" && service.data.Name === "ppc";
 const specialty = specialties[industry.data.Name];
@@ -74,13 +76,7 @@ const pageDescription = specialty?.descriptions[service.data.Name]
 <section id="RTsbs-1365">
     <div class="shell">
         <div class="cs-image-group">
-            <Image 
-                src={service.data.Image}
-                alt={`${service.data.FormalName} for ${industry.data.FormalName}`}
-                width="690" 
-                height="690"
-                class="cs-background" loading="lazy" format="webp" widths={[360, 560, 690]} sizes="(min-width: 880px) 40vw, 90vw"
-            />
+            <ServicePhoto src={service.data.Image} alt={`${service.data.FormalName} for ${industry.data.FormalName}`} />
         </div>
         <div class="cs-content">
             <h2 class="cs-title">{service.data.Title1}</h2>
@@ -104,13 +100,7 @@ const pageDescription = specialty?.descriptions[service.data.Name]
 <section id="RTsbsr-1365">
     <div class="shell">
         <div class="cs-image-group">
-            <Image 
-                src={industry.data.Image}
-                alt={`${service.data.FormalName} Benefits for ${industry.data.FormalName}`}
-                width="690" 
-                height="690"
-                class="cs-background" loading="lazy" format="webp" widths={[360, 560, 690]} sizes="(min-width: 880px) 40vw, 90vw"
-            />
+            <ServicePhoto src={optimizedImage} alt={`${service.data.FormalName} Benefits for ${industry.data.FormalName}`} />
         </div>
         <div class="cs-content">
             <h2 class="cs-title">{service.data.Title2}</h2>
@@ -136,13 +126,7 @@ const pageDescription = specialty?.descriptions[service.data.Name]
 <section id="RTsbst-1365">
     <div class="shell">
         <div class="cs-image-group">
-            <Image 
-                src={service.data.Image2}
-                alt={`Complete ${service.data.FormalName} Solution`}
-                width="690" 
-                height="690"
-                class="cs-background" loading="lazy" format="webp" widths={[360, 560, 690]} sizes="(min-width: 880px) 40vw, 90vw"
-            />
+            <ServicePhoto src={service.data.Image2} alt={`Complete ${service.data.FormalName} Solution`} />
         </div>
         <div class="cs-content">
             <h2 class="cs-title">Which jobs did your crew book?</h2>
@@ -175,7 +159,6 @@ const pageDescription = specialty?.descriptions[service.data.Name]
   #RTsbsr-1365 { background: var(--surfaceMuted); }
   #RTsbsr-1365 .cs-image-group { order: 2; }
   #RTsbsr-1365 .shell { grid-template-columns: minmax(0,1.14fr) minmax(0,.86fr); }
-  .cs-image-group img { display: block; width: 100%; object-fit: cover; aspect-ratio: 1; border-radius: var(--radiusM); }
   .cs-text { margin-bottom: 1rem; }
   .cs-title { font-size: clamp(2rem, 3.2vw, 3.2rem); }
   .cs-content { overflow-wrap: anywhere; }
@@ -187,6 +170,5 @@ const pageDescription = specialty?.descriptions[service.data.Name]
   @media(max-width: 55rem) {
     .shell, #RTsbsr-1365 .shell { grid-template-columns: minmax(0,1fr); gap: 2rem; }
     #RTsbsr-1365 .cs-image-group { order: 0; }
-    .cs-image-group img { aspect-ratio: 1.85; }
   }
 </style>

@@ -36,33 +36,35 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
     })();
   </script>
   <div class="wa" data-website-audit data-audit-mode="loading" data-matomo-mask>
+    <p id="opening-sample" role="status" hidden>Opening the sample action plan…</p>
+    <script is:inline>
+      // A direct sample link should never flash the scanner before its plan.
+      if (location.hash === "#sample-plan") {
+        const pending = document.getElementById("opening-sample");
+        pending.hidden = false;
+        document.addEventListener("DOMContentLoaded", () => pending.remove(), { once: true });
+      }
+    </script>
     <script is:inline type="application/json" data-audit-example set:html={JSON.stringify(sampleAuditReport).replace(/</g, "\\u003c")} />
     <div class="wa-local-banner" data-audit-local-banner hidden role="status"><div class="wa-container"><strong>Local preview only.</strong> This scanner reads the included test sites. Reports stay on this device. No email is sent or HubSpot contact created.</div></div>
     <section class="wa-hero" aria-labelledby="audit-title">
       <div class="wa-container wa-hero-grid">
         <div class="wa-intro">
           <h1 id="audit-title">Free restoration website <em>audit.</em></h1>
-          <p class="wa-lede" data-audit-lede>When a basement floods, can a homeowner tell you serve their city and call you in one tap?</p>
-          <ul class="wa-benefits" aria-label="What the audit report includes">
-            <li>See whether mobile visitors can tap to call.</li>
-            <li>Find gaps in your service and location details.</li>
-            <li>Assign three steps and save a fillable PDF.</li>
-          </ul>
-          <p class="wa-intro-note" data-audit-intro-note>See your results here. No email required.</p>
-          <a class="wa-personal-link" href="#personal-review" tabindex="0">Prefer a personal website review? <ArrowRight size={18} aria-hidden="true"/></a>
+          <p class="wa-lede" data-audit-lede>Can homeowners reach you in one tap? Get 12 homepage checks and three steps your team can take.</p>
         </div>
 
         <div class="wa-scan-panel">
           <span class="sr-only" data-audit-panel-eyebrow>Website audit</span>
           <h2 data-audit-form-title>Scan your homepage.</h2>
-          <p class="wa-panel-copy" data-audit-form-copy>Get 12 checks and a free action plan you can edit and share with your team.</p>
+          <p class="wa-panel-copy" data-audit-form-copy>We’ll check 12 things on your homepage and show you what to do first.</p>
           <p id="audit-availability" class="wa-setup" data-audit-availability hidden role="status">Connecting to the scanner…</p>
           <form data-audit-form data-matomo-ignore method="post">
             <div class="wa-field" data-audit-fixture-field hidden><label for="audit-fixture">Preview website</label><select id="audit-fixture" data-audit-fixture aria-describedby="audit-fixture-help"></select><p id="audit-fixture-help" class="wa-help">Choose an included website. Its actual fixture HTML will be scanned locally.</p></div>
             <div class="wa-field">
               <label for="audit-url" data-audit-url-label>Website address</label>
               <div class="wa-domain"><Earth aria-hidden="true" size={22} /><input id="audit-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourcompany.com" required maxlength="2048" aria-describedby="audit-url-help" disabled /></div>
-              <p id="audit-url-help" class="wa-help">Use a site you own or have permission to check. We only read its public homepage.</p>
+              <p id="audit-url-help" class="wa-help">Use a site you own or have permission to scan.</p>
             </div>
             <div class="wa-field" data-audit-detail hidden>
               <label for="audit-service">Primary restoration service</label>
@@ -86,7 +88,10 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
           </form>
           <p class="wa-form-error" id="audit-client-error" data-audit-error role="alert" tabindex="-1" hidden></p>
           <button type="button" class="wa-text-button" data-audit-retry-scan hidden>Retry verification</button>
-          <div class="wa-sample-action"><button type="button" aria-controls="audit-report" data-audit-sample>View a sample report <ArrowRight aria-hidden="true" size={20} /></button></div>
+          <div class="wa-sample-action">
+            <p class="wa-intro-note" data-audit-intro-note>See your results here. No email required.</p>
+            <button type="button" aria-controls="audit-report" data-audit-sample>View a sample report <ArrowRight aria-hidden="true" size={20} /></button>
+          </div>
           <noscript><p class="wa-setup">Enable JavaScript for an instant check or <a href={bookingUrl}>book a free strategy call</a>.</p></noscript>
         </div>
       </div>
@@ -116,7 +121,7 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
           <p data-plan-status role="status"></p>
         </div>
       </div>
-      <p class="wa-demo-note" data-report-demo hidden><strong>Fictional sample.</strong> These findings illustrate how the audit works for example.test. No website was scanned.</p>
+      <p class="wa-demo-note" data-report-demo hidden><strong>Try it out.</strong> Add a name and a due date to a step, then save the PDF.</p>
       <p class="wa-demo-note" data-report-local hidden><strong>Local fixture scan.</strong> These findings come from the included website’s HTML, read by the local scanner. They do not describe a public business. No external email or CRM service is used.</p>
       <div class="wa-overview">
         <div class="wa-score-panel">
@@ -134,13 +139,13 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
       <div class="wa-plan" id="sample-plan">
         <div class="wa-priorities" data-matomo-ignore>
           <h3 tabindex="-1" id="action-plan">R&amp;R’s three-step action plan</h3>
-          <p data-plan-intro>Start with the first step, then use the checks below to confirm each change.</p>
+          <p data-plan-intro>Start with step one. You can add a name and a due date to each step.</p>
           <div class="wa-task-progress" data-plan-progress hidden>
             <div class="wa-task-count">
               <span data-plan-count role="status" aria-atomic="true"></span>
               <span class="wa-segments" aria-hidden="true" data-plan-segments></span>
             </div>
-            <p>Download the PDF to keep your edits before you refresh or leave.</p>
+            <p>Save the PDF before you leave. Refreshing the page clears your edits.</p>
           </div>
           <ol class="wa-fixes" data-report-fixes></ol>
           <div class="wa-plan-export" data-plan-export hidden>
@@ -148,14 +153,14 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
               <button type="button" class="wa-button wa-button-primary" data-plan-save><PlanDownloadIcon /><span data-plan-save-label>Save plan (PDF)</span></button>
               <button type="button" class="wa-button wa-button-secondary" data-plan-image aria-describedby="image-note"><ImageDown size={19} aria-hidden="true" /><span data-plan-image-label>Save summary image</span></button>
             </div>
-            <p id="image-note">The PDF includes your edits. The image shows only your domain, score and three steps.</p>
+            <p id="image-note">The PDF keeps your edits. The image shows just your website address, score and three steps.</p>
             <p data-plan-export-status role="status"></p>
           </div>
         </div>
         <div class="wa-review-slot" data-review-slot></div>
         <aside class="wa-sample-invite" data-plan-invite hidden>
           <h3>What would we find on your homepage?</h3>
-          <p>Enter your website to get your own priorities and a PDF you can share with your team.</p>
+          <p>Enter your website address to get three steps for your business and a PDF to share with your team.</p>
           <a href="#audit-url" class="wa-button wa-button-light">Scan my homepage <ArrowRight size={18} aria-hidden="true" /></a>
         </aside>
       </div>
@@ -165,7 +170,7 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
       </div>
       <div class="wa-section-heading wa-checks-heading"><div><h3>What the audit found</h3></div><button type="button" class="wa-text-button" data-audit-expand aria-controls="audit-checks">Expand all checks</button></div>
       <div class="wa-checks" id="audit-checks" data-report-checks></div>
-      <details class="wa-scope-details"><summary>Pages checked &amp; report limitations</summary><div class="wa-scope-body"><h4>Page coverage</h4><ul data-report-pages></ul><h4>What this report can tell you</h4><ul data-report-limitations></ul></div></details>
+      <details class="wa-scope-details"><summary>How we checked your site</summary><div class="wa-scope-body"><h4>Pages we checked</h4><ul data-report-pages></ul><h4>How to read your score</h4><ul data-report-limitations></ul></div></details>
 
       <div class="wa-report-bottom">
         <section class="wa-email-panel" aria-labelledby="audit-email-title">
@@ -192,9 +197,9 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
         <div class="wa-review-intro">
           <div>
             <h2 id="wa-review-title">Get Matt’s take</h2>
-            <p>R&amp;R founder Matt Pugh will look at your site through a homeowner’s eyes and email you the first change he’d make to help more people call.</p>
+            <p>R&amp;R founder Matt Pugh will review your homepage and email you the first change he’d make to help more homeowners call.</p>
           </div>
-          <Image src={matt} alt="" width={190} loading="lazy" />
+          <Image src={matt} alt="" width={360} widths={[100, 160, 210, 280, 360]} sizes="auto, (max-width: 560px) 67px, 124px" quality={86} loading="lazy" />
         </div>
         <div>
           <form data-website-review data-matomo-ignore name={REVIEW_FORM} action="/.netlify/functions/request-website-review" method="post" data-netlify="true" netlify-honeypot="bot-field">
@@ -211,11 +216,15 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
       </section>
     </div>
     <section class="wa-method wa-container" aria-labelledby="audit-method-title">
-      <div><h2 id="audit-method-title">How to use your action plan</h2><p>Give each step an owner and a due date. Download the plan for your team, then test the changes on a phone before marking them done.</p></div>
+      <div>
+        <h2 id="audit-method-title">How to use your action plan</h2>
+        <p>Choose who’s handling each step and when it’s due. Save the PDF for your team. Each step tells you how to check the work.</p>
+        <a class="wa-personal-link" href="#personal-review">Ask Matt for a free review <ArrowRight size={18} aria-hidden="true"/></a>
+      </div>
       <div class="wa-method-items">
-        <div><h3>What gets checked?</h3><p data-coverage-note>We look for tap-to-call links, contact options, service and location details, customer proof, and the page information search engines read.</p></div>
-        <div><h3>How does scoring work?</h3><p>Four categories carry equal weight. Unknown checks are excluded. If a whole category lacks evidence, the report leaves the overall score blank.</p></div>
-        <div><h3>What needs a closer look?</h3><p>Open the site on your phone. Can you find your city, call the right number and get a response from the form?</p></div>
+        <div><h3>What do you check?</h3><p data-coverage-note>We look for a phone number people can tap, the work you do, the towns you serve, reviews and the details search engines can read.</p></div>
+        <div><h3>How do you calculate my score?</h3><p>Each of the four sections is worth 25 points. We skip anything we can’t check. If we can’t score a whole section, we leave the total blank.</p></div>
+        <div><h3>What should I test myself?</h3><p>Call the number on your homepage after hours. If you have a form, send a test message and see who gets it.</p></div>
       </div>
     </section>
   </div>
@@ -225,15 +234,20 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
   import { setupWebsiteAudit } from "@scripts/website-audit";
   import { setupWebsiteReview } from "@scripts/website-review";
   import { setupBookingClicks } from "@scripts/booking-clicks";
+  document.getElementById("opening-sample")?.remove();
   setupWebsiteAudit();
   setupWebsiteReview();
   setupBookingClicks();
 </script>
 
 <style is:global>
+  /* Fragment navigation should settle once, including on slow connections. */
+  html { scroll-behavior:auto; }
   .wa { --wa-ink:#071a42; --wa-blue:#0b4aa2; --wa-paper:#fbfcf8; --wa-muted:#edf2f5; --wa-line:rgba(8,22,50,.17); background:var(--wa-paper); color:var(--wa-ink); font-family:var(--type); }
   .wa *, .wa *::before, .wa *::after { box-sizing:border-box; }
   .wa [hidden] { display:none !important; }
+  .wa #opening-sample { position:fixed; inset:var(--masthead) 0 0; z-index:1; background:var(--wa-paper); padding:2rem var(--gutter); color:var(--wa-blue); font-weight:700; }
+  .wa #opening-sample:not([hidden]) ~ *, body:has(#opening-sample:not([hidden])) footer { visibility:hidden; }
   .wa p,.wa li,.wa a { color:inherit; }
   .wa h1,.wa h2,.wa h3,.wa h4,.wa p,.wa ul,.wa ol { margin:0; }
   .wa button,.wa input,.wa select { font:inherit; }
@@ -246,20 +260,14 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
   .wa-field input:disabled,.wa-field select:disabled { background:#edf2f5; color:#637086; opacity:1; cursor:not-allowed; }
   .wa-delivery-status a { display:inline-block; margin-top:.4rem; text-decoration:underline; text-underline-offset:3px; }
 
-
-
-  .wa-hero { color:#fbfcf8; background:var(--wa-ink); padding-top:clamp(3rem,5.2vw,5rem); }
-  .wa-hero-grid { display:grid; grid-template-columns:1.05fr 1fr; align-items:start; gap:clamp(2rem,5.5vw,5rem); }
+  .wa-hero { color:white; background:var(--wa-ink); }
+  .wa-hero-grid { display:grid; justify-items:center; }
   .wa-hero-grid>*, .wa-report-heading>*, .wa-report-bottom>*, .wa-fix, .wa-category-heading>*, .wa-check summary>* { min-width:0; overflow-wrap:anywhere; }
   .wa-eyebrow { display:flex; align-items:center; gap:.7rem; font-size:.66rem; line-height:1.5; letter-spacing:.14em; text-transform:uppercase; font-weight:700; }
   .wa h1 { color:#fff !important; font-size:clamp(3rem,5.6vw,5.1rem); font-weight:800 !important; line-height:1.04; letter-spacing:-.04em !important; margin:0 0 1.5rem; text-wrap:balance; }
   .wa h1 em { font-style:normal; color:#efb43f; }
   .wa-lede { max-width:31rem; font-size:clamp(.95rem,1.2vw,1.05rem); line-height:1.85; color:#e8effa !important; }
-  .wa-benefits { list-style:none; padding:0; margin-top:1.9rem !important; display:grid; gap:.8rem; font-size:.81rem; }
-  .wa-benefits li { display:flex; align-items:center; gap:.9rem; }
-  .wa-benefits li::before { content:""; flex:none; width:.44rem; height:.44rem; border-radius:50%; background:var(--primaryLight); }
-  .wa-intro-note { font-size:.72rem; margin-top:2rem !important; color:#d7e5f7 !important; }
-  .wa-scan-panel { background:var(--wa-paper); padding:clamp(1.4rem,3vw,2.5rem); border-radius:.65rem; color:var(--wa-ink); box-shadow:0 1.3rem 3rem rgba(7,26,66,.18); margin-bottom:2.8rem; }
+  .wa-scan-panel { width:min(100%,48rem); background:var(--wa-paper); padding:clamp(1.4rem,3vw,2.5rem); border-radius:.65rem; color:var(--wa-ink); }
   .wa-report-kind { color:var(--secondary); margin-top:.75rem !important; font-size:1rem; }
   .wa-scan-panel h2 { font-size:clamp(1.4rem,2.5vw,1.8rem); line-height:1.25; font-weight:800 !important; }
   .wa-panel-copy { font-size:.8rem; line-height:1.8; margin-top:.55rem !important; color:#42516a !important; }
@@ -339,12 +347,12 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
   .wa-plan h3,.wa .wa-review h2 { font-size:clamp(1.65rem,2.65vw,2.35rem); line-height:1.13; letter-spacing:-.032em; font-weight:800; text-wrap:balance; }
   .wa .wa-priorities>p { color:#42516a; font-size:1.03rem; line-height:1.6; max-width:66ch; margin:.75rem 0 1.3rem; }
   .wa-fixes { list-style:none; padding:0; border-bottom:1px solid var(--wa-line); }
-  .wa-jumps { display:flex; align-items:center; flex-wrap:wrap; gap:0 1.2rem; margin:.45rem 0 -.55rem; grid-column:1/-1; }
+  .wa-jumps { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1.2rem; margin:.45rem 0 0; grid-column:1/-1; }
   .wa-jumps a { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; font-size:.95rem; color:#a4eff1; font-weight:680; line-height:1.25; text-decoration:underline; text-underline-offset:.25rem; }
   .wa-jumps a:focus-visible { outline-color:#4adae7; outline-offset:2px; }
   .wa-jumps a:hover { color:white; }
   @media (max-width:32rem) {
-    .wa .wa-score-panel .wa-jumps { gap:0 .88rem; }
+    .wa .wa-score-panel .wa-jumps { gap:.25rem .88rem; }
     .wa-jumps a { font-size:.9rem; }
   }
   .wa-task-progress { margin-block:1.15rem; }
@@ -466,13 +474,53 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
   .wa-bot { min-height:65px; overflow:hidden; }
   @keyframes wa-spin { to { transform:rotate(360deg); } }
   @media (min-width:2000px) { html:has(.wa),body:has(.wa) { font-size:100% !important; } }
-  @media (max-width:900px) { .wa-hero-grid { grid-template-columns:1fr 1fr; gap:2rem; } .wa h1 { font-size:clamp(2.65rem,5.8vw,4rem); } .wa-scan-panel { padding:1.5rem; } .wa-score-panel { padding:1.5rem; } .wa-category { padding:1.1rem; } .wa-report-bottom { gap:1.5rem; } .wa-email-panel,.wa-call-panel { padding:1.5rem; } .wa-overview { grid-template-columns:.9fr 1.2fr; } .wa-scope-line { gap:1.3rem; } .wa-scope-line i { margin-inline:.45rem; } }
-  @media (max-width:700px) { .wa-container { width:calc(100% - 2rem); }     .wa-hero { padding-top:2.3rem; background-size:25% 140px; } .wa-hero-grid { grid-template-columns:1fr; gap:2.1rem; } .wa h1 { font-size:clamp(3.15rem,12vw,5rem); margin-top:1.15rem; } .wa-lede { max-width:33rem; font-size:.9rem; } .wa-benefits { margin-top:1.4rem !important; font-size:.75rem; gap:.65rem; } .wa-intro-note { margin-top:1.2rem !important; } .wa-scan-panel { margin-bottom:1.8rem; padding:1.5rem; } .wa-scope-line { display:grid; gap:.5rem; padding-block:1.2rem; } .wa-scope-line p { font-size:.64rem; } .wa-scope-line i { margin-inline:.4rem; } .wa-progress-section { gap:1rem; flex-wrap:wrap; } .wa-progress-section>div:nth-child(2) { flex:1; } .wa-progress-section h2 { font-size:1.1rem; } .wa-progress-section .wa-text-button { margin-left:3rem; } .wa-report-heading,.wa-section-heading { display:grid; gap:1rem; } .wa-report-context { max-width:none; } .wa-report-heading h2,.wa-method h2 { font-size:2.2rem; } .wa-overview { grid-template-columns:1fr; } .wa-score-panel { display:grid; grid-template-columns:1fr 1fr; gap:0 1.3rem; padding:1.5rem; } .wa-score-panel>.wa-eyebrow { grid-column:1/-1; } .wa-score { grid-row:2/4; } .wa-score strong { font-size:5rem; } .wa-score-panel>[data-report-score-caption] { align-self:end; font-size:.75rem; } .wa-score-note { grid-column:1/-1; margin-top:1rem !important; } .wa-category { padding:1.1rem; } .wa-category h3 { font-size:.72rem; } .wa-category-score { font-size:1.1rem; } .wa-category-heading { gap:.5rem; } .wa-categories { grid-template-columns:1fr 1fr; } .wa-section-heading { margin-top:2.5rem; } .wa-section-heading>p { max-width:none; } .wa-check summary { gap:.7rem; font-size:.75rem; } .wa-check-state { min-width:5.3rem; font-size:.53rem; } .wa-check-body { padding:.1rem .2rem 1.3rem; } .wa-report-bottom,.wa-method { grid-template-columns:1fr; } .wa-method { gap:2.5rem; } .wa-report-bottom { margin-top:2.5rem; } .wa-call-panel { padding:1.6rem; }    }
-  @media (max-width:360px) { .wa-container { width:calc(100% - 1.5rem); }  .wa-scan-panel { padding:1.1rem; } .wa-email-panel { padding:1.1rem; } .wa-categories { grid-template-columns:1fr; } }
+  @media (max-width:900px) {
+    .wa-scan-panel { padding:1.5rem; }
+    .wa-score-panel { padding:1.5rem; }
+    .wa-category { padding:1.1rem; }
+    .wa-report-bottom { gap:1.5rem; }
+    .wa-email-panel,.wa-call-panel { padding:1.5rem; }
+    .wa-overview { grid-template-columns:.9fr 1.2fr; }
+  }
+  @media (max-width:700px) {
+    .wa-progress-section { gap:1rem; flex-wrap:wrap; }
+    .wa-progress-section>div:nth-child(2) { flex:1; }
+    .wa-progress-section h2 { font-size:1.1rem; }
+    .wa-progress-section .wa-text-button { margin-left:3rem; }
+    .wa-report-heading,.wa-section-heading { display:grid; gap:1rem; }
+    .wa-report-context { max-width:none; }
+    .wa-report-heading h2,.wa-method h2 { font-size:2.2rem; }
+    .wa-overview { grid-template-columns:1fr; }
+    .wa-score-panel { display:grid; grid-template-columns:1fr 1fr; gap:0 1.3rem; padding:1.5rem; }
+    .wa-score-panel>.wa-eyebrow { grid-column:1/-1; }
+    .wa-score { grid-row:2/4; }
+    .wa-score strong { font-size:5rem; }
+    .wa-score-panel>[data-report-score-caption] { align-self:end; font-size:.75rem; }
+    .wa-score-note { grid-column:1/-1; margin-top:1rem !important; }
+    .wa-category { padding:1.1rem; }
+    .wa-category h3 { font-size:.72rem; }
+    .wa-category-score { font-size:1.1rem; }
+    .wa-category-heading { gap:.5rem; }
+    .wa-categories { grid-template-columns:1fr 1fr; }
+    .wa-section-heading { margin-top:2.5rem; }
+    .wa-section-heading>p { max-width:none; }
+    .wa-check summary { gap:.7rem; font-size:.75rem; }
+    .wa-check-state { min-width:5.3rem; font-size:.53rem; }
+    .wa-check-body { padding:.1rem .2rem 1.3rem; }
+    .wa-report-bottom,.wa-method { grid-template-columns:1fr; }
+    .wa-method { gap:2.5rem; }
+    .wa-report-bottom { margin-top:2.5rem; }
+    .wa-call-panel { padding:1.6rem; }
+  }
+  @media (max-width:360px) {
+    .wa-scan-panel { padding:1.1rem; }
+    .wa-email-panel { padding:1.1rem; }
+    .wa-categories { grid-template-columns:1fr; }
+  }
   @media (prefers-reduced-motion:reduce) { .wa *, .wa *::before,.wa *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
   /* Keep body evidence readable and form controls zoom-safe on phones. */
   .wa .wa-field input,.wa .wa-field select { font-size:1rem; }
-  .wa .wa-benefits,.wa .wa-panel-copy,.wa .wa-field label,.wa .wa-help,.wa .wa-setup,.wa .wa-form-error,
+  .wa .wa-panel-copy,.wa .wa-field label,.wa .wa-help,.wa .wa-setup,.wa .wa-form-error,
   .wa .wa-intro-note,.wa .wa-sample-action>span,.wa .wa-sample-action button,
   .wa .wa-demo-note,.wa .wa-score-note,
   .wa .wa-category p,.wa .wa-section-heading>p,
@@ -496,10 +544,7 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
     .wa .wa-check-body { padding-left:0; }
   }
   @media (max-width:700px) {
-    .wa h1 { font-size:clamp(2.15rem,10.5vw,4.5rem); margin-top:0; }
-    .wa .wa-benefits { display:none; }
     .wa .wa-lede, .wa .wa-panel-copy, .wa .wa-method-items p, .wa .wa-method>div>p:not(.wa-eyebrow) { font-size:1rem; line-height:1.6; }
-    .wa .wa-hero-grid { gap:1.65rem; }
     .wa .wa-report-heading, .wa .wa-section-heading { grid-template-columns:minmax(0,1fr); gap:.85rem; }
     .wa .wa-section-heading .wa-text-button { justify-self:start; }
     .wa .wa-check summary { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.3rem .8rem; }
@@ -514,12 +559,13 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
     .wa .wa-score { grid-row:auto; }
     .wa .wa-scan-panel { padding:1.15rem; }
     .wa .wa-call-panel { padding:1.2rem; }
+    .wa .wa-review input { padding-inline:.65rem; }
   }
-  @media (scripting:none) { .wa-sample-action { display:none; } }
+  @media (scripting:none) { .wa-sample-action { display:none !important; } }
   .wa .wa-personal-link, .wa-review a:not(.wa-help a) { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; font-weight:700; line-height:1.45; text-decoration:underline; text-underline-offset:4px; margin-top:.75rem; }
   .wa .wa-personal-link svg { flex:none; }
-  .wa .wa-intro .wa-personal-link { color:#a4eff1; }
-  .wa .wa-review { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(2rem,6vw,6rem); color:#fff; background:var(--wa-ink); padding:clamp(1.5rem,4vw,3.75rem); border-radius:.8rem; margin-block:2rem; scroll-margin-top:7rem; }
+  .wa .wa-personal-link { color:var(--wa-blue); }
+  .wa .wa-review { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(2rem,6vw,6rem); color:#fff; background:var(--wa-ink); padding:clamp(1.5rem,4vw,3.75rem); border-radius:.8rem; margin-block:2rem; }
   .wa .wa-review>* { min-width:0; }
   .wa .wa-review h2 { margin:0 0 .8rem; color:white; }
   .wa .wa-review p { line-height:1.6; color:#d9e9ff; }
@@ -541,12 +587,39 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
   .wa[data-audit-mode="homepage"]:not([data-offer-review]) .wa-review:not(:target),
   .wa[data-audit-mode="loading"] .wa-review:not(:target) { display:none; }
   .wa[data-audit-mode="homepage"] .wa-report-bottom { display:none; }
-  .wa #audit-url { scroll-margin-top:10rem; }
-  .wa .wa-hero { background-color:var(--wa-ink); background-image:radial-gradient(ellipse at 87% -20%, rgba(12,94,180,.52),transparent 55%),linear-gradient(90deg,rgba(168,221,245,.035) 1px,transparent 1px),linear-gradient(rgba(168,221,245,.035) 1px,transparent 1px); background-size:100% 100%, 5rem 5rem, 5rem 5rem; }
-  .wa .wa-hero-grid { align-items:center; }
-  .wa .wa-intro { padding-bottom:2.8rem; }
-  .wa .wa-hero h1 { letter-spacing:-.032em !important; }
-  .wa .wa-scan-panel { border-radius:1rem; }
+  .wa #audit-url { scroll-margin-top:24rem; }
+  .wa .wa-hero { padding-block:clamp(3rem,5vw,5rem) clamp(2.25rem,4vw,4rem); background:linear-gradient(118deg,var(--wa-ink) 30%,#073775); }
+  .wa .wa-hero-grid { grid-template-columns:minmax(0,1fr); gap:2rem; }
+  .wa .wa-intro { text-align:center; }
+  .wa .wa-hero h1 { letter-spacing:-.04em !important; font-size:clamp(2.75rem,5.85vw,4.75rem); margin:0; }
+  .wa .wa-lede { max-width:55ch; text-wrap:balance; margin:1.25rem auto 0; font-size:var(--bodyFontSize); line-height:1.55; }
+  .wa .wa-scan-panel { margin:0; }
+  .wa:is([data-audit-mode="homepage"],[data-audit-mode="loading"]) .wa-scan-panel {
+    padding:0; background:transparent; color:white;
+    & :is([data-audit-form-title],[data-audit-form-copy]) { display:none; }
+    & [data-audit-form] { margin:0; grid-template-columns:minmax(0,1fr) auto; gap:.65rem .85rem; }
+    & [data-audit-form] > .wa-field:has(#audit-url) { display:contents; }
+    & label[for="audit-url"] { grid-column:1/-1; line-height:1.4; font-size:1rem; }
+    & .wa-domain { grid-column:1; grid-row:2; }
+    & #audit-url { min-height:3.65rem; height:100%; font-size:1rem; background:white; }
+    & #audit-url:focus { outline:3px solid #74ecf6; outline-offset:3px; }
+    & [data-audit-submit] { grid-column:2; grid-row:2; gap:1.6rem; }
+    & #audit-url-help { grid-column:1/-1; font-size:.875rem; color:#d1e0f1; line-height:1.5; }
+    & .wa-sample-action { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.25rem 1rem; border:0; margin:1rem 0 0; padding:0; }
+    & .wa-sample-action button { color:#8ae9f3; font-size:1rem; text-decoration-thickness:1px; }
+    & .wa-sample-action button:focus-visible,& [data-audit-submit]:focus-visible { outline-color:#74ecf6; }
+    & .wa-intro-note { font-size:.875rem; line-height:1.5; }
+    & .wa-form-error { background:white; }
+    & .wa-setup { color:white; }
+  }
+  .wa .wa-method { align-items:start; }
+  .wa .wa-method h2 { margin:0; line-height:1.07; max-width:16ch; }
+  .wa .wa-method>div>p:not(.wa-eyebrow),.wa .wa-method-items p { font-size:var(--bodyFontSize); line-height:1.6; margin-top:.65rem; color:var(--bodyTextColor); }
+  .wa .wa-method-items h3 { font-size:1.2rem; line-height:1.35; }
+  .wa .wa-method-items>div:last-child { padding-bottom:0; border:0; }
+  .wa .wa-score-panel>.wa-eyebrow { font-size:1rem; text-transform:none; letter-spacing:normal; }
+  .wa :is(.wa-jumps a,.wa-assign input,.wa-review input) { scroll-margin-block:1rem; }
+  .wa .wa-priorities #action-plan:focus-visible { outline:2px solid var(--wa-blue); outline-offset:5px; border-radius:.12rem; box-shadow:none; }
   .wa .wa-scan-panel h2 { letter-spacing:-.022em !important; }
   .wa .wa-scan-panel .wa-button { font-weight:750; font-size:1rem; transition:box-shadow .2s ease; }
   .wa .wa-scan-panel .wa-button-light:enabled { background:#f5b93e; }
@@ -566,12 +639,23 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
     @keyframes wa-wait { to { transform:rotate(360deg); } }
   }
   @media(max-width:700px) {
-    .wa .wa-hero-grid { gap:1.4rem; }
-    .wa .wa-intro { padding-bottom:0; }
-    .wa .wa-intro .wa-benefits { display:none; }
-    .wa .wa-intro .wa-personal-link { font-size:.9rem; margin-top:.25rem; }
-    .wa .wa-intro .wa-intro-note { margin-top:1rem !important; }
-    .wa .wa-scan-panel { margin-bottom:2rem; }
+    .wa .wa-container { width:calc(100% - 2 * var(--gutter)); }
+    .wa .wa-hero { padding-block:clamp(1.75rem,8vw,3rem) 1.45rem; }
+    .wa .wa-hero-grid { gap:1.45rem; }
+    .wa .wa-intro { text-align:left; justify-self:start; }
+    .wa .wa-hero h1 { font-size:clamp(2.15rem,11vw,3.7rem); letter-spacing:-.045em !important; }
+    .wa .wa-lede { text-wrap:pretty; margin:1rem 0 0; }
+    .wa:is([data-audit-mode="homepage"],[data-audit-mode="loading"]) .wa-scan-panel {
+      & [data-audit-form] { grid-template-columns:minmax(0,1fr); gap:.65rem; }
+      & #audit-url { min-height:3.35rem; }
+      & [data-audit-submit] { grid-column:1; grid-row:3; padding:.8rem 1.15rem; }
+      & .wa-sample-action { margin-top:.8rem; gap:.25rem; flex-direction:column; align-items:flex-start; }
+    }
+    .wa .wa-method { padding-block:2.3rem; gap:1.65rem; }
+    .wa .wa-method-items { gap:1.2rem; }
+    .wa .wa-method-items>div { padding-bottom:1.2rem; }
+    .wa .wa-method h2 { font-size:clamp(1.8rem,8vw,2.25rem); }
+    .wa .wa-method .wa-personal-link { margin-top:.5rem; }
   }
   .wa[data-audit-mode="local"] :is(.wa-review,.wa-personal-link) { display:none; }
   @media(max-width:900px) {
@@ -580,7 +664,7 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
     .wa .wa-report-heading { grid-template-columns:minmax(0,1fr); gap:1.15rem; }
   }
   @media(max-width:700px) {
-    .wa .wa-review,.wa .wa-review-slot .wa-review { padding:1.25rem; }
+    .wa .wa-review,.wa .wa-review-slot .wa-review { padding:clamp(.9rem,5vw,1.25rem); }
     .wa .wa-fix { grid-template-columns:1.65rem minmax(0,1fr); gap:.65rem; border-bottom:0; }
     .wa .wa-fix-number { font-size:1.25rem; line-height:1.25; }
     .wa .wa-save { gap:.5rem; }
@@ -590,6 +674,14 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
     .wa .wa-review-intro img { position:absolute; top:0; right:0; width:4.15rem; }
     .wa .wa-report-context { font-size:.925rem; }
   }
+  @media screen and (min-width:701px) and (max-width:900px) {
+    .wa .wa-overview { grid-template-columns:1fr; }
+    .wa .wa-score-panel { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.25rem 1.5rem; align-items:center; }
+    .wa .wa-score-panel>.wa-eyebrow { grid-column:1/-1; }
+    .wa .wa-score { grid-row:2/4; }
+    .wa .wa-score-note { border:none; padding:0; margin:0 !important; }
+    .wa .wa-jumps { gap:.5rem 2rem; margin:0; }
+  }
   @media(max-width:35rem) {
     .wa-assign { grid-template-columns:minmax(0,1fr) auto; gap:.85rem .5rem; }
     .wa-assign .wa-task-text { grid-column:1 / -1; }
@@ -597,7 +689,12 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
     .wa .wa-plan-export .wa-save .wa-button { width:100%; font-size:1rem; }
     .wa-assign input[type=date] { min-width:0; padding-inline:.45rem; }
   }
-  @media(max-width:23rem) {
+  @media screen and (max-width:23rem) {
+    .wa .wa-categories .wa-category { padding:.85rem 1rem; }
+    .wa .wa-category .wa-category-heading { flex-direction:row; align-items:center; }
+    .wa .wa-category p { margin-top:.25rem; }
+    .wa .wa-category-bar { margin-top:.6rem; }
+    .wa .wa-plan h3 { font-size:1.48rem; }
     .wa-assign { grid-template-columns:minmax(0,1fr); gap:.45rem; }
   }
   @media print {
@@ -617,7 +714,7 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
     .wa .wa-report .wa-report-heading { display:flex; align-items:center; margin:8pt 0; }
     .wa .wa-report .wa-report-heading h2 { font-size:19pt !important; margin:0; }
     .wa .wa-report .wa-report-context { margin-top:4pt; }
-    .wa .wa-report .wa-report-kind,.wa .wa-priorities>p { display:none; }
+    .wa .wa-report .wa-demo-note,.wa .wa-priorities>p { display:none; }
     .wa .wa-section-heading { margin:14pt 0 6pt; break-after:avoid; }
     .wa .wa-section-heading h3 { font-size:14pt !important; }
     .wa .wa-score-panel,.wa .wa-category,.wa .wa-demo-note { display:block; padding:8pt; border-radius:0; }

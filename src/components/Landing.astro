@@ -4,6 +4,7 @@ import SiteBreadcrumbs from './SiteBreadcrumbs.astro';
 type ResponsiveImage = {
   src: string;
   srcSet: string;
+  avif: { srcSet: string };
   sizes?: string;
   attributes: Record<string, any>;
 };
@@ -28,10 +29,14 @@ const { title, image, isIndustryByService, isPageHeading = false, compact = fals
 <section id="int-hero" class:list={{ compact }}>
   <div class="shell">
     <SiteBreadcrumbs isIndustryByService={isIndustryByService} onDark />
-    {isPageHeading ? <h1 id="home-h">{title}</h1> : <p id="home-h">{title}</p>}
+    {isPageHeading ? <h1 id="home-h"><slot name="heading">{title}</slot></h1> : <p id="home-h">{title}</p>}
   </div>
-  <img src={image.src} srcset={image.srcSet} sizes={image.sizes ?? '100vw'}
-    width={image.attributes.width} height={image.attributes.height} decoding="async" alt="" loading="eager" fetchpriority="high" />
+  <picture>
+    <source type="image/avif" srcset={image.avif.srcSet} sizes={image.sizes} />
+    <img src={image.src} srcset={image.srcSet} sizes={image.sizes}
+      class:list={{ portrait: isIndustryByService && image.attributes.width === image.attributes.height }}
+      width={image.attributes.width} height={image.attributes.height} decoding="async" alt="" loading="eager" fetchpriority="high" />
+  </picture>
 </section>
 <style>
   section { isolation: isolate; position: relative; overflow: hidden; color: white; background: var(--primaryDark); }
@@ -39,6 +44,7 @@ const { title, image, isIndustryByService, isPageHeading = false, compact = fals
   .compact .shell { padding-block: clamp(2.8rem, 5.1vw, 5.8rem); }
   section::before, img { position: absolute; inset: 0; width: 100%; height: 100%; }
   img { object-position: center 44%; object-fit: cover; z-index: -2; }
+  img.portrait { object-position: center 8%; }
   :global(.route-services) img, :global(.route-resources) img, :global(.route-contact) img { object-position: center 15%; }
   section::before { content: ''; z-index: -1; background: linear-gradient(92deg, #051935fa, rgba(5,25,53,.88) 40%, rgba(5,25,53,.17) 100%); }
   #home-h { color: white; font-size: clamp(2.4rem, 5.1vw, 5.1rem); max-width: 21ch; font-weight: 800; line-height: 1.03; letter-spacing: -.04em; text-wrap: balance; margin: 0; }

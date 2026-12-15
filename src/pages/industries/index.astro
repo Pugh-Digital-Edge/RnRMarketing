@@ -3,7 +3,7 @@ import BaseLayout from "src/layouts/BaseLayout.astro";
 import Landing from "@components/Landing.astro";
 import { getCollection } from 'astro:content';
 import Articles from "@components/Articles.astro";
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { ArrowUpRight } from '@lucide/astro';
 
 // Get all industries from the collection
@@ -39,7 +39,10 @@ const optimizedImage = await getOptimizedImage(landingImage)
         <li>
           <a href={`/industries/${data.Name}/`}>
             <div>
-              <Image src={data.Image} alt="" widths={[380, 640, 860]} width={860} sizes="(min-width: 760px) 43vw, 92vw" loading="lazy" format="webp" />
+              <Picture src={data.Image} alt="" widths={[400, 640, 800, 1040]} width={1040}
+                height={data.Image.width < data.Image.height ? 1040 : 520}
+                fit="cover" sizes="auto, (min-width: 753px) min(44vw, 670px), 90vw" loading="lazy"
+                formats={['avif']} fallbackFormat="webp" />
             </div>
             <h3>{data.FormalName} <ArrowUpRight size={25} aria-hidden="true" /></h3>
           </a>
@@ -60,8 +63,8 @@ const optimizedImage = await getOptimizedImage(landingImage)
   h2 { font-size: var(--headerFontSize); margin-bottom: clamp(2rem, 4vw, 4rem); }
   ul { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 4vw, 4rem) 3%; }
   a { display: block; text-decoration: none; }
-  a div { overflow: hidden; border-radius: var(--radiusM); }
-  img { width: 100%; aspect-ratio: 2; object-fit: cover; transition: transform .6s var(--ui-ease); }
+  a div { overflow: hidden; border-radius: var(--radiusM); aspect-ratio: 2; content-visibility: auto; }
+  img { width: 100%; aspect-ratio: 2; object-fit: cover; object-position: center 8%; transition: transform .6s var(--ui-ease); }
   h3 { display: flex; align-items: center; justify-content: space-between; font-size: clamp(1.3rem, 2.2vw, 2rem); margin-top: 1.3rem; }
   svg { color: var(--primary); flex: none; }
   a:hover img { transform: scale(1.045); }

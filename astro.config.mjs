@@ -9,6 +9,9 @@ import sitemap from "@astrojs/sitemap";
 // https://astro.build/config
 export default defineConfig({
   site: 'https://remediationrestorationmarketing.com',
+  // Ship each static page's styles in the first response. This removes the
+  // render-blocking CSS requests that delayed the first mobile paint.
+  build: { inlineStylesheets: 'always' },
   integrations: [
     icon(),
     tailwind(),

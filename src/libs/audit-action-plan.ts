@@ -96,7 +96,7 @@ export async function createActionPlan(report: AuditReport, sample: boolean, art
   // Page one is designed to stand on its own when handed to a contractor.
   const { page, text, rect, lines, atRight } = section(1);
   text(sample ? "Sample homepage action plan" : "Your homepage action plan", left, 112, 26, navy, bold);
-  text("Assign each step, set a due date and mark it done once your team has tested it.", left, 132, 11.5, body);
+  text("Write down who’s handling each step and when it’s due. Check the work before you mark it done.", left, 132, 11.5, body);
   rect(left, 150, 141, 90, navy);
   text("Homepage score", left + 14, 171, 11, cyan, bold);
   const scoreText = String(report.score);
@@ -111,8 +111,8 @@ export async function createActionPlan(report: AuditReport, sample: boolean, art
     rect(x, top + 8, 164, 3);
     rect(x, top + 8, 164 * score / 100, 3, blue);
   });
-  text("Three priorities for your team", left, 272, 17, navy, bold);
-  atRight("All 12 findings on pages 2 and 3", 271, 9.5);
+  text("Your next three steps", left, 272, 17, navy, bold);
+  atRight("See all 12 checks on pages 2 and 3", 271, 9.5);
   const tasks = doc.getForm();
   for (const [i, fix] of report.fixes.entries()) {
     const top = 285 + i * 110;
@@ -212,9 +212,9 @@ export async function createActionPlan(report: AuditReport, sample: boolean, art
       y += 19;
       text(check.label, left, y, 12.5, navy, bold);
       const passed = check.status === "pass";
-      atRight(passed ? "Present" : "Opportunity", y, 10, passed ? green : blue, bold);
+      atRight(passed ? "Passed" : "Check this", y, 10, passed ? green : blue, bold);
       y += 16;
-      for (const [key, value] of [["Finding", check.evidence[0].text], ["Next step", check.recommendation]]) {
+      for (const [key, value] of [["What we saw", check.evidence[0].text], ["Next step", check.recommendation]]) {
         text(key, left, y, 9.7, blue, bold);
         for (const part of lines(value, width - 62, 10.2)) {
           text(part, left + 62, y, 10.2, body);
@@ -240,14 +240,14 @@ export async function createActionPlan(report: AuditReport, sample: boolean, art
     }
     if (number === 3 && y < 691) {
       rect(left, 697, width, 34, paper);
-      text("Need help putting the plan to work?", left + 12, 718, 11.5, navy, bold);
+      text("Want help deciding what to change first?", left + 12, 718, 11.5, navy, bold);
       text("Ask Matt for a free review", right - 150, 718, 11, blue, bold);
       link(page, right - 161, 697, 161, 34, reviewUrl);
     }
     if (y > 748) throw new Error("Findings exceed the print area");
   }
-  findings(2, "Can a homeowner reach your crew?", "Check the call path, your service area and the proof a customer can see.", service);
-  findings(3, "What can search engines read?", "Review the page details that describe your business in search.", search);
+  findings(2, "Can a homeowner reach your crew?", "Can they tell what you fix, where you work and who to call?", service);
+  findings(3, "What can search engines read?", "Share this page with the person who looks after your website.", search);
   const filename = "RR-homepage-plan-" + (sample ? "sample" : host.replace(/[^a-z0-9.-]/gi, "-").slice(0, 100)) + ".pdf";
   return { filename, bytes: new Uint8Array(await doc.save()) };
 }

@@ -36,7 +36,7 @@ import { caseStudies } from '@data/caseStudies.js';
   @keyframes plot { from { transform: scaleY(.12); } }
   svg { display: inline-block; vertical-align: -.14em; color: var(--primary); transition: transform .2s var(--ui-ease); }
   a:is(:hover,:focus-visible) svg { transform: translate(2px, -2px); }
-  small { display: block; color: var(--secondary); font-weight: 510; font-size: clamp(.74rem, .9vw, .87rem); margin-top: .32rem; }
+  small { display: block; color: var(--secondary); font-weight: 510; font-size: clamp(.8125rem, .9vw, .87rem); margin-top: .32rem; }
   a:is(:hover,:focus-visible) > span { color: var(--primary); text-decoration: underline; text-decoration-color: var(--primaryLight); }
   p { display: none; }
   @media(min-width: 75rem) { a:first-child { justify-content: flex-start; } }
@@ -48,10 +48,10 @@ import { caseStudies } from '@data/caseStudies.js';
   @media(max-width: 47.99rem) {
     .shell { padding-block: 1.5rem .8rem; width: 96%; }
     .growth { font-size: clamp(1.2rem, 6.55vw, 2.5rem); gap: .16em; }
-    a { font-size: clamp(.75rem, 2.95vw, .94rem); text-wrap: balance; gap: .5rem; padding-inline: .32rem; }
+    a { font-size: clamp(.8125rem, 2.95vw, .94rem); text-wrap: balance; gap: .5rem; padding-inline: .32rem; }
     a > span { display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
-    small { font-size: .73rem; } small span { display: none; }
-    p { display: block; margin: 0; text-align: center; color: var(--secondary); font-size: .75rem; padding-bottom: 1.25rem; }
+    small { font-size: .8125rem; } small span { display: none; }
+    p { display: block; margin: 0; text-align: center; color: var(--secondary); font-size: .8125rem; padding-bottom: 1.25rem; }
   }
   @media(max-width: 22rem) { .months { display: none; } }
   @media(forced-colors: active) { .months i { background: LinkText; } }

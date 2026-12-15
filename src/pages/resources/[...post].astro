@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
-import { Image, getImage } from "astro:assets";
+import { Image, Picture, getImage } from "astro:assets";
+import portrait from "@assets/images/matt.webp";
 import SiteBreadcrumbs from "@components/SiteBreadcrumbs.astro";
 import BaseLayout from "src/layouts/BaseLayout.astro";
 import { formatDate } from "@libs/utils.js";
@@ -125,13 +126,8 @@ const postUrl = `https://remediationrestorationmarketing.com/resources/${post.sl
           <div class="blog-authorGroup">
             <!--Author Image-->
             <picture class="blog-author-img">
-              <img
-                src="/assets/images/matt profile.webp"
-                alt="matt pugh"
-                width="32"
-                height="32"
-                decoding="async"
-              />
+              <Image src={portrait} alt="Matt Pugh" width={96} height={96} widths={[32, 64, 96]} sizes="32px"
+                fit="cover" position="top" quality={88} format="webp" loading="eager" fetchpriority="low" />
             </picture>
             <span class="blog-author">{author}</span>
             <span aria-hidden="true" class="blog-dot"></span>
@@ -149,15 +145,10 @@ const postUrl = `https://remediationrestorationmarketing.com/resources/${post.sl
             )}
           </div>
         </div>
-        <picture class="blog-mainImage">
-          <Image
-            src={image}
-            alt={imageAlt}
-            width="960" widths={[440,720,960]} sizes="(min-width: 1000px) 58vw, 90vw" format="webp" loading="eager" fetchpriority="high"
-            height="400"
-            decoding="async"
-          />
-        </picture>
+        <Picture pictureAttributes={{ class: "blog-mainImage" }} src={image} alt={imageAlt}
+          width={1440} height={778} fit="cover" widths={[440, 720, 900, 1120, 1440]}
+          sizes="(min-width: 1000px) min(59vw, 840px), 90vw"
+          formats={["avif"]} fallbackFormat="webp" priority />
         <section id="blog-content">
           <Content />
           {faqs?.length && (

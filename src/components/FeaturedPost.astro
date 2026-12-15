@@ -22,8 +22,14 @@ const featuredPosts = posts.filter((post) =>
             <Image
               src={post.data.image}
               alt={post.data.imageAlt}
-              width="120"
-              height="120"
+              width={210}
+              height={210}
+              widths={[70, 140, 210]}
+              sizes="70px"
+              fit="cover"
+              format="webp"
+              quality={84}
+              loading="lazy"
               decoding="async"
             />
           </picture>

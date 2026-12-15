@@ -12,33 +12,23 @@ export function getCurrentYear() {
 }
 
 import { getImage } from "astro:assets";
+
+// The <link> and <img> must use the same candidates, including for a cropped
+// mobile scene. Let Astro generate the descriptors and cap them at the source.
 export async function getOptimizedImage(image, options = {}) {
-  const sourceWidth = typeof image === "object" && image?.width ? image.width : 1600;
-  const requestedWidths = options.widths ?? [640, 960, 1600];
-  const widths = [...new Set(
-    requestedWidths
-      .map((width) => Math.min(width, sourceWidth))
-      .filter((width) => width > 0)
-  )].sort((a, b) => a - b);
-
-  const variants = await Promise.all(widths.map((width) => getImage({
-    src: image,
-    width,
-    format: "webp",
-    quality: options.quality ?? 72,
-  })));
-  const optimizedImage = variants.at(-1);
-
-  if (!optimizedImage) {
-    throw new Error("getOptimizedImage requires at least one valid width");
-  }
-
+  const { widths = [480, 720, 960, 1200, 1600], sizes = "100vw",
+    quality = 80, avifQuality = 53, aspect, position = "center" } = options;
+  const width = Math.min(image.width, Math.max(...widths));
+  const dimensions = {
+    src: image, width, widths, sizes,
+    ...(aspect && { height: Math.round(width / aspect), fit: "cover", position }),
+  };
+  const [webp, avif] = await Promise.all([
+    getImage({ ...dimensions, format: "webp", quality }),
+    getImage({ ...dimensions, format: "avif", quality: avifQuality }),
+  ]);
   return {
-    ...optimizedImage,
-    srcSet: variants.map((variant, index) => `${variant.src} ${widths[index]}w`).join(", "),
-    sizes: options.sizes ?? "100vw",
+    src: webp.src, srcSet: webp.srcSet.attribute, sizes, attributes: webp.attributes,
+    avif: { src: avif.src, srcSet: avif.srcSet.attribute, sizes, type: "image/avif" },
   };
 }
-
-// Learn more agout the getImage() function here
-// https://docs.astro.build/en/guides/images/#generating-images-with-getimage

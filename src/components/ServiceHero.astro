@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { ArrowUpRight } from '@lucide/astro';
 import field from '@assets/images/restoration-drying-hero.png';
 import storm from '@assets/images/storm-response.webp';
@@ -14,7 +14,8 @@ if (!config) throw new Error(`Unknown service hero: ${service}`);
 ---
 
 <section class="service-hero">
-  <Image class="backdrop" src={scene} width={1450} widths={[720, 1050, 1450]} sizes="100vw" format="webp" alt="" loading="eager" fetchpriority="high" />
+  <Picture class="backdrop" src={scene} width={1600} widths={[720, 960, 1200, 1600]} sizes="100vw"
+    formats={['avif']} fallbackFormat="webp" alt="" priority />
   <div class="service-hero__inner">
     <div class="service-hero__copy">
       <h1>{config.heading}</h1>

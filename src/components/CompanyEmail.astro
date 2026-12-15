@@ -1,0 +1,7 @@
+---
+import client from "@data/client.json";
+
+// Give narrow columns a break between words without changing the copied address.
+const words = client.email.split(/(?=restoration|marketing)/i);
+---
+<span>{words.map((word, i) => <>{i > 0 && <wbr />}{word}</>)}</span>

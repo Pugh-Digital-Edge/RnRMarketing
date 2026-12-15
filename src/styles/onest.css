@@ -9,14 +9,7 @@
 @font-face {
   font-family: Onest;
   font-style: normal;
-  font-weight: 561 659;
-  font-display: swap;
-  src: url("@fontsource/onest/files/onest-latin-600-normal.woff2") format("woff2");
-}
-@font-face {
-  font-family: Onest;
-  font-style: normal;
-  font-weight: 660 739;
+  font-weight: 561 739;
   font-display: swap;
   src: url("@fontsource/onest/files/onest-latin-700-normal.woff2") format("woff2");
 }

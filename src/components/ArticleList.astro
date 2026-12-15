@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { formatDate } from '@libs/utils.js';
 import { ArrowUpRight } from '@lucide/astro';
 import type { CollectionEntry } from 'astro:content';
@@ -10,7 +10,9 @@ const { posts } = Astro.props as { posts: CollectionEntry<'blog'>[] };
     <li data-article data-tags={data.tags.join(' ')}>
       <a href={`/resources/${slug}/`}>
         <div class="cover">
-          <Image src={data.image} alt={data.imageAlt} width={760} widths={[360, 540, 760]} sizes="(min-width: 1040px) 29vw, (min-width: 680px) 45vw, 90vw" format="webp" loading="lazy" />
+          <Picture src={data.image} alt={data.imageAlt} width={900} height={545} fit="cover"
+            widths={[400, 580, 760, 900]} sizes="auto, (min-width: 1040px) min(29vw, 440px), (min-width: 680px) 45vw, 90vw"
+            formats={['avif']} fallbackFormat="webp" loading="lazy" />
         </div>
         <span class="meta">{data.author} · <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time></span>
         <h3>{data.title} <ArrowUpRight size={22} aria-hidden="true" /></h3>
@@ -22,7 +24,7 @@ const { posts } = Astro.props as { posts: CollectionEntry<'blog'>[] };
 <style>
   .article-list { list-style: none; display: grid; gap: clamp(2.6rem, 4.3vw, 4.75rem) 2.8%; grid-template-columns: repeat(3,minmax(0,1fr)); }
   a { display: block; color: var(--bodyTextColor); text-decoration: none; }
-  .cover { overflow: hidden; border-radius: var(--radiusM); background: var(--surfaceMuted); }
+  .cover { overflow: hidden; border-radius: var(--radiusM); background: var(--surfaceMuted); aspect-ratio: 1.65; content-visibility: auto; }
   img { width: 100%; object-fit: cover; aspect-ratio: 1.65; transition: transform .65s var(--ui-ease); }
   .meta { color: var(--secondary); font-size: .91rem; display: block; margin-block: 1.1rem .7rem; }
   h3 { display: flex; gap: .7rem; font-size: clamp(1.4rem, 1.85vw, 1.84rem); line-height: 1.17; letter-spacing: -.03em; margin-bottom: .8rem; }

@@ -42,7 +42,7 @@ const formatValue = (value: number) => `${chart.prefix ?? ''}${Number(value).toL
   figcaption span { color: var(--bodyTextColor); font-size: .875rem; line-height: 1.45em; }
   .chart-plot { min-height: 12rem; display: flex; align-items: end; justify-content: space-around; gap: 1rem; padding: 0 .5rem .75rem; border-bottom: 1px solid var(--borderColor); }
   .chart-column { height: 11.25rem; flex: 1; display: grid; grid-template-rows: auto 1fr auto; gap: .5rem; align-items: end; text-align: center; }
-  .chart-value, .chart-period { font-size: .75rem; color: var(--headerColor); font-weight: 700; }
+  .chart-value, .chart-period { font-size: .875rem; font-variant-numeric: tabular-nums; color: var(--headerColor); font-weight: 700; }
   .chart-period { color: var(--secondary); font-weight: 600; }
   .chart-track { height: 100%; display: flex; align-items: end; justify-content: center; background: linear-gradient(to top, rgba(10, 102, 194, .08) 1px, transparent 1px); background-size: 100% 25%; }
   .chart-bar { width: min(3.25rem, 70%); min-height: .5rem; border-radius: .24rem .24rem 0 0; background: var(--primary); transform-origin: bottom; }
@@ -50,10 +50,15 @@ const formatValue = (value: number) => `${chart.prefix ?? ''}${Number(value).toL
   .chart-column:nth-child(2) .chart-bar { animation-delay: 80ms; }
   .chart-column:nth-child(3) .chart-bar { animation-delay: 160ms; }
   .chart-column:last-child .chart-bar { background: var(--primaryLight); }
-  .chart-table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: .8rem; }
+  .chart-table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: .875rem; font-variant-numeric: tabular-nums; }
   .chart-table th, .chart-table td { padding: .35rem; text-align: right; border-bottom: 1px solid var(--borderColor); }
   .chart-table th:first-child, .chart-table td:first-child { text-align: left; }
-  @media(max-width: 31rem) { .evidence-chart { padding: 1rem .75rem; } .chart-table { font-size: .7rem; } .chart-table th, .chart-table td { padding: .35rem .12rem; } .chart-plot { gap: .3rem; } }
+  @media(max-width: 31rem), (min-width: 48rem) and (max-width: 54rem), (min-width: 64rem) and (max-width: 76rem) {
+  .evidence-chart { padding: 1rem .75rem; }
+  .chart-table { font-size: .8125rem; }
+  .chart-table th, .chart-table td { padding: .35rem .12rem; }
+  .chart-plot { gap: .3rem; }
+}
   .chart-table th { color: var(--secondary); font-weight: 600; }
   .chart-table td { color: var(--headerColor); font-weight: 700; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }

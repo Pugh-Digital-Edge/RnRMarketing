@@ -6,7 +6,7 @@ import { getCollection } from 'astro:content';
 import Testimonial from "@components/Testimonial.astro";
 import Contact from "@components/Contact.astro";
 
-import { Image } from 'astro:assets';
+import ServicePhoto from '@components/ServicePhoto.astro';
 
 export async function getStaticPaths() {
   const industries = await getCollection('industries');
@@ -41,14 +41,7 @@ import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 <section id="sbs-1362">
         <div class="shell">
             <div class="cs-image-group">
-                <Image 
-                    src={industry.data.Image}
-                    alt={`${industry.data.FormalName} restoration work`}
-                    width="738" 
-                    height="598"
-                    class="cs-background"
-                    loading="eager" fetchpriority="high" format="webp" widths={[400, 640, 738]} sizes="(min-width: 880px) 43vw, 90vw"
-                />
+                <ServicePhoto src={industry.data.Image} alt={`${industry.data.FormalName} restoration work`} primary />
             </div>
             <div class="cs-content">
                 <SiteBreadcrumbs current={industry.data.FormalName} onDark />
@@ -75,10 +68,9 @@ import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
   section { background: var(--primaryDark); padding-block: var(--space); }
   .shell { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); gap: 6%; align-items: center; }
   .cs-image-group { order: 2; }
-  img { width: 100%; object-fit: cover; aspect-ratio: 1.06; border-radius: var(--radiusM); }
   h1 { font-size: clamp(2.5rem, 4.55vw, 4.7rem); color: white; margin-bottom: 1.4rem; }
   .cs-content p { color: #dce9f8; font-size: var(--bodyFontSize); }
   .cs-button-solid { color: var(--primaryDark); background: var(--accent); margin-top: 2rem; }
   .cs-button-solid:hover { background: #ffcc62; }
-  @media(max-width: 55rem) { .shell { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; } img { aspect-ratio: 1.75; } }
+  @media(max-width: 55rem) { .shell { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; } }
 </style>

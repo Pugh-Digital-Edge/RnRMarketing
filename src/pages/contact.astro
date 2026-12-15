@@ -1,4 +1,5 @@
 ---
+import CompanyEmail from "@components/CompanyEmail.astro";
 import Input from "@components/starwind/Input.astro";
 import Button from "@components/starwind/Button.astro";
 import BaseLayout from "src/layouts/BaseLayout.astro";
@@ -45,9 +46,9 @@ const optimizedImage = await getOptimizedImage(landingImage);
               </label>
           </p>
         <div class="cs-content">
-          <h2 class="cs-title m-0">Check your service territory</h2>
+          <h2 class="cs-title">Check your service territory</h2>
           <p class="cs-text">
-              We reserve each agreed service territory for one restoration company. Tell us which towns you cover and what work you want to book.
+              We work with one restoration company per territory. Tell us which towns you cover and which jobs you want more of.
           </p>
         </div>
         <label>
@@ -101,7 +102,7 @@ const optimizedImage = await getOptimizedImage(landingImage);
       <div class="cs-right-section">
         <!--Email-->
         <span class="cs-header">Email</span>
-        <a class="cs-link" href={`mailto:${client.email}`}>{client.email}</a>
+        <a class="cs-link" href={`mailto:${client.email}`}><CompanyEmail /></a>
         <!--Phone-->
         <span class="cs-header">Phone</span>
         <a class="cs-link" href={`tel:${client.phoneForTel}`}
@@ -126,8 +127,13 @@ const optimizedImage = await getOptimizedImage(landingImage);
           <Image
             src={buildingImage}
             alt=""
-            width="2500"
-            height="1667"
+            width={1080}
+            widths={[400, 640, 820, 1080]}
+            sizes="(min-width: 64rem) min(43vw, 620px), 90vw"
+            format="webp"
+            quality={76}
+            loading="lazy"
+            fetchpriority="low"
           />
         </div>
       </div>

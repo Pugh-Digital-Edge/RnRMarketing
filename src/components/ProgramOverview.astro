@@ -1,6 +1,6 @@
 ---
 import { offer, programServices } from '@data/offer.js';
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import { ArrowUpRight, ArrowRight, Plus } from '@lucide/astro';
 import team from '@assets/images/restoration-team-planning.png';
 ---
@@ -12,7 +12,8 @@ import team from '@assets/images/restoration-team-planning.png';
     </div>
     <div class="program-body">
       <div class="program-photo">
-        <Image src={team} widths={[480, 800, 1080]} width={1080} sizes="(min-width: 820px) 44vw, 92vw" alt="Restoration technicians reviewing a job plan together" format="webp" loading="lazy" />
+        <Picture src={team} widths={[480, 720, 900, 1120]} width={1120} sizes="(min-width: 820px) min(57vw, 860px), 90vw"
+          alt="Restoration technicians reviewing a job plan together" formats={['avif']} fallbackFormat="webp" loading="lazy" fetchpriority="low" />
       </div>
       <div>
         <div class="channels">

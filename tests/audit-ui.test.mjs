@@ -72,7 +72,7 @@ const response = (data, { status = 200, retryAfter } = {}) => ({
   json: async () => data,
 });
 
-function setup({ enabled = false, reportEnabled = true, reportLink, config, configurationResponse, hostname = 'agency.example', handle = () => response({}) } = {}) {
+function setup({ enabled = false, reportEnabled = true, reportLink, config, configurationResponse, hash = '', hostname = 'agency.example', handle = () => response({}) } = {}) {
   const elements = new Map(selectors.map(selector => [selector, new Element()]));
   elements.get('[data-audit-example]').textContent = JSON.stringify(sampleAuditReport);
   const app = new Element(); app.querySelector = selector => elements.get(selector) ?? null;
@@ -87,7 +87,7 @@ function setup({ enabled = false, reportEnabled = true, reportLink, config, conf
   const timers = new Map(), widgets = new Map(), requests = [], windowHandlers = new Map();
   class ClockDate extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now() { return now; } }
   const window = {
-    location: { hostname, origin: `http://${hostname}:4321` },
+    location: { hostname, hash, origin: `http://${hostname}:4321` },
     ...(reportLink ? { rrAuditReportLink: reportLink } : {}),
     setTimeout(callback, delay = 0) { const id = ++nextTimer; timers.set(id, { at: now + Number(delay), callback }); return id; },
     clearTimeout(id) { timers.delete(id); },
@@ -341,6 +341,44 @@ test('pending, disabled, incomplete and failed configurations cannot start remot
 });
 
 const homepageConfig = { enabled: true, reportEnabled: false, mode: 'homepage' };
+test('the scanner never scrolls or opens a mobile keyboard when a delayed configuration arrives', async () => {
+  for (const [mouse, movedOn] of [[false, false], [true, false], [true, true]]) {
+    const ui = setup({ hash: '#audit-url', config: homepageConfig });
+    const input = ui.get('#audit-url');
+    input.value = '';
+    ui.document.body = new Element('body');
+    ui.document.activeElement = movedOn ? ui.get('[data-audit-sample]') : ui.document.body;
+    ui.window.matchMedia = query => ({ matches: mouse && query === '(pointer: fine)' });
+    let focusOptions;
+    input.focus = options => { focusOptions = options; };
+    await drain();
+    assert.equal(input.scrolled, undefined);
+    assert.equal(focusOptions?.preventScroll, mouse && !movedOn ? true : undefined);
+    if (!mouse || movedOn) assert.equal(focusOptions, undefined);
+    assert.equal(input.disabled, false);
+    assert.equal(ui.requests.length, 1);
+  }
+});
+
+test('the embedded sample is ready before the scanner responds and stays put after it does', async () => {
+  let respond;
+  const ui = setup({ hash: '#sample-plan', configurationResponse: new Promise(resolve => { respond = resolve; }) });
+  const heading = ui.get('#action-plan');
+  assert.equal(heading.focused, true);
+  assert.equal(ui.get('[data-audit-report]').hidden, false);
+  assert.equal(ui.get('[data-audit-submit]').disabled, true);
+  heading.scrolled = false;
+  heading.focused = false;
+  ui.window.requestAnimationFrame = callback => callback();
+  ui.document.activeElement = new Element('input');
+  ui.event('load');
+  respond(response(homepageConfig));
+  await drain();
+  assert.equal(heading.scrolled, false);
+  assert.equal(heading.focused, false);
+  assert.equal(ui.requests.length, 1);
+});
+
 test('the homepage sample link opens the interactive plan without scanning or requesting a lead', async () => {
   const ui = setup({ config: homepageConfig });
   ui.window.location.hash = '#sample-plan';

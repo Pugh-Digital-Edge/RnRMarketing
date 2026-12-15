@@ -1,4 +1,5 @@
 ---
+import CompanyEmail from "@components/CompanyEmail.astro";
 import BaseLayout from "src/layouts/BaseLayout.astro";
 import Landing from "@components/Landing.astro";
 // Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
@@ -18,16 +19,14 @@ import client from "@data/client.json";
   <!--                    LANDING                   -->
   <!-- ============================================ -->
 
-  <Landing 
-    title="Terms of Use"
-    image={optimizedImage} compact
-  />
-  <div class="container mx-auto py-4 max-w-3xl">
-    <h1 class="text-3xl font-bold text-gray-900 mb-6">Terms of Use for RemediationRestorationMarketing.com</h1>
+  <Landing title="Terms of Use" image={optimizedImage} isPageHeading compact>
+    <Fragment slot="heading">Terms of Use <span class="terms-domain">for RemediationRestorationMarketing.com</span></Fragment>
+  </Landing>
+  <article class="terms-copy">
     <p class="text-sm text-gray-600 mb-4"><strong>Effective Date:</strong> 11/13/2024</p>
     
     <p class="mb-4">
-        Welcome to <a href="https://remediationrestorationmarketing.com" class="underline">RemediationRestorationMarketing.com</a> ("the Site"), operated by Remediation Restoration Marketing ("we," "us," or "our"). By accessing or using our Site, you agree to comply with and be bound by these Terms of Use. If you do not agree with these terms, please do not use our Site.
+        Welcome to <a href="https://remediationrestorationmarketing.com" class="underline">Remediation<wbr />Restoration<wbr />Marketing.com</a> ("the Site"), operated by Remediation Restoration Marketing ("we," "us," or "our"). By accessing or using our Site, you agree to comply with and be bound by these Terms of Use. If you do not agree with these terms, please do not use our Site.
     </p>
 
     <h2 class="text-2xl font-semibold text-gray-800 my-4">1. Acceptance of Terms</h2>
@@ -85,25 +84,17 @@ import client from "@data/client.json";
         If you have any questions about these Terms of Use, please contact us at:
     </p>
     <p class="mb-4">
-      Email: <a href={`mailto:${client.email}`}>{client.email}</a>
-      Phone: {client.phoneFormatted}
+      Email: <a href={`mailto:${client.email}`}><CompanyEmail /></a><br />
+      Phone: <a href={`tel:${client.phoneForTel}`}>{client.phoneFormatted}</a>
     </p>
 
     <p class="mt-8 text-gray-600">By using our Site, you acknowledge that you have read and understood these Terms of Use and agree to be bound by them.</p>
-</div>
-  
-
+  </article>
 </BaseLayout>
 
-<style lang="less">
-  .cs-container {
-        width: 100%;
-        max-width: (1280/16rem);
-        margin: auto;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        row-gap: (40/16rem);
-      }
+<style>
+  .terms-domain { display: block; margin-top: .8rem; font-size: clamp(.875rem, 4vw, 1.3rem); letter-spacing: -.02em; line-height: 1.45; font-weight: 500; }
+  .terms-copy h2 { font-size: 1.4rem; margin: 2rem 0 .75rem; }
+  .terms-copy p { margin-bottom: 1rem; }
+  .terms-copy a { text-decoration: underline; }
 </style>

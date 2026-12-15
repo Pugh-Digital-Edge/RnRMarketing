@@ -6,10 +6,18 @@ export function strokeIcon(path: SVGPathElement) {
   let target = path.getAttribute('d')!;
   let driver: Morph | undefined;
 
-  if (motion.matches) {
-    import('morphicons/dom').then(({ createMorph }) => {
+  const control = path.closest('button, [role="group"]');
+  const prepare = () => {
+    events.abort();
+    if (!motion.matches) return;
+    void import('morphicons/dom').then(({ createMorph }) => {
       driver = createMorph(path, target, { reducedMotion: 'user' });
     }).catch(() => { /* The native path updates below still work. */ });
+  };
+  const events = new AbortController();
+  // A closed mobile menu and unused carousel need no animation engine.
+  for (const event of ['pointerenter', 'pointerdown', 'focusin']) {
+    control?.addEventListener(event, prepare, { signal: events.signal, passive: true });
   }
 
   return (next: string) => {

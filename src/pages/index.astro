@@ -16,7 +16,15 @@ import { getOptimizedImage } from '@libs/utils';
 import portrait from '@assets/images/about-1.webp';
 import stormScene from '@assets/images/storm-response.webp';
 
-const storm = await getOptimizedImage(stormScene, { widths: [640, 960, 1440, 1881], quality: 84 });
+// A phone shows the right-hand part of the scene. Keep the rain, jacket and
+// monogram sharp without downloading the trees that sit beyond the left edge.
+const [storm, stormMobile] = await Promise.all([
+  getOptimizedImage(stormScene, { widths: [960, 1280, 1440, 1881], quality: 84, avifQuality: 62 }),
+  getOptimizedImage(stormScene, {
+    widths: [520, 640, 800, 880, 960, 1040, 1200, 1312], aspect: 1312 / 836, position: 'right',
+    sizes: 'clamp(449px, 100vw + 82px, 609px)', quality: 84, avifQuality: 62,
+  }),
+]);
 const process = [
   { name: 'Tell us where you work', text: 'Share the towns you cover and the jobs you want. Choose a time on Matt’s calendar after you send the form.' },
   { name: 'Look at a local search together', text: 'See who shows up when a property owner needs help and how easy it is to call your crew.' },
@@ -28,8 +36,9 @@ const process = [
   title="Restoration Marketing Agency for More Local Jobs | R&R Marketing"
   description="R&R helps restoration companies win local work with SEO, Google Ads, and websites built for calls. See client results and check your service territory."
   preloadedImage={storm}
+  preloadedImageMobile={stormMobile}
 >
-  <FieldHero storm={storm} />
+  <FieldHero storm={storm} stormMobile={stormMobile} />
   <ResultStrip />
   <ProgramOverview />
   <CaseStudyTeaser id="client-results" />
@@ -39,7 +48,7 @@ const process = [
 
   <section id="steps-1661" class="session shell">
     <div class="portrait">
-      <Image src={portrait} width={640} widths={[360, 480, 640]} sizes="(max-width: 760px) 90vw, 38vw" alt="Matt Pugh, founder of Remediation & Restoration Marketing" loading="lazy" />
+      <Image src={portrait} width={1040} widths={[400, 640, 820, 1040]} sizes="(max-width: 760px) 90vw, min(38vw, 530px)" quality={86} alt="Matt Pugh, founder of Remediation & Restoration Marketing" loading="lazy" />
     </div>
     <div>
       <h2>Talk through your market with Matt.</h2>

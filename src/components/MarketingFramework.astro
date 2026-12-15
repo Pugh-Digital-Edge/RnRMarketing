@@ -205,6 +205,10 @@ const faqSchema = {
     a { color: var(--primary); font-weight: 700; }
   }
 
+  @media (max-width: 24rem) {
+    .framework__heading h2 { font-size: clamp(1.8rem, 8.6vw, 2.1rem); text-wrap: balance; }
+  }
+
   @media only screen and (max-width: 63.9375rem) {
     .framework__details { grid-template-columns: 1fr; }
     .framework__steps li { grid-template-columns: 2rem minmax(0, 1fr); gap: .5rem 1rem; }

@@ -30,9 +30,25 @@ const snapshots = [
       </fieldset>
     </div>
     <div class="maps">
+      <script is:inline>
+        // These are two lossless reports. Reserve their space, but keep them
+        // outside the browser's eager lazy-load range until the reader is near.
+        {
+          const box = document.currentScript.parentElement;
+          if ("IntersectionObserver" in window && CSS.supports("selector(:has(input:checked))")) {
+            const near = new IntersectionObserver(([entry]) => {
+              if (!entry.isIntersecting) return;
+              box.removeAttribute("data-waiting");
+              near.disconnect();
+            }, { rootMargin: "650px 0px" });
+            near.observe(box);
+            box.setAttribute("data-waiting", "");
+          }
+        }
+      </script>
       {snapshots.map(({month, alt}) => (
         <img src={`/assets/images/case-studies/chicago-${month.toLowerCase()}-2026.webp`} alt={alt}
-          data-month={month} width="1000" height="1045" loading="lazy" decoding="async" />
+          data-month={month} width="1000" height="1045" loading="lazy" decoding="async" fetchpriority="low" />
       ))}
       <div class="split">
         <div class="dates" aria-hidden="true"><b>June 2, 2026</b><b>August 2, 2026</b></div>
@@ -103,6 +119,8 @@ const snapshots = [
   .split input:is(:focus-visible,:active) + .seam span { color: var(--primaryDark); background: var(--accent); outline: 3px solid var(--primaryDark); }
   #map-instructions { grid-column: 2; text-align: center; margin: 0 auto; font-size: .9rem; color: var(--secondary); }
   @supports selector(:has(input:checked)) {
+    .maps { aspect-ratio: 1000 / 1045; }
+    @media screen { .maps[data-waiting] { content-visibility: hidden; } }
     fieldset { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .45rem; max-width: 26rem; }
     .maps img { display: none; grid-area: 1 / 1; }
     .shell:has(input[value="June"]:checked) [data-month="June"],

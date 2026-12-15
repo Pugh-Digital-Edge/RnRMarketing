@@ -374,10 +374,10 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     // submits it. Outside the results it remains reachable from the hero.
     const reviewTarget = !sample && homepageMode() ? reviewSlot : reviewHome;
     if (reviewPanel.parentElement !== reviewTarget) reviewTarget.append(reviewPanel);
-    get("[data-plan-invite]").hidden = !sample || !homepageMode();
+    get("[data-plan-invite]").hidden = !sample || (configurationReady && !homepageMode());
     reportHeading.textContent = sample ? "Sample website snapshot." : homepageMode() ? "Your homepage audit." : localMode() ? "Local fixture website snapshot." : "Your website snapshot.";
     get("#audit-email-title").textContent = sample || !config.reportEnabled ? "About report delivery." : localMode() ? "Keep a local report copy." : "Send the report to your inbox.";
-    get("[data-report-kind]").textContent = sample ? "Sample report / fictional website" : homepageMode() ? "" : localMode() ? "Local fixture scan / actual HTML" : "Website audit / public HTML";
+    get("[data-report-kind]").textContent = sample ? "This example uses a fictional restoration company." : homepageMode() ? "" : localMode() ? "Local fixture scan / actual HTML" : "Website audit / public HTML";
     get("[data-report-demo]").hidden = !sample;
     get("[data-report-local]").hidden = sample || !localMode();
     const date = report.generatedAt ? new Date(report.generatedAt) : null;
@@ -388,13 +388,13 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     const checked = report.checks.filter(check => check.status !== "unknown").length;
     const unknown = report.checks.length - checked;
     const gaps = report.checks.filter(check => check.status === "fail").length;
-    get("[data-plan-intro]").textContent = sample && plan ? "Try this sample for example.test. Assign a step, set a due date or mark it done." :
-      !plan ? "Review these priorities with the person who manages your website." :
-      gaps === 0 && !unknown ? "All 12 checks passed. Try these three tests to see what happens when a homeowner needs help." :
-      gaps === 1 ? "Start with the gap we found. Then check what a homeowner sees when they need help." :
-      gaps === 2 ? "Start with the two changes below. Then try the last check with your team." :
-      "Start here to help homeowners see what you do, where you work and how to reach you.";
-    get("[data-report-score-caption]").textContent = report.score === null ? "Not enough evidence to score." : unknown ? `${checked} checks assessed · ${unknown} unknown` : `${checked} checks assessed`;
+    get("[data-plan-intro]").textContent = sample && plan ? "Try editing this sample. Add a name and a due date, then save a copy for your team." :
+      !plan ? "Go over these steps with the person who looks after your website." :
+      gaps === 0 && !unknown ? "Your homepage passed all 12 checks. Here are three things to try yourself, starting with an after-hours call." :
+      gaps === 1 ? "Make the first change, then try the last two checks with your team." :
+      gaps === 2 ? "Make the first two changes, then try the last check yourself." :
+      "Start with step one. You can add a name and a due date to each step.";
+    get("[data-report-score-caption]").textContent = report.score === null ? "We couldn’t score this page." : unknown ? `${checked} checked · ${unknown} couldn’t be checked` : `${checked - gaps} of ${checked} checks passed`;
     const categories = get("[data-report-categories]"); categories.replaceChildren();
     for (const category of report.categories) {
       const article = node("article", "", "wa-category");
@@ -436,7 +436,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       checkDetails.push(detail);
       detail.addEventListener("toggle", syncExpandLabel);
       const summary = node("summary");
-      const state = check.status === "pass" ? "Present" : check.status === "fail" ? "Opportunity" : "Unknown";
+      const state = check.status === "pass" ? "Passed" : check.status === "fail" ? "Check this" : "Not checked";
       summary.append(node("span", state, `wa-check-state wa-state-${check.status}`), node("span", check.label));
       const body = node("div", "", "wa-check-body");
       body.append(node("p", check.recommendation), evidenceList(check.evidence)); detail.append(summary, body); checks.append(detail);
@@ -643,7 +643,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       if (homepageMode()) {
         updateButtons();
         progressTitle.textContent = "Checking your homepage";
-        progressText.textContent = "Looking for ways to call, service areas, customer proof and search details.";
+        progressText.textContent = "Checking your phone number, services, towns, reviews and page details.";
         const data = await requestHomepage(url, requestController, currentSequence);
         if (currentSequence !== sequence) return;
         if (data?.status !== "complete") throw new AuditRequestError(PUBLIC_PREVIEW_NOTICE);
@@ -747,7 +747,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   });
   const loadConfiguration = async () => {
     get("[data-audit-form-title]").textContent = "Scan your homepage.";
-    get("[data-audit-form-copy]").textContent = "Get 12 checks and a free action plan you can edit and share with your team.";
+    get("[data-audit-form-copy]").textContent = "We’ll check 12 things on your homepage and show you what to do first.";
     get("[data-audit-intro-note]").textContent = "See your results here. No email required.";
     availability.textContent = "Connecting to the scanner…";
     scanButton.firstElementChild!.textContent = "Scan my website";
@@ -832,9 +832,12 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     const reportLink = initialReportLink;
     initialReportLink = undefined;
     if (reportLink) openPrivateReport(reportLink);
+    else if (showingSample) get("[data-plan-invite]").hidden = !homepageMode();
     else if (browser.location.hash === "#sample-plan" && reportPanel.hidden && !scanBusy) showSample(true);
-    else if (browser.location.hash === "#audit-url" && homepageMode() && !urlInput.value) {
-      urlInput.scrollIntoView({ block: "center" });
+    else if (browser.location.hash === "#audit-url" && homepageMode() && !urlInput.value &&
+      document.activeElement === document.body && browser.matchMedia?.("(pointer: fine)").matches) {
+      // The browser already placed the fragment. Never re-center it after the
+      // network request or bring up a phone keyboard before the first tap.
       urlInput.focus({ preventScroll: true });
     }
   };
@@ -853,5 +856,15 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     if (emailReadyAt > Date.now()) emailCooldownTimer = window.setTimeout(updateButtons, emailReadyAt - Date.now());
     updateButtons();
   });
+  // The sample is already embedded in the page. Open it immediately, without
+  // making readers wait on the network or moving them after they start reading.
+  if (!initialReportLink && browser.location.hash === "#sample-plan") {
+    showSample(true);
+    // Native fragment navigation can reset focus after the embedded plan renders.
+    window.addEventListener("load", () => window.requestAnimationFrame(() => {
+      if (showingSample && !reportPanel.hidden && browser.location.hash === "#sample-plan" &&
+        document.activeElement === document.body) get("#action-plan").focus({ preventScroll: true });
+    }), { once: true });
+  }
   void loadConfiguration();
 }
