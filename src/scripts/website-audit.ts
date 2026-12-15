@@ -1,4 +1,5 @@
 /** Public audit UI. Job credentials live in this tab's memory only. */
+import { setupActionPlan } from "./audit-plan";
 type Evidence = { url: string; text: string };
 type Category = { id: string; label: string; score: number | null; summary: string };
 type Check = { id: string; category: string; label: string; status: "pass" | "fail" | "unknown"; evidence: Evidence[]; recommendation: string };
@@ -118,9 +119,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   const sampleButton = get<HTMLButtonElement>("[data-audit-sample]");
   const stopButton = get<HTMLButtonElement>("[data-audit-stop]");
   const printButton = get<HTMLButtonElement>("[data-audit-print]");
-  const download = get<HTMLButtonElement>("[data-plan-download]");
-  const downloadLabel = get("[data-plan-label]");
-  const downloadStatus = get("[data-plan-status]");
+  const editor = setupActionPlan(app);
   const reviewPanel = get("#personal-review");
   const reviewHome = get("[data-review-home]");
   const reviewSlot = get("[data-review-slot]");
@@ -191,9 +190,9 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   const homepageMode = () => config.mode === "homepage";
   // Keep one result for repeat clicks in this tab. No browser storage or analytics.
   let lastScan: { url: string; report: AuditReport; expires: number } | undefined;
-  let plan: { report: AuditReport; sample: boolean } | null = null;
+  let sampleReport: AuditReport | undefined;
   const closeReport = () => {
-    plan = null;
+    editor.close();
     reportPanel.hidden = true;
     if (reviewPanel.parentElement === reviewSlot) reviewHome.append(reviewPanel);
   };
@@ -248,42 +247,6 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     syncExpandLabel();
   });
   printButton.addEventListener("click", () => { if (!reportPanel.hidden) browser.print(); });
-  // Generate the file locally, loading the PDF engine only on an explicit
-  // download. A different report or a changed URL invalidates a pending file.
-  download.addEventListener("click", async () => {
-    const current = plan;
-    if (!current || reportPanel.hidden || download.disabled) return;
-    download.disabled = true;
-    downloadLabel.textContent = "Preparing PDF…";
-    downloadStatus.textContent = "";
-    try {
-      const { createActionPlan } = await import("../libs/audit-action-plan");
-      if (plan !== current) return;
-      // Reuse the original, same-origin print logo at print resolution.
-      const logo = get<HTMLImageElement>("[data-plan-logo]");
-      await logo.decode();
-      const canvas = node("canvas");
-      canvas.width = logo.width || 600;
-      canvas.height = logo.height || 200;
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("Missing report artwork");
-      context.drawImage(logo, 0, 0, canvas.width, canvas.height);
-      const file = await createActionPlan(current.report, current.sample, canvas.toDataURL("image/png"));
-      if (plan !== current || reportPanel.hidden) return;
-      const link = node("a");
-      link.download = file.filename;
-      const href = URL.createObjectURL(new Blob([file.bytes], { type: "application/pdf" }));
-      link.href = href;
-      try { link.click(); } finally { window.setTimeout(() => URL.revokeObjectURL(href), 60_000); }
-    } catch {
-      if (plan === current) downloadStatus.textContent = "Couldn’t create the PDF. Choose Print, then Save as PDF.";
-    } finally {
-      if (plan === current) {
-        download.disabled = false;
-        downloadLabel.textContent = current.sample ? "Download sample (PDF)" : "Download my plan (PDF)";
-      }
-    }
-  });
   const resetBot = (kind: "scan" | "report") => {
     const id = kind === "scan" ? scanWidget : reportWidget;
     const token = localMode() ? LOCAL_BOT_TOKEN : "";
@@ -303,7 +266,11 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     progress.setAttribute("aria-busy", "false");
     updateButtons();
   };
-  const focusReport = () => { reportPanel.scrollIntoView({ behavior: "auto", block: "start" }); reportHeading.focus({ preventScroll: true }); };
+  const focusReport = (startAtPlan: boolean) => {
+    const target = startAtPlan ? get("#action-plan") : reportPanel;
+    target.scrollIntoView({ behavior: startAtPlan ? "instant" : "auto", block: "start" });
+    (startAtPlan ? target : reportHeading).focus({ preventScroll: true });
+  };
   let evidenceOrigin = "";
   const safeLink = (url: string) => {
     try {
@@ -393,18 +360,16 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   retryScan.addEventListener("click", () => retryVerification("scan"));
   retryReport.addEventListener("click", () => retryVerification("report"));
 
-  const renderReport = (report: AuditReport, sample: boolean) => {
+  const renderReport = (report: AuditReport, sample: boolean, startAtPlan = false) => {
     showingSample = sample;
     clearDelivery();
     retryReport.hidden = true;
     app.dataset.hasEmail = String(!sample && config.reportEnabled);
     try { evidenceOrigin = new URL(report.url).origin; } catch { evidenceOrigin = ""; }
     reportPanel.hidden = false;
-    plan = (sample || homepageMode()) && !localMode() ? { report, sample } : null;
-    download.hidden = !plan;
-    download.disabled = false;
-    downloadStatus.textContent = "";
-    downloadLabel.textContent = sample ? "Download sample (PDF)" : "Download my plan (PDF)";
+    const plan = (sample || homepageMode()) && !localMode();
+    if (plan) editor.open(report, sample);
+    else editor.close();
     // Reuse the same opt-in form and its receipt. The URL-only scan never
     // submits it. Outside the results it remains reachable from the hero.
     const reviewTarget = !sample && homepageMode() ? reviewSlot : reviewHome;
@@ -423,7 +388,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     const checked = report.checks.filter(check => check.status !== "unknown").length;
     const unknown = report.checks.length - checked;
     const gaps = report.checks.filter(check => check.status === "fail").length;
-    get("[data-plan-intro]").textContent = sample ? "Try the fillable PDF. Assign each step to someone on your team and check it off when it works." :
+    get("[data-plan-intro]").textContent = sample && plan ? "Try this sample for example.test. Assign a step, set a due date or mark it done." :
       !plan ? "Review these priorities with the person who manages your website." :
       gaps === 0 && !unknown ? "All 12 checks passed. Try these three tests to see what happens when a homeowner needs help." :
       gaps === 1 ? "Start with the gap we found. Then check what a homeowner sees when they need help." :
@@ -459,6 +424,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       summary.setAttribute("aria-label", `Why this matters for step ${index + 1}`);
       reason.append(summary, node("p", fix.why), evidenceList(fix.evidence));
       step.append(reason);
+      if (plan) editor.addFields(item, step, index);
       item.append(number, step);
       fixes.append(item);
     });
@@ -485,7 +451,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     if (!emailForm.hidden) resetBot("report");
     updateButtons();
     if (!emailForm.hidden) void mountBot("report");
-    focusReport();
+    focusReport(startAtPlan && plan);
   };
 
   const request = async <T>(url: string, options: RequestInit = {}, ownController?: AbortController, timeoutMs = 20_000): Promise<{ data: T; retryAfter: number }> => {
@@ -589,17 +555,19 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     pollingTimer = window.setTimeout(() => { void pollJob(currentSequence, started); }, delay);
   };
 
-  sampleButton.addEventListener("click", () => {
+  const showSample = (startAtPlan = false) => {
     if (emailBusy) return;
     initialReportLink = undefined;
     if (job && (scanBusy || !resume.hidden)) {
       pauseWithJob("Your scan may still be running. Check its status to return to your own report.", Math.max(0, resumeAt - Date.now()));
     } else { stopPolling(); job = null; resume.hidden = true; }
     showError(error);
-    const example = get("[data-audit-example]").textContent;
-    try { renderReport(parseAuditReport(JSON.parse(example || "")), true); }
-    catch { showError(error, "The example couldn’t load. Please refresh this page."); }
-  });
+    try {
+      sampleReport ??= parseAuditReport(JSON.parse(get("[data-audit-example]").textContent || ""));
+      renderReport(sampleReport, true, startAtPlan);
+    } catch { showError(error, "The example couldn’t load. Please refresh this page."); }
+  };
+  sampleButton.addEventListener("click", () => showSample());
   stopButton.addEventListener("click", () => {
     pauseWithJob("Automatic status checks are paused. Your scan may continue on the server. Check again when you are ready.");
     if (job) resumeButton.focus();
@@ -779,7 +747,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   });
   const loadConfiguration = async () => {
     get("[data-audit-form-title]").textContent = "Scan your homepage.";
-    get("[data-audit-form-copy]").textContent = "Get 12 checks and a free PDF that shows your team what to tackle first.";
+    get("[data-audit-form-copy]").textContent = "Get 12 checks and a free action plan you can edit and share with your team.";
     get("[data-audit-intro-note]").textContent = "See your results here. No email required.";
     availability.textContent = "Connecting to the scanner…";
     scanButton.firstElementChild!.textContent = "Scan my website";
@@ -864,6 +832,11 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     const reportLink = initialReportLink;
     initialReportLink = undefined;
     if (reportLink) openPrivateReport(reportLink);
+    else if (browser.location.hash === "#sample-plan" && reportPanel.hidden && !scanBusy) showSample(true);
+    else if (browser.location.hash === "#audit-url" && homepageMode() && !urlInput.value) {
+      urlInput.scrollIntoView({ block: "center" });
+      urlInput.focus({ preventScroll: true });
+    }
   };
   window.addEventListener("pagehide", () => {
     if (scanBusy && job) pauseWithJob("Automatic checks paused when you left this page. Check the status to resume.");

@@ -1,7 +1,8 @@
 ---
 import BaseLayout from "src/layouts/BaseLayout.astro";
 import { bookingUrl } from "@data/booking.js";
-import { ArrowRight, Download, Earth, Printer } from "@lucide/astro";
+import { ArrowDown, ArrowRight, Earth, ImageDown, Printer } from "@lucide/astro";
+import PlanDownloadIcon from "@components/PlanDownloadIcon.astro";
 import { Image } from "astro:assets";
 import client from "@data/client.json";
 import logo from "@assets/images/svg/rr-marketing-logo.svg";
@@ -45,7 +46,7 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
           <ul class="wa-benefits" aria-label="What the audit report includes">
             <li>See whether mobile visitors can tap to call.</li>
             <li>Find gaps in your service and location details.</li>
-            <li>Assign three next steps in a fillable PDF.</li>
+            <li>Assign three steps and save a fillable PDF.</li>
           </ul>
           <p class="wa-intro-note" data-audit-intro-note>See your results here. No email required.</p>
           <a class="wa-personal-link" href="#personal-review" tabindex="0">Prefer a personal website review? <ArrowRight size={18} aria-hidden="true"/></a>
@@ -54,7 +55,7 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
         <div class="wa-scan-panel">
           <span class="sr-only" data-audit-panel-eyebrow>Website audit</span>
           <h2 data-audit-form-title>Scan your homepage.</h2>
-          <p class="wa-panel-copy" data-audit-form-copy>Get 12 checks and a free PDF that shows your team what to tackle first.</p>
+          <p class="wa-panel-copy" data-audit-form-copy>Get 12 checks and a free action plan you can edit and share with your team.</p>
           <p id="audit-availability" class="wa-setup" data-audit-availability hidden role="status">Connecting to the scanner…</p>
           <form data-audit-form data-matomo-ignore method="post">
             <div class="wa-field" data-audit-fixture-field hidden><label for="audit-fixture">Preview website</label><select id="audit-fixture" data-audit-fixture aria-describedby="audit-fixture-help"></select><p id="audit-fixture-help" class="wa-help">Choose an included website. Its actual fixture HTML will be scanned locally.</p></div>
@@ -110,7 +111,7 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
           <p class="wa-report-context" data-report-context></p>
         </div>
         <div class="wa-save">
-          <button type="button" class="wa-button wa-button-primary" data-plan-download hidden><Download size={20} aria-hidden="true" /><span data-plan-label>Download my plan (PDF)</span></button>
+          <button type="button" class="wa-button wa-button-primary" data-plan-download hidden><PlanDownloadIcon /><span data-plan-label>Download my plan (PDF)</span></button>
           <button type="button" class="wa-button wa-button-secondary wa-print" data-audit-print><Printer size={18} aria-hidden="true" /> Print</button>
           <p data-plan-status role="status"></p>
         </div>
@@ -118,14 +119,38 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
       <p class="wa-demo-note" data-report-demo hidden><strong>Fictional sample.</strong> These findings illustrate how the audit works for example.test. No website was scanned.</p>
       <p class="wa-demo-note" data-report-local hidden><strong>Local fixture scan.</strong> These findings come from the included website’s HTML, read by the local scanner. They do not describe a public business. No external email or CRM service is used.</p>
       <div class="wa-overview">
-        <div class="wa-score-panel"><p class="wa-eyebrow" data-score-title>Homepage score</p><p class="wa-score"><strong data-report-score>—</strong><span data-score-unit>/ 100</span></p><p data-report-score-caption></p><p class="wa-score-note" data-score-note>Each category counts for a quarter of your score.</p></div>
+        <div class="wa-score-panel">
+          <p class="wa-eyebrow" data-score-title>Homepage score</p>
+          <p class="wa-score"><strong data-report-score>—</strong><span data-score-unit>/ 100</span></p>
+          <p data-report-score-caption></p>
+          <p class="wa-score-note" data-score-note>Each category counts for a quarter of your score.</p>
+          <div class="wa-jumps" data-plan-jumps hidden>
+            <a href="#action-plan">Edit the plan <ArrowDown size={16} aria-hidden="true" /></a>
+            <a href="#personal-review" data-plan-review hidden>Ask Matt for a review <ArrowDown size={16} aria-hidden="true" /></a>
+          </div>
+        </div>
         <div class="wa-categories" data-report-categories></div>
       </div>
-      <div class="wa-plan">
-        <div class="wa-priorities">
-          <h3>R&amp;R’s three-step action plan</h3>
+      <div class="wa-plan" id="sample-plan">
+        <div class="wa-priorities" data-matomo-ignore>
+          <h3 tabindex="-1" id="action-plan">R&amp;R’s three-step action plan</h3>
           <p data-plan-intro>Start with the first step, then use the checks below to confirm each change.</p>
+          <div class="wa-task-progress" data-plan-progress hidden>
+            <div class="wa-task-count">
+              <span data-plan-count role="status" aria-atomic="true"></span>
+              <span class="wa-segments" aria-hidden="true" data-plan-segments></span>
+            </div>
+            <p>Download the PDF to keep your edits before you refresh or leave.</p>
+          </div>
           <ol class="wa-fixes" data-report-fixes></ol>
+          <div class="wa-plan-export" data-plan-export hidden>
+            <div class="wa-save">
+              <button type="button" class="wa-button wa-button-primary" data-plan-save><PlanDownloadIcon /><span data-plan-save-label>Save plan (PDF)</span></button>
+              <button type="button" class="wa-button wa-button-secondary" data-plan-image aria-describedby="image-note"><ImageDown size={19} aria-hidden="true" /><span data-plan-image-label>Save summary image</span></button>
+            </div>
+            <p id="image-note">The PDF includes your edits. The image shows only your domain, score and three steps.</p>
+            <p data-plan-export-status role="status"></p>
+          </div>
         </div>
         <div class="wa-review-slot" data-review-slot></div>
         <aside class="wa-sample-invite" data-plan-invite hidden>
@@ -186,7 +211,7 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
       </section>
     </div>
     <section class="wa-method wa-container" aria-labelledby="audit-method-title">
-      <div><h2 id="audit-method-title">How to use your action plan</h2><p>Share the PDF with whoever updates your site. Work through the three steps together, then try the changes on a phone.</p></div>
+      <div><h2 id="audit-method-title">How to use your action plan</h2><p>Give each step an owner and a due date. Download the plan for your team, then test the changes on a phone before marking them done.</p></div>
       <div class="wa-method-items">
         <div><h3>What gets checked?</h3><p data-coverage-note>We look for tap-to-call links, contact options, service and location details, customer proof, and the page information search engines read.</p></div>
         <div><h3>How does scoring work?</h3><p>Four categories carry equal weight. Unknown checks are excluded. If a whole category lacks evidence, the report leaves the overall score blank.</p></div>
@@ -314,6 +339,63 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
   .wa-plan h3,.wa .wa-review h2 { font-size:clamp(1.65rem,2.65vw,2.35rem); line-height:1.13; letter-spacing:-.032em; font-weight:800; text-wrap:balance; }
   .wa .wa-priorities>p { color:#42516a; font-size:1.03rem; line-height:1.6; max-width:66ch; margin:.75rem 0 1.3rem; }
   .wa-fixes { list-style:none; padding:0; border-bottom:1px solid var(--wa-line); }
+  .wa-jumps { display:flex; align-items:center; flex-wrap:wrap; gap:0 1.2rem; margin:.45rem 0 -.55rem; grid-column:1/-1; }
+  .wa-jumps a { display:inline-flex; align-items:center; gap:.35rem; min-height:44px; font-size:.95rem; color:#a4eff1; font-weight:680; line-height:1.25; text-decoration:underline; text-underline-offset:.25rem; }
+  .wa-jumps a:focus-visible { outline-color:#4adae7; outline-offset:2px; }
+  .wa-jumps a:hover { color:white; }
+  @media (max-width:32rem) {
+    .wa .wa-score-panel .wa-jumps { gap:0 .88rem; }
+    .wa-jumps a { font-size:.9rem; }
+  }
+  .wa-task-progress { margin-block:1.15rem; }
+  .wa-task-count { display:flex; align-items:center; gap:1rem; color:var(--wa-blue); font-variant-numeric:tabular-nums; font-size:.98rem; font-weight:730; }
+  .wa-task-progress p, .wa-plan-export p { margin-top:.4rem; color:#42516a; font-size:.94rem; line-height:1.55; }
+  /* Kokonut UI Plan segments. Each task owns its position, even if completed out of order. */
+  .wa-segments { display:flex; flex:1; gap:.33rem; }
+  .wa-segments span { flex:1; background:#d8e3ec; height:.38rem; border-radius:2px; position:relative; }
+  .wa-segments span::before { content:''; position:absolute; inset:0; background:#04756b; border-radius:inherit; clip-path:inset(0 100% 0 0); }
+  .wa-segments span[data-done="true"]::before { clip-path:inset(0); }
+  .wa-task-print { display:none; }
+  .wa-assign { display:grid; grid-template-columns:minmax(0,1fr) minmax(10.2rem,.8fr) auto; align-items:end; gap:.9rem; margin-block:.6rem .4rem; }
+  .wa-assign label { display:grid; gap:.4rem; font-size:.9rem; font-weight:700; line-height:1.35; min-width:0; }
+  .wa-assign input:not([type=checkbox]) { width:100%; min-width:0; background:white; padding:.6rem .72rem; color:var(--wa-ink); font-size:1rem; min-height:2.85rem; border:1px solid #7c8ca2; border-radius:.38rem; line-height:1.35; font-weight:480; }
+  .wa-assign input::placeholder { color:#53657d; opacity:1; }
+  .wa-assign input:focus-visible { outline:3px solid var(--wa-blue); outline-offset:2px; }
+  .wa-assign .wa-task-checkbox { display:inline-flex; align-items:center; gap:.5rem; min-height:2.85rem; cursor:pointer; padding-inline:.3rem; font-size:1rem; }
+  .wa-task-checkbox input { width:1.33rem; height:1.33rem; margin:0; cursor:pointer; accent-color:#0a6350; }
+  .wa-fix[data-done="true"] .wa-task-checkbox { color:#0a6350; }
+  .wa-plan-export { margin-top:1.5rem; }
+  .wa-plan-export .wa-save { max-width:none; }
+  .wa .wa-plan-export p { margin-top:.85rem; }
+  .wa-plan-export [data-plan-export-status] { color:#9e2d20; font-weight:640; }
+  .wa-plan-export [data-plan-export-status]:empty { display:none; }
+  @media screen {
+    .wa .wa-fix[data-done] { position:relative; }
+    .wa .wa-fix[data-done] + .wa-fix { border-top:0; }
+    .wa .wa-fix[data-done] + .wa-fix > div { position:relative; }
+    .wa .wa-fix[data-done] + .wa-fix > div::before { position:absolute; top:-1.45rem; left:0; right:0; content:''; border-top:1px solid var(--wa-line); }
+    .wa-fix[data-done] .wa-fix-number { text-align:center; position:relative; font-size:1.32rem; line-height:1.38; }
+    .wa-fix[data-done]:not(:last-child) .wa-fix-number::before { content:''; position:absolute; top:2.4rem; bottom:-.55rem; left:50%; width:2px; background:#d3dfec; }
+    .wa-fix[data-done="true"] .wa-fix-number { color:transparent; }
+    .wa-fix[data-done="true"] .wa-fix-number::before { background:#0a806d; }
+    .wa-fix[data-done="true"] .wa-fix-number::after {
+      content:''; position:absolute; left:50%; top:0; width:1.8rem; height:1.8rem; transform:translateX(-50%);
+      background:#0a6350 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' d='m5 12 4.5 4.5L19 7'/%3E%3C/svg%3E") center / 82% no-repeat;
+      border-radius:50%;
+    }
+  }
+  @media screen and (prefers-reduced-motion:no-preference) {
+    .wa-segments span::before { transition:clip-path .32s cubic-bezier(.23,1,.32,1); }
+    .wa-fix[data-done="true"] .wa-fix-number::after { animation:wa-checked .25s var(--ui-ease); }
+    .wa-category-bar span { transform-origin:left; animation:wa-bar .42s var(--ui-ease); }
+    @keyframes wa-checked { from { clip-path:circle(12%); } to { clip-path:circle(72%); } }
+    @keyframes wa-bar { from { transform:scaleX(0); } }
+  }
+  @media (forced-colors:active) {
+    .wa-fix[data-done="true"] .wa-fix-number::after { display:none; }
+    .wa-segments span { border:1px solid CanvasText; }
+    .wa-segments span[data-done="true"] { background:Highlight; forced-color-adjust:none; }
+  }
   .wa .wa-fix { display:grid; grid-template-columns:2.7rem minmax(0,1fr); gap:1rem; border-top:1px solid var(--wa-line); padding:1.45rem 0 1rem; }
   .wa-fix-number { color:var(--wa-blue); font-size:1.75rem; line-height:1.05; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.04em; }
   .wa .wa-fix h4 { font-size:clamp(1.2rem,1.75vw,1.43rem); line-height:1.25; font-weight:770; letter-spacing:-.025em; text-wrap:pretty; }
@@ -508,8 +590,20 @@ import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
     .wa .wa-review-intro img { position:absolute; top:0; right:0; width:4.15rem; }
     .wa .wa-report-context { font-size:.925rem; }
   }
+  @media(max-width:35rem) {
+    .wa-assign { grid-template-columns:minmax(0,1fr) auto; gap:.85rem .5rem; }
+    .wa-assign .wa-task-text { grid-column:1 / -1; }
+    .wa .wa-fix[data-done] .wa-fix-number { font-size:1.12rem; }
+    .wa .wa-plan-export .wa-save .wa-button { width:100%; font-size:1rem; }
+    .wa-assign input[type=date] { min-width:0; padding-inline:.45rem; }
+  }
+  @media(max-width:23rem) {
+    .wa-assign { grid-template-columns:minmax(0,1fr); gap:.45rem; }
+  }
   @media print {
     @page { margin:.45in; }
+    .wa-assign,.wa-task-progress,.wa-plan-export,.wa-jumps { display:none !important; }
+    .wa .wa-report .wa-task-print:not(:empty) { display:block; font-weight:700; overflow-wrap:anywhere; }
     .wa .wa-review, .wa .wa-personal-link, .wa-save, .wa-review-slot, .wa .wa-sample-invite { display:none !important; }
     body.route-website-audit:has([data-audit-report]:not([hidden])) { padding:0 !important; color:#071a42; background:white; }
     body.route-website-audit:has([data-audit-report]:not([hidden])) > :not(main),

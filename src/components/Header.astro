@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { ArrowUpRight, ChevronDown, Phone } from '@lucide/astro';
+import { ArrowUpRight, ChevronDown } from '@lucide/astro';
 import CustomChat from './CustomChat.astro';
 import logo from '@assets/images/svg/rr-marketing-logo.svg';
 import client from '@data/client.json';
@@ -52,7 +52,13 @@ const links = [
     </nav>
     <div class="actions">
       <a class="call" href={`tel:${client.phoneForTel}`} aria-label={`Call ${client.phoneFormatted}`}>
-        <Phone size={18} stroke-width={2.2} aria-hidden="true" /><span>{client.phoneFormatted.replace('+1 ', '')}</span>
+        <!-- Animated Icons, phone-call. The handset and two signal lines move independently. -->
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 6a5 5 0 0 1 5 5" />
+          <path d="M13 2a9 9 0 0 1 9 9" />
+          <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+        </svg>
+        <span>{client.phoneFormatted.replace('+1 ', '')}</span>
       </a>
       <a class="action cs-nav-button" href="/schedule/">Free strategy call <ArrowUpRight size={18} stroke-width={2.4} aria-hidden="true" /></a>
     </div>
@@ -77,11 +83,27 @@ const links = [
   .submenu a:hover, .submenu a:focus-visible { background: var(--surfaceMuted); }
   .actions { gap: 1.6rem; }
   .call { gap: .55rem; }
-  .call svg { color: var(--primary); }
+  .call svg { color: var(--primary); overflow: visible; flex: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .call:is(:hover,:focus-visible) svg { animation: handset .52s ease-in-out; }
+    .call:is(:hover,:focus-visible) path:not(:last-child) { animation: signal .38s ease-out; }
+    .call:is(:hover,:focus-visible) path:nth-child(2) { animation-delay: 85ms; }
+    @keyframes handset {
+      25% { transform: rotate(12deg) scale(1.08); }
+      50% { transform: rotate(-8deg) scale(1.12); }
+      75% { transform: rotate(5deg) scale(1.04); }
+    }
+    @keyframes signal { 18% { opacity: 0; } 100% { opacity: 1; } }
+  }
   .cs-nav-button, .mobile-session { color: white; }
   .cs-nav-button { min-height: 46px; padding: .8rem 1.15rem; font-size: .94rem; }
   .cs-toggle, .mobile-session { display: none; }
-  @media (min-width: 68rem) and (max-width: 86rem) { .call { display: none; } }
+  @media (min-width: 68rem) and (max-width: 86rem) {
+    .call span { display: none; }
+    .call { min-width: 44px; justify-content: center; }
+    .actions { gap: .4rem; }
+    nav { gap: clamp(.8rem, 1.4vw, 1.4rem); }
+  }
   @media (max-width: 67.99rem) {
     .masthead { gap: .5rem; }
     .brand { width: clamp(9.8rem, 43vw, 12rem); }

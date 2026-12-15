@@ -14,6 +14,7 @@ import ServiceSchema from "@components/ServiceSchema.astro";
 import MarketingFramework from "@components/MarketingFramework.astro";
 import ServiceDepth from "@components/ServiceDepth.astro";
 import ServiceHero from "@components/ServiceHero.astro";
+import AuditInvitation from "@components/AuditInvitation.astro";
 
 
 import { serviceIntros } from "@data/serviceIntros";
@@ -30,6 +31,7 @@ const intro = serviceIntros["web-design"];
   <ServiceHero service="web-design" />
 
     <ServiceDepth service="web-design" />
+    <AuditInvitation />
     <MarketingFramework
       serviceName="Restoration Web Design"
       industryName="restoration"

@@ -1,5 +1,25 @@
 # Restoration website audit
 
+## Interactive action plan
+
+The homepage and web design page link to the website field or to
+`/website-audit/#sample-plan`. The sample opens the fictional example without
+starting a scan. Each of the three priorities has an optional assignee, due
+date and completion box. Checking a box updates progress only. The original
+homepage score and findings stay unchanged.
+
+Assignments belong to the current in-memory report. Returning to that same
+cached result restores edits. A different scan, a reload or a new tab starts
+fresh. There is no saved copy on the server. A visitor can keep their work by
+downloading a fillable PDF or printing. Both include the edits.
+
+The summary image contains the domain, score and three actions with R&R
+contact details. SnapDOM renders a separate sheet using only those fields.
+The image excludes assignments, dates, completion status, form data and
+submitted URL paths. Its QR code opens the public review form with no visitor
+parameters. Both download engines load on demand and neither requests another
+scan. The optional Netlify form still sends only the website and reply email.
+
 ## Release on December 14, 2026
 
 The [website audit](https://remediationrestorationmarketing.com/website-audit/) accepts a

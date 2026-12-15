@@ -59,6 +59,36 @@ test("the free action plan is branded, fillable offline, and links only to R&R",
   assert.equal(saved.getCheckBox("Step 2 Done").isChecked(), false);
 });
 
+test("online edits populate the nine interactive fields without changing the scan or the next export", async () => {
+  const assignments = [
+    { owner: "Avery Rivera", due: "2031-05-12", done: true },
+    { owner: "Élodie García", due: "2031-05-13", done: false },
+    { owner: "W".repeat(30), due: "", done: true },
+  ];
+  const original = JSON.stringify(sampleAuditReport);
+  const { bytes, filename } = await createActionPlan(sampleAuditReport, true, logo, assignments);
+  const pdf = await PDFDocument.load(bytes);
+  assert.equal(filename, "RR-homepage-plan-sample.pdf");
+  const form = pdf.getForm();
+  assert.equal(form.getFields().length, 9);
+  for (const [i, { owner, due, done }] of assignments.entries()) {
+    const prefix = "Step " + (i + 1) + " ";
+    assert.equal(form.getTextField(prefix + "Assigned to").getText(), owner);
+    assert.equal(form.getTextField(prefix + "Due date").getText() ?? "", due);
+    assert.equal(form.getCheckBox(prefix + "Done").isChecked(), done);
+  }
+  form.getTextField("Step 1 Assigned to").setText("Dispatch");
+  form.getCheckBox("Step 1 Done").uncheck();
+  const reopened = (await PDFDocument.load(await pdf.save())).getForm();
+  assert.equal(reopened.getTextField("Step 1 Assigned to").getText(), "Dispatch");
+  assert.equal(reopened.getCheckBox("Step 1 Done").isChecked(), false);
+  assert.equal(JSON.stringify(sampleAuditReport), original);
+  const blank = await createActionPlan(sampleAuditReport, true, logo);
+  const fresh = (await PDFDocument.load(blank.bytes)).getForm();
+  assert.ok(!fresh.getTextField("Step 1 Assigned to").getText());
+  assert.equal(fresh.getCheckBox("Step 1 Done").isChecked(), false);
+});
+
 test("both gap-based and all-pass plans fit without carrying private URL data into the file", async () => {
   const full = readFileSync(new URL("./fixtures/audit/home.html", import.meta.url), "utf8");
   const host = ["w".repeat(63), "w".repeat(63), "w".repeat(63), "w".repeat(61)].join(".");

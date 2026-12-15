@@ -3,9 +3,10 @@ import { encode } from "uqr";
 import client from "../data/client.json";
 import { reviewPhone, reviewTel, reviewUrl } from "../data/audit-contact";
 import type { AuditReport } from "../scripts/website-audit";
+import type { Assignment } from "../scripts/audit-plan";
 
-// A portable, selectable-text handout. Only the homepage report and the
-// company's own artwork reach this module. All links are fixed R&R contacts.
+// A portable, selectable-text handout. Optional edits go only in the local
+// form fields. All links are fixed R&R contacts.
 const navy = rgb(7/255, 26/255, 66/255);
 const blue = rgb(11/255, 74/255, 162/255);
 const cyan = rgb(74/255, 218/255, 231/255);
@@ -17,7 +18,7 @@ const green = rgb(10/255, 99/255, 78/255);
 const white = rgb(1, 1, 1);
 const W = 612, H = 792, left = 38, right = W - left, width = right - left;
 
-export async function createActionPlan(report: AuditReport, sample: boolean, artwork: string | ArrayBuffer) {
+export async function createActionPlan(report: AuditReport, sample: boolean, artwork: string | ArrayBuffer, edits: readonly Assignment[] = []) {
   const host = sample ? "example.test" : new URL(report.url).hostname;
   const search = report.checks.filter(check => check.category === "search-technical");
   const service = report.checks.filter(check => check.category !== "search-technical");
@@ -113,7 +114,7 @@ export async function createActionPlan(report: AuditReport, sample: boolean, art
   text("Three priorities for your team", left, 272, 17, navy, bold);
   atRight("All 12 findings on pages 2 and 3", 271, 9.5);
   const tasks = doc.getForm();
-  report.fixes.forEach((fix, i) => {
+  for (const [i, fix] of report.fixes.entries()) {
     const top = 285 + i * 110;
     const x = left + 47;
     rect(left, top, width, .8);
@@ -135,24 +136,50 @@ export async function createActionPlan(report: AuditReport, sample: boolean, art
     // These are ordinary local PDF fields, with no submit button or scripts.
     // The rules also leave space to write by hand on a monochrome printout.
     const key = "Step " + (i + 1) + " ";
-    const field = (name: string, labelX: number, fieldX: number, length: number, max: number) => {
+    const field = async (name: string, labelX: number, fieldX: number, length: number, max: number, value = "") => {
       const input = tasks.createTextField(key + name);
       input.acroField.dict.set(PDFName.of("TU"), PDFString.of(key + name.toLowerCase()));
       text(name, labelX, top + 97, 9.5, body, bold);
       input.setMaxLength(max);
       input.addToPage(page, { x: fieldX, y: H - top - 100, width: length, height: 16,
         backgroundColor: paper, borderWidth: 0, textColor: navy, font: regular });
-      input.setFontSize(9.5);
+      const content = value.trim().slice(0, max);
+      let size = 9.5;
+      if (content) {
+        input.setText(content);
+        try {
+          size = Math.min(size, (length - 6) / regular.widthOfTextAtSize(content, 1));
+        } catch {
+          // Helvetica does not cover every name. Keep the actual Unicode
+          // value editable, and paint only its appearance with browser fonts.
+          const canvas = document.createElement("canvas");
+          canvas.width = length * 4;
+          canvas.height = 64;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("No text renderer");
+          ctx.fillStyle = "#f0f5fa";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.font = "38px sans-serif";
+          ctx.fillStyle = "#071a42";
+          ctx.fillText(content, 9, 45, canvas.width - 18);
+          input.setFontSize(size);
+          input.setImage(await doc.embedPng(canvas.toDataURL("image/png")));
+          rect(fieldX, top + 100, length, .65, body);
+          return;
+        }
+      }
+      input.setFontSize(size);
       rect(fieldX, top + 100, length, .65, body);
     };
-    field("Assigned to", x, x + 61, 175, 30);
-    field("Due date", x + 254, x + 305, 98, 15);
+    await field("Assigned to", x, x + 61, 175, 30, edits[i]?.owner);
+    await field("Due date", x + 254, x + 305, 98, 15, edits[i]?.due);
     const completed = tasks.createCheckBox(key + "Done");
     completed.acroField.dict.set(PDFName.of("TU"), PDFString.of(key + "complete"));
     completed.addToPage(page, { x: right - 52, y: H - top - 99, width: 12, height: 12,
       borderColor: body, borderWidth: .8, backgroundColor: white, textColor: blue });
+    if (edits[i]?.done) completed.check();
     text("Done", right - 31, top + 97, 9.5, body, bold);
-  });
+  }
 
   rect(left, 621, width, 109, navy);
   text("Want Matt’s take on your website?", left + 17, 648, 17, white, bold);

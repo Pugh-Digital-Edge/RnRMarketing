@@ -1,0 +1,85 @@
+---
+import { ArrowRight, ArrowUpRight, ClipboardCheck } from '@lucide/astro';
+import { sampleAuditReport as sample } from '@data/audit-example.mjs';
+
+// Keep the invitation and the downloadable sample on the same checks and copy.
+const steps = sample.fixes.map(({ title }) => title);
+---
+<section class="invitation" aria-labelledby="action-plan-heading">
+  <div class="shell">
+    <div class="pitch">
+      <h2 id="action-plan-heading">Could a homeowner call you in <span>one tap?<svg aria-hidden="true" viewBox="0 0 210 16" preserveAspectRatio="none">
+        <path pathLength="1" d="M3 12 Q42 6 93 5 T165 4 Q188 4 207 7" />
+      </svg></span></h2>
+      <p>Enter your website for a free, 12-point homepage audit. Get three priorities you can assign to your team and download as a fillable PDF.</p>
+      <a class="action" href="/website-audit/#audit-url">Get my free action plan <ArrowRight size={19} aria-hidden="true" /></a>
+      <small>No email required.</small>
+    </div>
+    <div class="preview">
+      <a class="sheet" href="/website-audit/#sample-plan" aria-label="Open the interactive sample action plan">
+        <div class="mast"><span><ClipboardCheck size={24} aria-hidden="true" /> Sample action plan</span><span>example.test</span></div>
+        <div class="score">
+          <span>Homepage score</span><strong>{sample.score}<small> / 100</small></strong>
+        </div>
+        <ol>
+          {steps.map((step, i) => <li><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{step}</li>)}
+        </ol>
+        <span class="open-sample">Try the sample plan <ArrowUpRight size={19} aria-hidden="true" /></span>
+      </a>
+    </div>
+  </div>
+</section>
+<style>
+  .invitation { background: #edf5fc; overflow: clip; }
+  .shell { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem,7vw,7rem); padding-block: var(--space); align-items: center; }
+  h2 { max-width: 17ch; font-size: var(--headerFontSize); line-height: 1.09; text-wrap: balance; }
+  h2 span { color: var(--primary); position: relative; display: inline-block; white-space: nowrap; }
+  h2 svg { position: absolute; width: 100%; height: .28em; bottom: -.18em; left: 0; }
+  h2 path { stroke: #efb43f; stroke-width: 5; fill: none; stroke-linecap: round; stroke-dasharray: 1; }
+  p { max-width: 47ch; font-size: var(--bodyFontSize); margin: 1.55rem 0 1.75rem; text-wrap: pretty; }
+  .pitch small { display: block; color: var(--secondary); font-size: .94rem; margin-top: .8rem; }
+  .preview { padding: .9rem clamp(.7rem,2.6vw,2.5rem); position: relative; isolation: isolate; }
+  .preview::before { content: ''; position: absolute; inset: 6% 0; background: repeating-linear-gradient(0deg, #0b4aa225 0 2px, transparent 2px 9px); transform: skewY(-8deg); z-index: -1; }
+  .sheet { display: block; text-decoration: none; color: var(--headerColor); background: white; border-radius: .55rem; --inset: clamp(1.15rem,2.1vw,2rem); box-shadow: 0 1.1rem 2.25rem #0a274b20, 0 .3rem .6rem #0a274b0e; transform: rotate(1.75deg); }
+  .mast, .score, .mast span, .open-sample, li { display: flex; align-items: center; gap: .62rem; line-height: 1.3; }
+  .mast, .score { justify-content: space-between; }
+  .mast { background: var(--primaryDark); color: white; border-radius: .55rem .55rem 0 0; padding: 1.15rem var(--inset); font-weight: 700; font-size: clamp(1.02rem,1.45vw,1.32rem); flex-wrap: wrap; }
+  .mast svg { color: #62e0e7; }
+  .mast span + span { color: #c8defc; font-weight: 500; font-size: .92rem; }
+  .score, ol, .open-sample { margin-inline: var(--inset); }
+  .score { padding-block: 1rem; font-size: 1.07rem; font-weight: 720; }
+  .score strong { font-size: 2rem; line-height: 1; color: var(--primary); font-weight: 800; }
+  .score small { font-size: .975rem; color: var(--secondary); font-weight: 570; }
+  ol { list-style: none; padding: 0; border-bottom: 1px solid var(--borderColor); }
+  li { border-top: 1px solid var(--borderColor); padding: .9rem 0; font-size: clamp(.96rem,1.16vw,1.09rem); font-weight: 590; }
+  li span { margin-right: .3rem; font-variant-numeric: tabular-nums; color: var(--primary); font-weight: 760; }
+  .open-sample { padding-block: 1.15rem; font-size: 1rem; color: var(--primary); font-weight: 700; }
+  .sheet:is(:hover,:focus-visible) .open-sample { text-decoration: underline; text-underline-offset: .25em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet { transition: transform .32s var(--ui-ease); }
+    .sheet:is(:hover,:focus-visible) { transform: rotate(0); }
+    .open-sample svg { transition: transform .18s var(--ui-ease); }
+    .sheet:is(:hover,:focus-visible) .open-sample svg { transform: translate(2px,-2px); }
+    /* A fixed single-line adaptation of Kokonut UI Marker Text. */
+    @supports (animation-timeline: view()) {
+      h2 path { animation: mark-plan linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    }
+    @keyframes mark-plan { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  }
+  @media (max-width: 57rem) {
+    .shell { grid-template-columns: 1fr; gap: 1.75rem; }
+    .preview { width: min(100%,35rem); margin-inline: auto; }
+    h2 { max-width: 20ch; }
+    p { max-width: 60ch; }
+  }
+  @media (max-width: 30rem) {
+    .preview { padding-inline: .25rem; }
+    .sheet { --inset: 1rem; transform: rotate(.85deg); }
+    .mast span + span { display: none; }
+    .score { font-size: .94rem; flex-wrap: wrap; }
+    .score strong { font-size: 1.55rem; }
+    .score small { font-size: .82rem; }
+    .action { width: 100%; justify-content: center; font-size: 1rem; }
+    .pitch small { text-align: center; }
+  }
+</style>

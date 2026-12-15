@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import ts from 'typescript';
+import { buildSync } from 'esbuild';
+import { fileURLToPath } from 'node:url';
 import { sampleAuditReport } from '../src/data/audit-example.mjs';
 
-const source = readFileSync(new URL('../src/scripts/website-audit.ts', import.meta.url), 'utf8');
-const script = ts.transpileModule(source, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
-}).outputText;
+// Exercise both UI modules while retaining a deliberately absent file loader.
+const script = buildSync({
+  entryPoints: [fileURLToPath(new URL('../src/scripts/website-audit.ts', import.meta.url))],
+  external: ['../libs/audit-action-plan', '../libs/audit-plan-image'],
+  target: 'es2022', format: 'cjs', write: false, bundle: true,
+}).outputFiles[0].text;
 
 class Element {
   constructor(tagName = 'div') {
@@ -54,6 +57,9 @@ const selectors = [
   '#audit-marketing', '[data-audit-email-privacy]', '[data-audit-local-delivery-help]', '[data-audit-email-button-label]',
   '[data-audit-lede]', '[data-audit-panel-eyebrow]',
   '[data-plan-download]', '[data-plan-label]', '[data-plan-status]', '[data-plan-intro]', '[data-plan-invite]',
+  '[data-plan-save]', '[data-plan-save-label]', '[data-plan-image]', '[data-plan-image-label]',
+  '[data-plan-count]', '[data-plan-progress]', '[data-plan-segments]', '[data-plan-export]', '[data-plan-export-status]',
+  '[data-plan-jumps]', '[data-plan-review]', '#action-plan',
   '#personal-review', '[data-review-home]', '[data-review-slot]',
   '[data-audit-print]', '[data-audit-expand]', '.wa-scope-details', '[data-audit-retry-scan]', '[data-audit-retry-report]',
 ];
@@ -91,7 +97,7 @@ function setup({ enabled = false, reportEnabled = true, reportLink, config, conf
       widgets.set(kind, options); return kind;
     }, reset() {} },
   };
-  const context = { exports: {}, document, window, URL, Date: ClockDate, AbortController,
+  const context = { module: { exports: {} }, document, window, URL, Date: ClockDate, AbortController,
     FormData: class { constructor(form) { this.fields = form.fields; this.form = form; } get(name) {
       if (this.form === elements.get('[data-audit-form]') && ['service', 'area'].includes(name)) return elements.get(`#audit-${name}`).value || this.fields.get(name) || null;
       return this.fields.get(name) ?? null;
@@ -101,9 +107,9 @@ function setup({ enabled = false, reportEnabled = true, reportLink, config, conf
       if (requests.length === 1) return configurationResponse ?? response(config ?? { enabled, reportEnabled, mode: enabled ? 'live' : 'disabled', ...(enabled ? { botSiteKey: 'public-site-key' } : {}) });
       return handle(url, options, requests);
     } };
-  vm.createContext(context); vm.runInContext(script, context); context.exports.setupWebsiteAudit();
+  vm.createContext(context); vm.runInContext(script, context); context.module.exports.setupWebsiteAudit();
   return {
-    exports: context.exports, app, document, requests, widgets, timers, window,
+    exports: context.module.exports, app, document, requests, widgets, timers, window,
     get: selector => elements.get(selector),
     solve(kind) { assert.ok(widgets.has(kind), `${kind} security widget is mounted`); widgets.get(kind).callback(`${kind}-verification-token`); },
     async tick(milliseconds) {
@@ -335,6 +341,74 @@ test('pending, disabled, incomplete and failed configurations cannot start remot
 });
 
 const homepageConfig = { enabled: true, reportEnabled: false, mode: 'homepage' };
+test('the homepage sample link opens the interactive plan without scanning or requesting a lead', async () => {
+  const ui = setup({ config: homepageConfig });
+  ui.window.location.hash = '#sample-plan';
+  await drain();
+  assert.equal(ui.requests.length, 1, 'only the existing configuration request');
+  assert.equal(ui.get('#action-plan').focused, true);
+  assert.equal(ui.get('[data-report-demo]').hidden, false);
+  assert.equal(ui.get('[data-plan-jumps]').hidden, false);
+  assert.equal(ui.get('[data-plan-review]').hidden, true);
+  assert.equal(ui.get('[data-plan-export]').hidden, false);
+  assert.equal(ui.get('[data-plan-count]').textContent, '0 of 3 complete');
+  await ui.get('[data-plan-image]').dispatch('click');
+  assert.match(ui.get('[data-plan-export-status]').textContent, /save the PDF/);
+  assert.equal(ui.get('[data-plan-image]').disabled, false);
+  assert.equal(ui.get('[data-plan-download]').disabled, false);
+  assert.equal(ui.requests.length, 1);
+});
+
+test('assignments stay with the same in-memory scan, including out-of-order edits and sample switches', async () => {
+  const ui = setup({ config: homepageConfig, handle: (_endpoint, { body }) => {
+    if (!body) return response({ token: 'once' });
+    const { url } = JSON.parse(body);
+    return response({ status: 'complete', report: completeReport(ui, { url, pages: [{ url, status: 'checked' }] }) });
+  } });
+  await drain();
+  const form = ui.get('[data-audit-form]');
+  const fields = () => descendants(ui.get('[data-report-fixes]')).filter(el => el.tagName === 'INPUT');
+  await form.dispatch('submit');
+  assert.equal(ui.get('[data-plan-review]').hidden, false);
+  assert.equal(fields().length, 9);
+  assert.ok(fields().every(field => !field.name && field.autocomplete === 'off'));
+  const [, , , owner, due, done] = fields();
+  owner.value = 'Team <dispatch>';
+  await owner.dispatch('input');
+  due.value = '2031-05-12';
+  await due.dispatch('input');
+  done.checked = true;
+  await done.dispatch('change');
+  assert.equal(ui.get('[data-plan-count]').textContent, '1 of 3 complete');
+  assert.deepEqual(ui.get('[data-plan-segments]').children.map(e => e.dataset.done), ['false', 'true', 'false']);
+  const score = ui.get('[data-report-score]').textContent;
+  await ui.get('[data-audit-sample]').dispatch('click');
+  assert.equal(ui.get('[data-plan-count]').textContent, '0 of 3 complete');
+  assert.equal(fields()[3].value, '');
+  assert.equal(fields()[4].value, '');
+  assert.equal(fields()[5].checked, false);
+  fields()[3].value = 'Sample only';
+  await fields()[3].dispatch('input');
+  await form.dispatch('submit');
+  assert.equal(ui.requests.length, 3, 'cached result restored without another scan');
+  assert.equal(ui.get('[data-report-score]').textContent, score);
+  assert.equal(fields()[3].value, 'Team <dispatch>');
+  assert.equal(fields()[4].value, '2031-05-12');
+  assert.equal(fields()[5].checked, true);
+  fields()[5].checked = false;
+  await fields()[5].dispatch('change');
+  assert.equal(ui.get('[data-plan-count]').textContent, '0 of 3 complete');
+  ui.get('#audit-url').value = 'another.example';
+  await ui.get('#audit-url').dispatch('input');
+  assert.equal(fields().length, 0);
+  assert.equal(ui.get('[data-plan-export]').hidden, true);
+  await form.dispatch('submit');
+  assert.equal(fields()[3].value, '');
+  assert.equal(fields()[4].value, '');
+  assert.equal(ui.requests.length, 5);
+  assert.doesNotMatch(JSON.stringify(ui.requests), /dispatch|2031-|Sample only/);
+});
+
 test('URL alone runs a full homepage check and prefills only the separate optional review', async () => {
   const url = 'https://your-restoration.com/';
   const ui = setup({ config: homepageConfig, handle: (endpoint, options) => {
