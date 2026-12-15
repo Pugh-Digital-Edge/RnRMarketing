@@ -143,6 +143,22 @@ test('requests are bound to the expected browser, origin and purpose, with no pr
   assert.equal(f.scanned.length, 0);
 });
 
+test('a network change is rejected before charging and a fresh ticket still requires the right connection', async () => {
+  const f = fixture();
+  const first = await f.grant();
+  const next = '203.0.113.9';
+  const rejected = await f.post(first, valid, next);
+  assert.equal(rejected.status, 401);
+  assert.equal((await rejected.json()).code, 'NEW_CONNECTION');
+  assert.equal(f.storage().entries.length, 0);
+  assert.equal(f.scanned.length, 0);
+  const second = await f.grant(next, first.Cookie);
+  assert.equal((await f.post(second, valid, ip)).status, 401);
+  assert.equal((await f.post(second, valid, next)).status, 200);
+  assert.equal(f.storage().entries.length, 1);
+  assert.deepEqual(f.scanned, [target]);
+});
+
 test('a consumed ticket has one winner even across simultaneous instances', async () => {
   const f = fixture();
   const grant = await f.grant();

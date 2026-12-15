@@ -507,6 +507,27 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       throw new AuditRequestError("We lost the connection. Check your internet access and try again.");
     } finally { window.clearTimeout(timeout); }
   };
+  const requestHomepage = async (url: string, controller: AbortController, current: number) => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const ticket = await request<{ token: string }>(AUDIT_ENDPOINT,
+        { method: "POST", headers: { "X-Audit-Action": "homepage" } }, controller, 8000);
+      if (current !== sequence || controller.signal.aborted) return;
+      if (!ticket.data?.token || typeof ticket.data.token !== "string") throw new AuditRequestError(PUBLIC_PREVIEW_NOTICE);
+      try {
+        const result = await request<JobResponse>(AUDIT_ENDPOINT, {
+          method: "POST", headers: { ...postHeaders(), "X-Audit-Token": ticket.data.token },
+          body: JSON.stringify({ url }),
+        }, controller);
+        return result.data;
+      } catch (cause) {
+        // NEW_CONNECTION is issued before quota reservation or any homepage
+        // fetch. Only that explicit rejection can safely restart the handshake.
+        if (current !== sequence || controller.signal.aborted) return;
+        if (attempt || !(cause instanceof AuditRequestError) || cause.status !== 401 ||
+            cause.code !== "NEW_CONNECTION" || cause.retryAfter) throw cause;
+      }
+    }
+  };
   const pauseWithJob = (message: string, delay = 0) => {
     delay = Math.max(delay, nextPollAt - Date.now());
     stopPolling();
@@ -655,15 +676,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
         updateButtons();
         progressTitle.textContent = "Checking your homepage";
         progressText.textContent = "Looking for ways to call, service areas, customer proof and search details.";
-        const controller = requestController;
-        const ticket = await request<{ token: string }>(AUDIT_ENDPOINT,
-          { method: "POST", headers: { "X-Audit-Action": "homepage" } }, controller, 8000);
-        if (currentSequence !== sequence) return;
-        if (!ticket.data?.token || typeof ticket.data.token !== "string") throw new AuditRequestError(PUBLIC_PREVIEW_NOTICE);
-        const { data } = await request<JobResponse>(AUDIT_ENDPOINT, {
-          method: "POST", headers: { ...postHeaders(), "X-Audit-Token": ticket.data.token },
-          body: JSON.stringify({ url }),
-        }, controller);
+        const data = await requestHomepage(url, requestController, currentSequence);
         if (currentSequence !== sequence) return;
         if (data?.status !== "complete") throw new AuditRequestError(PUBLIC_PREVIEW_NOTICE);
         const report = parseAuditReport(data.report);

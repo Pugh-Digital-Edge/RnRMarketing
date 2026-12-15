@@ -381,6 +381,42 @@ test('URL alone runs a full homepage check and prefills only the separate option
   assert.equal(ui.get('[data-audit-report]').hidden, true);
 });
 
+test('a changed connection gets one fresh handshake without user input or a duplicate scan', async () => {
+  const url = 'https://your-restoration.com/';
+  let tickets = 0;
+  const ui = setup({ config: homepageConfig, handle: (_, options) => {
+    if (options.headers['X-Audit-Action']) return response({ token: 'ticket-' + ++tickets });
+    assert.equal(options.headers['X-Audit-Token'], 'ticket-' + tickets);
+    assert.deepEqual(JSON.parse(options.body), { url });
+    if (tickets === 1) return response({ code: 'NEW_CONNECTION' }, { status: 401 });
+    return response({ status: 'complete', report: completeReport(ui, { url, pages: [{ url, status: 'checked' }] }) });
+  } });
+  await drain();
+  await ui.get('[data-audit-form]').dispatch('submit');
+  assert.equal(ui.requests.length, 5);
+  assert.equal(tickets, 2);
+  assert.equal(ui.get('[data-audit-report]').hidden, false);
+  assert.equal(ui.get('[data-audit-error]').hidden, true);
+  await ui.get('[data-audit-form]').dispatch('submit');
+  assert.equal(ui.requests.length, 5);
+});
+
+test('never auto-retry limits, ambiguous errors, other session failures, or a second network change', async () => {
+  for (const [code, status, retryAfter, requests] of [
+    ['NEW_CONNECTION', 401, undefined, 5], ['NEW_CONNECTION', 401, '30', 3],
+    ['NEW_CONNECTION', 503, undefined, 3], ['SESSION_REQUIRED', 401, undefined, 3],
+    ['VISITOR', 429, '60', 3], ['STORAGE', 503, undefined, 3],
+  ]) {
+    const ui = setup({ config: homepageConfig, handle: (_, options) => options.headers['X-Audit-Action']
+      ? response({ token: 'token' }) : response({ code, error: 'Check failed.' }, { status, retryAfter }) });
+    await drain();
+    await ui.get('[data-audit-form]').dispatch('submit');
+    assert.equal(ui.requests.length, requests, code);
+    assert.equal(ui.get('[data-audit-report]').hidden, true);
+    assert.match(ui.get('[data-audit-error]').textContent, /Check failed/);
+  }
+});
+
 test('a blocked homepage never receives a fictional score and the address can be corrected', async () => {
   const ui = setup({ config: homepageConfig, handle: (path,options) => options.headers['X-Audit-Action'] === 'homepage'
     ? response({token:'once'}) : response({code:'UNAVAILABLE',error:'Please check the homepage address.'},{status:422}) });
