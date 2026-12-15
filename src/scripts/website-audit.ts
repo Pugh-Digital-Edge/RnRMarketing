@@ -2,7 +2,7 @@
 type Evidence = { url: string; text: string };
 type Category = { id: string; label: string; score: number | null; summary: string };
 type Check = { id: string; category: string; label: string; status: "pass" | "fail" | "unknown"; evidence: Evidence[]; recommendation: string };
-type Fix = { title: string; why: string; action: string; evidence: Evidence[] };
+type Fix = { title: string; why: string; action: string; doneWhen: string; evidence: Evidence[] };
 export type AuditReport = { version: 1; url: string; service: string; area: string; generatedAt: string; score: number | null; categories: Category[]; checks: Check[]; fixes: Fix[]; pages: { url: string; status: "checked" | "unavailable"; reason?: string }[]; limitations: string[] };
 type Job = { jobId: string; accessToken: string };
 type JobResponse = Partial<Job> & { status?: "queued" | "running" | "complete" | "failed"; cached?: boolean; report?: unknown; message?: string; error?: string };
@@ -86,7 +86,7 @@ export function parseAuditReport(value: unknown): AuditReport {
     version: 1, url: stringValue(report.url, 2048), service: stringValue(report.service, 160), area: stringValue(report.area, 160), generatedAt: stringValue(report.generatedAt, 80), score: scoreValue(report.score),
     categories: arrayValue(report.categories, 12).map(item => { const category = objectValue(item); return { id: stringValue(category.id, 100), label: stringValue(category.label, 180), score: scoreValue(category.score), summary: stringValue(category.summary) }; }),
     checks: arrayValue(report.checks, 80).map(item => { const check = objectValue(item); return { id: stringValue(check.id, 100), category: stringValue(check.category, 100), label: stringValue(check.label, 250), status: check.status === "pass" || check.status === "fail" ? check.status : "unknown", evidence: evidenceValue(check.evidence), recommendation: stringValue(check.recommendation) }; }),
-    fixes: arrayValue(report.fixes, 3).map(item => { const fix = objectValue(item); return { title: stringValue(fix.title, 250), why: stringValue(fix.why), action: stringValue(fix.action), evidence: evidenceValue(fix.evidence) }; }),
+    fixes: arrayValue(report.fixes, 3).map(item => { const fix = objectValue(item); return { title: stringValue(fix.title, 250), why: stringValue(fix.why), action: stringValue(fix.action), doneWhen: stringValue(fix.doneWhen, 250), evidence: evidenceValue(fix.evidence) }; }),
     pages: arrayValue(report.pages, 15).map(item => { const page = objectValue(item); return { url: stringValue(page.url, 2048), status: page.status === "checked" ? "checked" : "unavailable", reason: stringValue(page.reason, 1200) }; }),
     limitations: arrayValue(report.limitations, 20).map(item => stringValue(item, 1600)),
   };
@@ -118,6 +118,12 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   const sampleButton = get<HTMLButtonElement>("[data-audit-sample]");
   const stopButton = get<HTMLButtonElement>("[data-audit-stop]");
   const printButton = get<HTMLButtonElement>("[data-audit-print]");
+  const download = get<HTMLButtonElement>("[data-plan-download]");
+  const downloadLabel = get("[data-plan-label]");
+  const downloadStatus = get("[data-plan-status]");
+  const reviewPanel = get("#personal-review");
+  const reviewHome = get("[data-review-home]");
+  const reviewSlot = get("[data-review-slot]");
   const expandButton = get<HTMLButtonElement>("[data-audit-expand]");
   const scope = get<HTMLDetailsElement>(".wa-scope-details");
   const availability = get("[data-audit-availability]");
@@ -159,6 +165,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   let emailCooldownTimer: number | undefined;
   let checksToRestore: HTMLDetailsElement[] | null = null;
   let checkDetails: HTMLDetailsElement[] = [];
+  let stepDetails: HTMLDetailsElement[] = [];
   let sequence = 0;
   let requestController: AbortController | null = null;
   let pollingTimer: number | undefined;
@@ -184,6 +191,12 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   const homepageMode = () => config.mode === "homepage";
   // Keep one result for repeat clicks in this tab. No browser storage or analytics.
   let lastScan: { url: string; report: AuditReport; expires: number } | undefined;
+  let plan: { report: AuditReport; sample: boolean } | null = null;
+  const closeReport = () => {
+    plan = null;
+    reportPanel.hidden = true;
+    if (reviewPanel.parentElement === reviewSlot) reviewHome.append(reviewPanel);
+  };
   const reviewWebsite = app.querySelector<HTMLInputElement>("#wa-website");
   let prefilledWebsite = "";
   const offerReview = (url: string) => {
@@ -225,7 +238,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   // the reader’s disclosure state even when the print dialog is cancelled.
   window.addEventListener("beforeprint", () => {
     if (reportPanel.hidden || checksToRestore) return;
-    checksToRestore = [...checkDetails, scope].filter(detail => !detail.open);
+    checksToRestore = [...checkDetails, ...stepDetails, scope].filter(detail => !detail.open);
     for (const detail of checksToRestore) detail.open = true;
   });
   window.addEventListener("afterprint", () => {
@@ -235,6 +248,42 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     syncExpandLabel();
   });
   printButton.addEventListener("click", () => { if (!reportPanel.hidden) browser.print(); });
+  // Generate the file locally, loading the PDF engine only on an explicit
+  // download. A different report or a changed URL invalidates a pending file.
+  download.addEventListener("click", async () => {
+    const current = plan;
+    if (!current || reportPanel.hidden || download.disabled) return;
+    download.disabled = true;
+    downloadLabel.textContent = "Preparing PDF…";
+    downloadStatus.textContent = "";
+    try {
+      const { createActionPlan } = await import("../libs/audit-action-plan");
+      if (plan !== current) return;
+      // Reuse the original, same-origin print logo at print resolution.
+      const logo = get<HTMLImageElement>("[data-plan-logo]");
+      await logo.decode();
+      const canvas = node("canvas");
+      canvas.width = logo.width || 600;
+      canvas.height = logo.height || 200;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Missing report artwork");
+      context.drawImage(logo, 0, 0, canvas.width, canvas.height);
+      const file = await createActionPlan(current.report, current.sample, canvas.toDataURL("image/png"));
+      if (plan !== current || reportPanel.hidden) return;
+      const link = node("a");
+      link.download = file.filename;
+      const href = URL.createObjectURL(new Blob([file.bytes], { type: "application/pdf" }));
+      link.href = href;
+      try { link.click(); } finally { window.setTimeout(() => URL.revokeObjectURL(href), 60_000); }
+    } catch {
+      if (plan === current) downloadStatus.textContent = "Couldn’t create the PDF. Choose Print, then Save as PDF.";
+    } finally {
+      if (plan === current) {
+        download.disabled = false;
+        downloadLabel.textContent = current.sample ? "Download sample (PDF)" : "Download my plan (PDF)";
+      }
+    }
+  });
   const resetBot = (kind: "scan" | "report") => {
     const id = kind === "scan" ? scanWidget : reportWidget;
     const token = localMode() ? LOCAL_BOT_TOKEN : "";
@@ -351,16 +400,35 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     app.dataset.hasEmail = String(!sample && config.reportEnabled);
     try { evidenceOrigin = new URL(report.url).origin; } catch { evidenceOrigin = ""; }
     reportPanel.hidden = false;
+    plan = (sample || homepageMode()) && !localMode() ? { report, sample } : null;
+    download.hidden = !plan;
+    download.disabled = false;
+    downloadStatus.textContent = "";
+    downloadLabel.textContent = sample ? "Download sample (PDF)" : "Download my plan (PDF)";
+    // Reuse the same opt-in form and its receipt. The URL-only scan never
+    // submits it. Outside the results it remains reachable from the hero.
+    const reviewTarget = !sample && homepageMode() ? reviewSlot : reviewHome;
+    if (reviewPanel.parentElement !== reviewTarget) reviewTarget.append(reviewPanel);
+    get("[data-plan-invite]").hidden = !sample || !homepageMode();
     reportHeading.textContent = sample ? "Sample website snapshot." : homepageMode() ? "Your homepage audit." : localMode() ? "Local fixture website snapshot." : "Your website snapshot.";
     get("#audit-email-title").textContent = sample || !config.reportEnabled ? "About report delivery." : localMode() ? "Keep a local report copy." : "Send the report to your inbox.";
     get("[data-report-kind]").textContent = sample ? "Sample report / fictional website" : homepageMode() ? "" : localMode() ? "Local fixture scan / actual HTML" : "Website audit / public HTML";
     get("[data-report-demo]").hidden = !sample;
     get("[data-report-local]").hidden = sample || !localMode();
     const date = report.generatedAt ? new Date(report.generatedAt) : null;
-    get("[data-report-context]").textContent = [report.url, [report.service,report.area].filter(Boolean).join(" · "), date && !Number.isNaN(date.valueOf()) ? `Checked ${date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}` : ""].filter(Boolean).join("\n");
+    const site = homepageMode() && !sample ? new URL(report.url).hostname : report.url;
+    const checkedOn = date && !Number.isNaN(date.valueOf()) ? date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+    get("[data-report-context]").textContent = [site, plan ? "" : [report.service,report.area].filter(Boolean).join(" · "), checkedOn && `Checked ${checkedOn}`].filter(Boolean).join(" · ");
     get("[data-report-score]").textContent = report.score === null ? "—" : String(report.score);
     const checked = report.checks.filter(check => check.status !== "unknown").length;
     const unknown = report.checks.length - checked;
+    const gaps = report.checks.filter(check => check.status === "fail").length;
+    get("[data-plan-intro]").textContent = sample ? "Try the fillable PDF. Assign each step to someone on your team and check it off when it works." :
+      !plan ? "Review these priorities with the person who manages your website." :
+      gaps === 0 && !unknown ? "All 12 checks passed. Try these three tests to see what happens when a homeowner needs help." :
+      gaps === 1 ? "Start with the gap we found. Then check what a homeowner sees when they need help." :
+      gaps === 2 ? "Start with the two changes below. Then try the last check with your team." :
+      "Start here to help homeowners see what you do, where you work and how to reach you.";
     get("[data-report-score-caption]").textContent = report.score === null ? "Not enough evidence to score." : unknown ? `${checked} checks assessed · ${unknown} unknown` : `${checked} checks assessed`;
     const categories = get("[data-report-categories]"); categories.replaceChildren();
     for (const category of report.categories) {
@@ -373,9 +441,25 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       article.append(heading, node("p", category.summary), bar); categories.append(article);
     }
     const fixes = get("[data-report-fixes]"); fixes.replaceChildren();
+    stepDetails = [];
     report.fixes.forEach((fix, index) => {
       const item = node("li", "", "wa-fix");
-      item.append(node("span", String(index + 1).padStart(2, "0"), "wa-fix-number"), node("h4", fix.title), node("p", fix.why), node("p", fix.action, "wa-fix-action"), evidenceList(fix.evidence));
+      const number = node("span", String(index + 1).padStart(2, "0"), "wa-fix-number");
+      number.setAttribute("aria-hidden", "true");
+      const step = node("div");
+      step.append(node("h4", fix.title), node("p", fix.action, "wa-fix-action"));
+      if (fix.doneWhen) {
+        const test = node("p", "", "wa-done");
+        test.append(node("strong", "You’re done when "), node("span", fix.doneWhen.charAt(0).toLowerCase() + fix.doneWhen.slice(1)));
+        step.append(test);
+      }
+      const reason = node("details", "", "wa-reason");
+      stepDetails.push(reason);
+      const summary = node("summary", "Why this matters");
+      summary.setAttribute("aria-label", `Why this matters for step ${index + 1}`);
+      reason.append(summary, node("p", fix.why), evidenceList(fix.evidence));
+      step.append(reason);
+      item.append(number, step);
       fixes.append(item);
     });
     const checks = get("[data-report-checks]"); checks.replaceChildren();
@@ -501,7 +585,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   });
   resumeButton.addEventListener("click", () => {
     if (job && Date.now() >= resumeAt) {
-      reportPanel.hidden = true;
+      closeReport();
       showingSample = false;
       beginPolling();
     }
@@ -522,7 +606,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     urlInput.removeAttribute("aria-errormessage");
     showError(error);
     if (!homepageMode()) return;
-    reportPanel.hidden = true;
+    closeReport();
     if (reviewWebsite && reviewWebsite.value === prefilledWebsite) reviewWebsite.value = prefilledWebsite = "";
     delete app.dataset.offerReview;
   });
@@ -549,6 +633,8 @@ export function setupWebsiteAudit(root: ParentNode = document) {
       return;
     }
     if (homepageMode()) {
+      const address = new URL(url);
+      urlInput.value = address.protocol === "https:" ? address.hostname : address.origin;
       offerReview(url);
       app.dataset.offerReview = "true";
       if (lastScan?.url === url && lastScan.expires > Date.now()) {
@@ -557,7 +643,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
         return;
       }
     }
-    stopPolling(); job = null; scanBusy = true; showingSample = false; reportPanel.hidden = true; resume.hidden = true; resumeAt = 0; showError(error); clearDelivery(); emailForm.hidden = true;
+    stopPolling(); job = null; scanBusy = true; showingSample = false; closeReport(); resume.hidden = true; resumeAt = 0; showError(error); clearDelivery(); emailForm.hidden = true;
     stopButton.hidden = true;
     const token = scanToken;
     updateButtons(); scanButton.firstElementChild!.textContent = "Starting website check…";
@@ -663,7 +749,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
     if (emailBusy) { showError(error, "A report request is in progress. Reopen your private link after it finishes."); return; }
     job = reportLink;
     showingSample = false;
-    reportPanel.hidden = true;
+    closeReport();
     showError(error);
     clearDelivery();
     setPhase("running", 0);
@@ -680,7 +766,7 @@ export function setupWebsiteAudit(root: ParentNode = document) {
   });
   const loadConfiguration = async () => {
     get("[data-audit-form-title]").textContent = "Scan your homepage.";
-    get("[data-audit-form-copy]").textContent = "Enter your website address to see what could be costing you calls.";
+    get("[data-audit-form-copy]").textContent = "Get 12 checks and a free PDF that shows your team what to tackle first.";
     get("[data-audit-intro-note]").textContent = "See your results here. No email required.";
     availability.textContent = "Connecting to the scanner…";
     scanButton.firstElementChild!.textContent = "Scan my website";

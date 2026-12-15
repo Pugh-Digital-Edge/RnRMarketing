@@ -53,6 +53,8 @@ const selectors = [
   '#audit-email-title', '[data-audit-email-label]', '#audit-email', '[data-audit-marketing-field]',
   '#audit-marketing', '[data-audit-email-privacy]', '[data-audit-local-delivery-help]', '[data-audit-email-button-label]',
   '[data-audit-lede]', '[data-audit-panel-eyebrow]',
+  '[data-plan-download]', '[data-plan-label]', '[data-plan-status]', '[data-plan-intro]', '[data-plan-invite]',
+  '#personal-review', '[data-review-home]', '[data-review-slot]',
   '[data-audit-print]', '[data-audit-expand]', '.wa-scope-details', '[data-audit-retry-scan]', '[data-audit-retry-report]',
 ];
 const drain = async () => { for (let index = 0; index < 12; index += 1) await Promise.resolve(); };
@@ -211,6 +213,9 @@ test('disabled setup offers a fixed fictional sample without submitting or colle
   assert.equal(ui.document.head.children.length, 0);
   assert.equal(ui.get('[data-audit-report]').hidden, false);
   assert.match(ui.get('[data-report-kind]').textContent, /fictional/);
+  assert.equal(ui.get('[data-plan-download]').hidden, false);
+  assert.equal(ui.get('[data-plan-label]').textContent, 'Download sample (PDF)');
+  assert.equal(ui.get('[data-plan-invite]').hidden, true, 'disabled scanner never invites a live scan');
   assert.match(ui.get('[data-report-context]').textContent, /https:\/\/example\.test\//);
   assert.doesNotMatch(ui.get('[data-report-context]').textContent, /your-restoration/);
   assert.equal(ui.get('[data-report-demo]').hidden, false);
@@ -247,6 +252,28 @@ test('printing includes all evidence and limitations and restores hand-opened ch
   assert.deepEqual(details.filter(item => item.open), [details[0]]);
   assert.equal(ui.get('.wa-scope-details').open, false);
   assert.equal(ui.requests.length, 1, 'printing has no delivery side effects');
+});
+
+test('a missing PDF engine keeps Print usable and never submits the report or a lead', async () => {
+  const ui = setup({ config: homepageConfig });
+  await drain();
+  await ui.get('[data-audit-sample]').dispatch('click');
+  assert.equal(ui.get('[data-plan-invite]').hidden, false);
+  const download = ui.get('[data-plan-download]');
+  // This isolated browser deliberately has no module loader.
+  await download.dispatch('click');
+  assert.equal(download.disabled, false);
+  assert.match(ui.get('[data-plan-status]').textContent, /Choose Print/);
+  assert.equal(ui.get('[data-plan-label]').textContent, 'Download sample (PDF)');
+  assert.equal(ui.requests.length, 1);
+  let count = 0;
+  ui.window.print = () => { count++; };
+  await ui.get('[data-audit-print]').dispatch('click');
+  assert.equal(count, 1);
+  await ui.get('#audit-url').dispatch('input');
+  await download.dispatch('click');
+  assert.equal(ui.get('[data-audit-report]').hidden, true);
+  assert.equal(ui.requests.length, 1);
 });
 
 test('expired report links stop polling and same-tab private links are consumed only once', async () => {
@@ -332,6 +359,13 @@ test('URL alone runs a full homepage check and prefills only the separate option
   assert.equal(ui.widgets.size, 0);
   assert.equal(ui.requests.length, 3);
   assert.equal(ui.get('#audit-report-title').textContent, 'Your homepage audit.');
+  assert.equal(ui.get('#audit-url').value, 'your-restoration.com');
+  assert.equal(ui.get('[data-plan-download]').hidden, false);
+  assert.equal(ui.get('[data-plan-label]').textContent, 'Download my plan (PDF)');
+  assert.equal(ui.get('[data-review-slot]').firstElementChild, ui.get('#personal-review'));
+  assert.equal(ui.get('[data-plan-invite]').hidden, true);
+  assert.equal(ui.get('[data-report-fixes]').children.length, 3);
+  for (const step of ui.get('[data-report-fixes]').children) assert.match(step.textContent, /You’re done when/);
   assert.equal(ui.get('[data-audit-email-form]').hidden, true);
   assert.equal(ui.get('#wa-website').value, 'https://your-restoration.com');
   assert.equal(ui.get('[data-audit-submit]').disabled, false);
@@ -633,6 +667,7 @@ test('local fixture selection fills fields and runs the scanner without loading 
   assert.equal(ui.get('[data-report-local]').hidden, false);
   assert.equal(ui.get('[data-report-demo]').hidden, true);
   assert.equal(ui.get('#audit-report-title').textContent, 'Local fixture website snapshot.');
+  assert.equal(ui.get('[data-plan-download]').hidden, true);
   assert.equal(ui.get('#audit-email-title').textContent, 'Keep a local report copy.');
   assert.equal(ui.widgets.size, 0); assert.equal(ui.document.head.children.length, 0);
   assert.equal(descendants(ui.get('[data-report-checks]')).some(element => element.tagName === 'A'), false);

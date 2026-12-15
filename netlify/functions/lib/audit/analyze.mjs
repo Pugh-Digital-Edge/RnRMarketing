@@ -237,11 +237,28 @@ function hasCoverageWording(text, headings) {
   });
 }
 
+// Each step includes an observable result the owner can check with the team.
+// Keep this copy static, just like the homepage evidence. No scraped text.
+const completionTests = {
+  'tap-to-call': 'One tap opens the dialer with your dispatch number.',
+  'service-clarity': 'A new visitor can name the problem you solve and what your crew does first.',
+  'area-clarity': 'A homeowner can tell whether you serve their town before tapping Call.',
+  'contact-route': 'A test request reaches your team and the customer sees what happens next.',
+  'indexing-directive': 'Your web team confirms the search setting matches your plan for this page.',
+  https: 'Both the homepage and the contact form open over HTTPS without a warning.',
+  viewport: 'You can read the service and tap the call button without zooming or scrolling sideways.',
+  'trust-cues': 'A visitor can see a current credential or a real customer story beside the service.',
+  'company-information': 'A homeowner can find out who will arrive at their door.',
+  'primary-heading': 'Someone reading just the heading can describe your main service.',
+  'page-title': 'Your browser tab identifies both the company and the service.',
+  'meta-description': 'The description names the work, your area and how to reach you.',
+};
+
 function homepageFixes(checks, url, readable) {
   const verification = [
-    ['tap-to-call', 'Try the first call on a phone', 'A working link still needs to reach the person who can dispatch a crew.', 'Open the homepage on a phone, tap the number and check who answers during and after business hours.'],
-    ['service-clarity', 'Check the first screen with a new customer', 'Someone dealing with property damage needs to know quickly whether you can help.', 'Ask someone unfamiliar with your business to identify the work you do, where you go and how to reach you from the first screen.'],
-    ['trust-cues', 'Put proof close to the decision', 'A homeowner is deciding who to let into their property.', 'Review the evidence beside your contact options. Confirm any credentials are current and any customer quotes have permission.'],
+    ['tap-to-call', 'Test the call to dispatch', 'A working link still needs to reach the person who can dispatch a crew.', 'Open the homepage on your phone and tap the number. Try once during business hours and again after hours.', 'Both calls reach the person or service your team expects.'],
+    ['service-clarity', 'Try the five-second test', 'Someone dealing with property damage needs to know quickly whether you can help.', 'Show someone your homepage on a phone for five seconds. Ask what you do, where you work and how to get help.', 'They can answer all three questions without a hint.'],
+    ['trust-cues', 'Check the proof beside your call button', 'A homeowner is deciding who to let into their property.', 'Look at the review, project photo or credential closest to the call button. Confirm it is current and yours to share.', 'The proof relates to the job the customer needs and your team can back it up.'],
   ];
   const fixes = [];
   if (!readable) {
@@ -256,13 +273,13 @@ function homepageFixes(checks, url, readable) {
   // whether to call. Fill unused slots with verification, never invented gaps.
   for (const check of checks) {
     if (check.status === 'fail' && fixes.length < 3) {
-      fixes.push({ title: check.title, why: check.why, action: check.recommendation, evidence: check.evidence });
+      fixes.push({ title: check.title, why: check.why, action: check.recommendation, doneWhen: completionTests[check.id], evidence: check.evidence });
     }
   }
-  for (const [id, title, why, action] of verification) {
+  for (const [id, title, why, action, doneWhen] of verification) {
     const check = checks.find(item => item.id === id);
     if (check.status === 'fail' || fixes.length === 3) continue;
-    fixes.push({ title, why, action, evidence: readable ? check.evidence : [{ url, text: 'This is a manual check. The homepage was unavailable to the scanner.' }] });
+    fixes.push({ title, why, action, doneWhen, evidence: readable ? check.evidence : [{ url, text: 'This is a manual check. The homepage was unavailable to the scanner.' }] });
   }
   return fixes;
 }
@@ -351,8 +368,8 @@ export function analyzeHomepage(page, generatedAt) {
     'Check that the title identifies your business and accurately describes the page.');
   add('meta-description', 'search-technical', 'Page description', facts?.description,
     'The homepage has a nonempty meta description.', 'We couldn’t find a nonempty meta description in the homepage HTML.',
-    'Summarize who you help', 'A useful description gives search engines a possible summary of the page.',
-    'Write a short description of the work you offer, the area you cover and how a customer can ask for help.',
+    'Write your homepage description', 'Someone choosing between search results may see your description before they see your site.',
+    'In the homepage meta description, name your main service, the area you cover and how a customer can ask for help.',
     'Check that the description agrees with the service and coverage stated on the page.');
 
   const categories = CATEGORY_DEFINITIONS.map(category => {

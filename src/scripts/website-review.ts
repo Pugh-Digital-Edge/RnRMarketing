@@ -35,7 +35,7 @@ export function setupWebsiteReview() {
         redirect: "error", headers: { Accept: "application/json" }, signal: controller.signal });
       const payload = await response.json();
       if (!response.ok || payload.accepted !== true || payload.receiptSource !== "netlify_http") throw Error();
-      receipt.textContent = "Thanks. We received your website review request. Matt will follow up by email.";
+      receipt.textContent = "Your request is with R&R. Matt will email you the first change he’d make to your website.";
       review.reset();
       review.hidden = true;
     } catch {

@@ -1,9 +1,15 @@
 ---
 import BaseLayout from "src/layouts/BaseLayout.astro";
 import { bookingUrl } from "@data/booking.js";
-import { ArrowRight, Globe2, Printer } from "@lucide/astro";
+import { ArrowRight, Download, Earth, Printer } from "@lucide/astro";
+import { Image } from "astro:assets";
+import client from "@data/client.json";
+import logo from "@assets/images/svg/rr-marketing-logo.svg";
+import matt from "@assets/images/matt.webp";
 import { REVIEW_FORM } from "@libs/website-review";
 import { sampleAuditReport } from "@data/audit-example.mjs";
+import { reviewUrl, reviewTel, reviewPhone } from "@data/audit-contact";
+
 ---
 
 <BaseLayout
@@ -39,7 +45,7 @@ import { sampleAuditReport } from "@data/audit-example.mjs";
           <ul class="wa-benefits" aria-label="What the audit report includes">
             <li>See whether mobile visitors can tap to call.</li>
             <li>Find gaps in your service and location details.</li>
-            <li>Get three next steps and a printable report.</li>
+            <li>Assign three next steps in a fillable PDF.</li>
           </ul>
           <p class="wa-intro-note" data-audit-intro-note>See your results here. No email required.</p>
           <a class="wa-personal-link" href="#personal-review" tabindex="0">Prefer a personal website review? <ArrowRight size={18} aria-hidden="true"/></a>
@@ -48,13 +54,13 @@ import { sampleAuditReport } from "@data/audit-example.mjs";
         <div class="wa-scan-panel">
           <span class="sr-only" data-audit-panel-eyebrow>Website audit</span>
           <h2 data-audit-form-title>Scan your homepage.</h2>
-          <p class="wa-panel-copy" data-audit-form-copy>Enter your website address to see what could be costing you calls.</p>
+          <p class="wa-panel-copy" data-audit-form-copy>Get 12 checks and a free PDF that shows your team what to tackle first.</p>
           <p id="audit-availability" class="wa-setup" data-audit-availability hidden role="status">Connecting to the scanner…</p>
           <form data-audit-form data-matomo-ignore method="post">
             <div class="wa-field" data-audit-fixture-field hidden><label for="audit-fixture">Preview website</label><select id="audit-fixture" data-audit-fixture aria-describedby="audit-fixture-help"></select><p id="audit-fixture-help" class="wa-help">Choose an included website. Its actual fixture HTML will be scanned locally.</p></div>
             <div class="wa-field">
               <label for="audit-url" data-audit-url-label>Website address</label>
-              <div class="wa-domain"><Globe2 aria-hidden="true" size={22} /><input id="audit-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourcompany.com" required maxlength="2048" aria-describedby="audit-url-help" disabled /></div>
+              <div class="wa-domain"><Earth aria-hidden="true" size={22} /><input id="audit-url" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="yourcompany.com" required maxlength="2048" aria-describedby="audit-url-help" disabled /></div>
               <p id="audit-url-help" class="wa-help">Use a site you own or have permission to check. We only read its public homepage.</p>
             </div>
             <div class="wa-field" data-audit-detail hidden>
@@ -93,11 +99,21 @@ import { sampleAuditReport } from "@data/audit-example.mjs";
     <div class="wa-container wa-resume" data-audit-resume hidden tabindex="-1"><p data-audit-resume-text role="status"></p><button type="button" class="wa-button wa-button-secondary" data-audit-check-again>Check scan status again</button></div>
 
     <section class="wa-report wa-container" id="audit-report" data-audit-report hidden aria-labelledby="audit-report-title">
-      <p class="wa-print-brand">R&amp;R Marketing · Restoration website audit</p>
+      <div class="wa-print-brand">
+        <img data-plan-logo src={logo.src} alt={client.name} width="600" height="200" />
+        <a href={reviewTel}>Call Matt Pugh at {reviewPhone}</a>
+      </div>
       <div class="wa-report-heading">
-        <div><h2 id="audit-report-title" tabindex="-1">Sample website snapshot.</h2><p class="wa-report-kind" data-report-kind></p></div>
-        <p class="wa-report-context" data-report-context></p>
-        <button type="button" class="wa-button wa-button-secondary wa-print" data-audit-print><Printer size={18} aria-hidden="true" /> Print or save PDF</button>
+        <div>
+          <h2 id="audit-report-title" tabindex="-1">Sample website snapshot.</h2>
+          <p class="wa-report-kind" data-report-kind></p>
+          <p class="wa-report-context" data-report-context></p>
+        </div>
+        <div class="wa-save">
+          <button type="button" class="wa-button wa-button-primary" data-plan-download hidden><Download size={20} aria-hidden="true" /><span data-plan-label>Download my plan (PDF)</span></button>
+          <button type="button" class="wa-button wa-button-secondary wa-print" data-audit-print><Printer size={18} aria-hidden="true" /> Print</button>
+          <p data-plan-status role="status"></p>
+        </div>
       </div>
       <p class="wa-demo-note" data-report-demo hidden><strong>Fictional sample.</strong> These findings illustrate how the audit works for example.test. No website was scanned.</p>
       <p class="wa-demo-note" data-report-local hidden><strong>Local fixture scan.</strong> These findings come from the included website’s HTML, read by the local scanner. They do not describe a public business. No external email or CRM service is used.</p>
@@ -105,9 +121,23 @@ import { sampleAuditReport } from "@data/audit-example.mjs";
         <div class="wa-score-panel"><p class="wa-eyebrow" data-score-title>Homepage score</p><p class="wa-score"><strong data-report-score>—</strong><span data-score-unit>/ 100</span></p><p data-report-score-caption></p><p class="wa-score-note" data-score-note>Each category counts for a quarter of your score.</p></div>
         <div class="wa-categories" data-report-categories></div>
       </div>
-      <div class="wa-section-heading"><div><h3>Three next steps</h3></div><p>Start here to make the path from a search to a phone call easier.</p></div>
-      <ol class="wa-fixes" data-report-fixes></ol>
-      <a class="wa-review-link" href="#personal-review" tabindex="0">Get Matt’s take on these fixes <ArrowRight aria-hidden="true" size={20} /></a>
+      <div class="wa-plan">
+        <div class="wa-priorities">
+          <h3>R&amp;R’s three-step action plan</h3>
+          <p data-plan-intro>Start with the first step, then use the checks below to confirm each change.</p>
+          <ol class="wa-fixes" data-report-fixes></ol>
+        </div>
+        <div class="wa-review-slot" data-review-slot></div>
+        <aside class="wa-sample-invite" data-plan-invite hidden>
+          <h3>What would we find on your homepage?</h3>
+          <p>Enter your website to get your own priorities and a PDF you can share with your team.</p>
+          <a href="#audit-url" class="wa-button wa-button-light">Scan my homepage <ArrowRight size={18} aria-hidden="true" /></a>
+        </aside>
+      </div>
+      <div class="wa-print-invite">
+        <strong>Want a second set of eyes?</strong>
+        <a href={reviewUrl}>Request a free review from Matt Pugh</a> or call <a href={reviewTel}>{reviewPhone}</a>.
+      </div>
       <div class="wa-section-heading wa-checks-heading"><div><h3>What the audit found</h3></div><button type="button" class="wa-text-button" data-audit-expand aria-controls="audit-checks">Expand all checks</button></div>
       <div class="wa-checks" id="audit-checks" data-report-checks></div>
       <details class="wa-scope-details"><summary>Pages checked &amp; report limitations</summary><div class="wa-scope-body"><h4>Page coverage</h4><ul data-report-pages></ul><h4>What this report can tell you</h4><ul data-report-limitations></ul></div></details>
@@ -132,26 +162,31 @@ import { sampleAuditReport } from "@data/audit-example.mjs";
       </div>
     </section>
 
-    <section class="wa-review wa-container" id="personal-review" tabindex="-1" aria-labelledby="wa-review-title">
-      <div>
-        <h2 id="wa-review-title">Want Matt to review your site?</h2>
-        <p>Matt will walk through your site as a homeowner would and tell you what he’d change first to help more visitors call.</p>
-        <a href={bookingUrl} data-booking-placement="audit_review">Or book a free strategy call <ArrowRight size={18} aria-hidden="true"/></a>
-      </div>
-      <div>
-        <form data-website-review data-matomo-ignore name={REVIEW_FORM} action="/.netlify/functions/request-website-review" method="post" data-netlify="true" netlify-honeypot="bot-field">
-          <input type="hidden" name="form-name" value={REVIEW_FORM} />
-          <p hidden><label>Leave this field blank <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
-          <div class="wa-field"><label for="wa-website">Company website</label><input id="wa-website" name="website" type="text" inputmode="url" placeholder="yourcompany.com" autocomplete="url" autocapitalize="none" maxlength="2048" required /></div>
-          <div class="wa-field"><label for="wa-reply">Where should Matt reply?</label><input id="wa-reply" name="email" type="email" placeholder="you@yourcompany.com" autocomplete="email" required maxlength="254" /></div>
-          <button class="wa-button wa-button-primary" type="submit">Request my free review <ArrowRight size={18} aria-hidden="true"/></button>
-          <p class="wa-help">We’ll use your email to follow up about your website. <a href="/privacy/">Privacy policy</a></p>
-        </form>
-        <p data-review-status tabindex="-1" role="status"></p>
-      </div>
-    </section>
+    <div data-review-home>
+      <section class="wa-review wa-container" id="personal-review" tabindex="-1" aria-labelledby="wa-review-title">
+        <div class="wa-review-intro">
+          <div>
+            <h2 id="wa-review-title">Get Matt’s take</h2>
+            <p>R&amp;R founder Matt Pugh will look at your site through a homeowner’s eyes and email you the first change he’d make to help more people call.</p>
+          </div>
+          <Image src={matt} alt="" width={190} loading="lazy" />
+        </div>
+        <div>
+          <form data-website-review data-matomo-ignore name={REVIEW_FORM} action="/.netlify/functions/request-website-review" method="post" data-netlify="true" netlify-honeypot="bot-field">
+            <input type="hidden" name="form-name" value={REVIEW_FORM} />
+            <p hidden><label>Leave this field blank <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+            <div class="wa-field"><label for="wa-website">Company website</label><input id="wa-website" name="website" type="text" inputmode="url" placeholder="yourcompany.com" autocomplete="url" autocapitalize="none" maxlength="2048" required /></div>
+            <div class="wa-field"><label for="wa-reply">Where should Matt reply?</label><input id="wa-reply" name="email" type="email" placeholder="you@yourcompany.com" autocomplete="email" required maxlength="254" /></div>
+            <button class="wa-button wa-button-light" type="submit">Request my free review <ArrowRight size={18} aria-hidden="true"/></button>
+            <p class="wa-help">We’ll use your email to follow up about your website. <a href="/privacy/">Privacy policy</a></p>
+          </form>
+          <p data-review-status tabindex="-1" role="status"></p>
+          <a href={bookingUrl} data-booking-placement="audit_review">Or book a free strategy call <ArrowRight size={18} aria-hidden="true"/></a>
+        </div>
+      </section>
+    </div>
     <section class="wa-method wa-container" aria-labelledby="audit-method-title">
-      <div><h2 id="audit-method-title">How to read the report</h2><p>Start with the three recommended fixes. Open each check to see what we found on your homepage.</p></div>
+      <div><h2 id="audit-method-title">How to use your action plan</h2><p>Share the PDF with whoever updates your site. Work through the three steps together, then try the changes on a phone.</p></div>
       <div class="wa-method-items">
         <div><h3>What gets checked?</h3><p data-coverage-note>We look for tap-to-call links, contact options, service and location details, customer proof, and the page information search engines read.</p></div>
         <div><h3>How does scoring work?</h3><p>Four categories carry equal weight. Unknown checks are excluded. If a whole category lacks evidence, the report leaves the overall score blank.</p></div>
@@ -239,25 +274,32 @@ import { sampleAuditReport } from "@data/audit-example.mjs";
   .wa-progress-icon { width:2rem; height:2rem; border:3px solid #cbd8eb; border-top-color:var(--wa-blue); border-radius:50%; flex-shrink:0; animation:wa-spin 1.2s linear infinite; }
   .wa-resume { padding-block:2rem; display:flex; flex-wrap:wrap; align-items:center; gap:1.5rem; }
   .wa-resume p { flex:1 1 300px; font-size:.8rem; line-height:1.8; }
-  .wa-report { padding-block:clamp(3rem,6vw,5rem); }
-  .wa-report-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem; margin-bottom:1.5rem; }
-  .wa-print-brand { display:none; }
-  .wa .wa-print { min-height:44px; font-size:.9rem; gap:.6rem; justify-content:center; }
+  .wa-report { padding-block:clamp(1.75rem,3.5vw,3.5rem); }
+  .wa #audit-report-title { width:fit-content; }
+  .wa #audit-report-title:focus-visible { outline:2px solid var(--wa-blue); outline-offset:5px; box-shadow:none; }
+  .wa-report-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1.5rem; margin-bottom:1.5rem; }
+  .wa-print-brand,.wa-print-invite { display:none; }
+  .wa-save { display:flex; gap:.65rem; align-items:center; flex-wrap:wrap; max-width:25rem; }
+  .wa .wa-save .wa-button { min-height:3rem; padding:.75rem 1rem; font-weight:700; font-size:.97rem; gap:.6rem; justify-content:center; width:auto; border-radius:.42rem; }
+  .wa .wa-save .wa-button-primary { color:#fff !important; }
+  .wa .wa-save .wa-button-primary:disabled { background:#345783; }
+  .wa [data-plan-status]:empty { display:none; }
+  .wa [data-plan-status] { flex-basis:100%; font-size:.9rem; color:#9e2d20; }
   .wa .wa-print:hover { background:var(--wa-muted); }
   .wa .wa-text-button { font-size:.9rem; }
   .wa-report-heading h2,.wa-method h2,.wa-review h2 { font-size:clamp(2rem,4vw,3.4rem); line-height:1.13; font-weight:800 !important; margin-top:.7rem; }
-  .wa-report-context { font-size:.7rem; line-height:1.8; max-width:26rem; overflow-wrap:anywhere; white-space:pre-line; }
+  .wa .wa-report-context { font-size:1rem; line-height:1.55; margin-top:.6rem; color:#42516a; overflow-wrap:anywhere; text-wrap:balance; }
   .wa-demo-note { padding:1rem 1.2rem; border:1px solid #b7c9df; background:#edf3fa; margin-bottom:1.5rem !important; font-size:.75rem; line-height:1.8; }
   .wa-overview { display:grid; grid-template-columns:.9fr 1.5fr; border:1px solid var(--wa-line); border-radius:.6rem; overflow:hidden; }
-  .wa-score-panel { background:var(--wa-ink); color:#fff; padding:clamp(1.5rem,3vw,2.5rem); }
+  .wa-score-panel { background:var(--wa-ink); color:#fff; padding:clamp(1.35rem,2.3vw,2rem); }
   .wa-score-panel>.wa-eyebrow { color:#8edce3; }
   .wa-score { display:flex; align-items:baseline; gap:.8rem; margin:.6rem 0 .2rem !important; }
-  .wa-score strong { font-size:clamp(4rem,7vw,6.5rem); font-weight:800; line-height:1.2; letter-spacing:-.07em; }
+  .wa-score strong { font-size:clamp(3.8rem,5.8vw,5.3rem); font-weight:800; line-height:1.08; letter-spacing:-.04em; }
   .wa-score span { font-size:1rem; color:#b2c1d8; }
   .wa-score-panel>[data-report-score-caption] { font-weight:700; font-size:.85rem; line-height:1.6; }
-  .wa-score-note { border-top:1px solid #344666; padding-top:1rem; margin-top:1.3rem !important; font-size:.65rem; line-height:1.85; color:#cbd6e7 !important; }
+  .wa-score-note { border-top:1px solid #344666; padding-top:.7rem; margin-top:.85rem !important; line-height:1.55; color:#cbd6e7 !important; }
   .wa-categories { display:grid; grid-template-columns:1fr 1fr; background:var(--wa-line); gap:1px; }
-  .wa-category { padding:1.5rem; background:var(--wa-paper); min-width:0; }
+  .wa-category { padding:1.25rem 1.5rem; background:white; min-width:0; }
   .wa-category-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
   .wa-category h3 { font-size:.82rem; }
   .wa-category-score { font-size:1.3rem; font-weight:800; color:var(--wa-blue); flex-shrink:0; }
@@ -267,14 +309,30 @@ import { sampleAuditReport } from "@data/audit-example.mjs";
   .wa-section-heading { display:flex; align-items:end; justify-content:space-between; gap:2rem; margin:3.5rem 0 1.5rem; }
   .wa-section-heading h3 { font-size:clamp(1.45rem,2.5vw,2rem); line-height:1.3; margin-top:.5rem; font-weight:800 !important; }
   .wa-section-heading>p { font-size:.72rem; line-height:1.8; max-width:21rem; color:#536178; }
-  .wa-fixes { list-style:none; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-block:1px solid var(--wa-line); }
-  .wa-fix { padding:1.6rem; border-left:1px solid var(--wa-line); }
-  .wa-fix:first-child { border-left:0; padding-left:0; }
-  .wa-fix:last-child { padding-right:0; }
-  .wa-fix-number { color:var(--wa-blue); font-size:.72rem; font-weight:800; display:block; margin-bottom:1rem; }
-  .wa-fix h4 { font-size:1rem; line-height:1.5; font-weight:700 !important; }
-  .wa-fix p { font-size:.72rem; line-height:1.9; margin-top:.8rem; color:#42516a; }
-  .wa-fix .wa-fix-action { color:var(--wa-ink); }
+  .wa-plan { margin-top:clamp(2.5rem,4.5vw,4.25rem); display:grid; align-items:start; gap:clamp(2rem,5vw,5rem); grid-template-columns:minmax(0,1.6fr) minmax(21rem,1fr); }
+  .wa-plan:not(:has(.wa-review,.wa-sample-invite:not([hidden]))) { grid-template-columns:minmax(0,1fr); }
+  .wa-plan h3,.wa .wa-review h2 { font-size:clamp(1.65rem,2.65vw,2.35rem); line-height:1.13; letter-spacing:-.032em; font-weight:800; text-wrap:balance; }
+  .wa .wa-priorities>p { color:#42516a; font-size:1.03rem; line-height:1.6; max-width:66ch; margin:.75rem 0 1.3rem; }
+  .wa-fixes { list-style:none; padding:0; border-bottom:1px solid var(--wa-line); }
+  .wa .wa-fix { display:grid; grid-template-columns:2.7rem minmax(0,1fr); gap:1rem; border-top:1px solid var(--wa-line); padding:1.45rem 0 1rem; }
+  .wa-fix-number { color:var(--wa-blue); font-size:1.75rem; line-height:1.05; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.04em; }
+  .wa .wa-fix h4 { font-size:clamp(1.2rem,1.75vw,1.43rem); line-height:1.25; font-weight:770; letter-spacing:-.025em; text-wrap:pretty; }
+  .wa .wa-fix p { font-size:1rem; line-height:1.6; margin-top:.6rem; color:#42516a; max-width:68ch; }
+  .wa .wa-fix .wa-done { color:var(--wa-ink); }
+  .wa-done strong { color:#0a6350; }
+  .wa-report details[open] > :not(summary) { animation:none; }
+  .wa-reason summary { display:inline-flex; align-items:center; gap:.55rem; min-height:44px; color:var(--wa-blue); font-weight:700; font-size:.94rem; cursor:pointer; list-style:none; }
+  .wa-reason summary::-webkit-details-marker { display:none; }
+  .wa-reason summary::after { content:""; width:.5rem; height:.5rem; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
+  .wa-reason[open] summary::after { transform:translateY(2px) rotate(225deg); }
+  .wa-reason summary:hover { text-decoration:underline; text-underline-offset:.22em; }
+  .wa .wa-reason>p { margin-top:0; }
+  .wa .wa-reason .wa-evidence { margin:.5rem 0 !important; }
+  .wa .wa-sample-invite { padding:clamp(1.5rem,3vw,2.5rem); border-radius:.8rem; background:var(--wa-ink); color:#fff; }
+  .wa .wa-sample-invite h3 { color:#fff; }
+  .wa .wa-sample-invite p { line-height:1.6; color:#d9e9ff; margin-top:1rem; }
+  .wa .wa-sample-invite a { color:var(--wa-ink); }
+  .wa-review-slot:empty { display:none; }
   .wa-evidence { margin-top:1rem !important; padding-left:1rem; font-size:.65rem; line-height:1.8; color:#536178; overflow-wrap:anywhere; }
   .wa-evidence li+li { margin-top:.6rem; }
   .wa-evidence a { color:var(--wa-blue); text-decoration:underline; text-underline-offset:2px; }
@@ -326,23 +384,24 @@ import { sampleAuditReport } from "@data/audit-example.mjs";
   .wa-bot { min-height:65px; overflow:hidden; }
   @keyframes wa-spin { to { transform:rotate(360deg); } }
   @media (min-width:2000px) { html:has(.wa),body:has(.wa) { font-size:100% !important; } }
-  @media (max-width:900px) { .wa-hero-grid { grid-template-columns:1fr 1fr; gap:2rem; } .wa h1 { font-size:clamp(2.65rem,5.8vw,4rem); } .wa-scan-panel { padding:1.5rem; } .wa-fix { padding:1.3rem; } .wa-score-panel { padding:1.5rem; } .wa-category { padding:1.1rem; } .wa-report-bottom { gap:1.5rem; } .wa-email-panel,.wa-call-panel { padding:1.5rem; } .wa-overview { grid-template-columns:.9fr 1.2fr; } .wa-scope-line { gap:1.3rem; } .wa-scope-line i { margin-inline:.45rem; } }
-  @media (max-width:700px) { .wa-container { width:calc(100% - 2rem); }     .wa-hero { padding-top:2.3rem; background-size:25% 140px; } .wa-hero-grid { grid-template-columns:1fr; gap:2.1rem; } .wa h1 { font-size:clamp(3.15rem,12vw,5rem); margin-top:1.15rem; } .wa-lede { max-width:33rem; font-size:.9rem; } .wa-benefits { margin-top:1.4rem !important; font-size:.75rem; gap:.65rem; } .wa-intro-note { margin-top:1.2rem !important; } .wa-scan-panel { margin-bottom:1.8rem; padding:1.5rem; } .wa-scope-line { display:grid; gap:.5rem; padding-block:1.2rem; } .wa-scope-line p { font-size:.64rem; } .wa-scope-line i { margin-inline:.4rem; } .wa-progress-section { gap:1rem; flex-wrap:wrap; } .wa-progress-section>div:nth-child(2) { flex:1; } .wa-progress-section h2 { font-size:1.1rem; } .wa-progress-section .wa-text-button { margin-left:3rem; } .wa-report-heading,.wa-section-heading { display:grid; gap:1rem; } .wa-report-context { max-width:none; } .wa-report-heading h2,.wa-method h2 { font-size:2.2rem; } .wa-overview { grid-template-columns:1fr; } .wa-score-panel { display:grid; grid-template-columns:1fr 1fr; gap:0 1.3rem; padding:1.5rem; } .wa-score-panel>.wa-eyebrow { grid-column:1/-1; } .wa-score { grid-row:2/4; } .wa-score strong { font-size:5rem; } .wa-score-panel>[data-report-score-caption] { align-self:end; font-size:.75rem; } .wa-score-note { grid-column:1/-1; margin-top:1rem !important; } .wa-category { padding:1.1rem; } .wa-category h3 { font-size:.72rem; } .wa-category-score { font-size:1.1rem; } .wa-category-heading { gap:.5rem; } .wa-categories { grid-template-columns:1fr 1fr; } .wa-section-heading { margin-top:2.5rem; } .wa-section-heading>p { max-width:none; } .wa-fixes { grid-template-columns:1fr; } .wa-fix,.wa-fix:first-child,.wa-fix:last-child { padding:1.4rem 0; border-left:0; border-bottom:1px solid var(--wa-line); } .wa-fix:last-child { border-bottom:0; } .wa-fix-number { margin-bottom:.5rem; } .wa-check summary { gap:.7rem; font-size:.75rem; } .wa-check-state { min-width:5.3rem; font-size:.53rem; } .wa-check-body { padding:.1rem .2rem 1.3rem; } .wa-report-bottom,.wa-method { grid-template-columns:1fr; } .wa-method { gap:2.5rem; } .wa-report-bottom { margin-top:2.5rem; } .wa-call-panel { padding:1.6rem; }    }
+  @media (max-width:900px) { .wa-hero-grid { grid-template-columns:1fr 1fr; gap:2rem; } .wa h1 { font-size:clamp(2.65rem,5.8vw,4rem); } .wa-scan-panel { padding:1.5rem; } .wa-score-panel { padding:1.5rem; } .wa-category { padding:1.1rem; } .wa-report-bottom { gap:1.5rem; } .wa-email-panel,.wa-call-panel { padding:1.5rem; } .wa-overview { grid-template-columns:.9fr 1.2fr; } .wa-scope-line { gap:1.3rem; } .wa-scope-line i { margin-inline:.45rem; } }
+  @media (max-width:700px) { .wa-container { width:calc(100% - 2rem); }     .wa-hero { padding-top:2.3rem; background-size:25% 140px; } .wa-hero-grid { grid-template-columns:1fr; gap:2.1rem; } .wa h1 { font-size:clamp(3.15rem,12vw,5rem); margin-top:1.15rem; } .wa-lede { max-width:33rem; font-size:.9rem; } .wa-benefits { margin-top:1.4rem !important; font-size:.75rem; gap:.65rem; } .wa-intro-note { margin-top:1.2rem !important; } .wa-scan-panel { margin-bottom:1.8rem; padding:1.5rem; } .wa-scope-line { display:grid; gap:.5rem; padding-block:1.2rem; } .wa-scope-line p { font-size:.64rem; } .wa-scope-line i { margin-inline:.4rem; } .wa-progress-section { gap:1rem; flex-wrap:wrap; } .wa-progress-section>div:nth-child(2) { flex:1; } .wa-progress-section h2 { font-size:1.1rem; } .wa-progress-section .wa-text-button { margin-left:3rem; } .wa-report-heading,.wa-section-heading { display:grid; gap:1rem; } .wa-report-context { max-width:none; } .wa-report-heading h2,.wa-method h2 { font-size:2.2rem; } .wa-overview { grid-template-columns:1fr; } .wa-score-panel { display:grid; grid-template-columns:1fr 1fr; gap:0 1.3rem; padding:1.5rem; } .wa-score-panel>.wa-eyebrow { grid-column:1/-1; } .wa-score { grid-row:2/4; } .wa-score strong { font-size:5rem; } .wa-score-panel>[data-report-score-caption] { align-self:end; font-size:.75rem; } .wa-score-note { grid-column:1/-1; margin-top:1rem !important; } .wa-category { padding:1.1rem; } .wa-category h3 { font-size:.72rem; } .wa-category-score { font-size:1.1rem; } .wa-category-heading { gap:.5rem; } .wa-categories { grid-template-columns:1fr 1fr; } .wa-section-heading { margin-top:2.5rem; } .wa-section-heading>p { max-width:none; } .wa-check summary { gap:.7rem; font-size:.75rem; } .wa-check-state { min-width:5.3rem; font-size:.53rem; } .wa-check-body { padding:.1rem .2rem 1.3rem; } .wa-report-bottom,.wa-method { grid-template-columns:1fr; } .wa-method { gap:2.5rem; } .wa-report-bottom { margin-top:2.5rem; } .wa-call-panel { padding:1.6rem; }    }
   @media (max-width:360px) { .wa-container { width:calc(100% - 1.5rem); }  .wa-scan-panel { padding:1.1rem; } .wa-email-panel { padding:1.1rem; } .wa-categories { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion:reduce) { .wa *, .wa *::before,.wa *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
   /* Keep body evidence readable and form controls zoom-safe on phones. */
   .wa .wa-field input,.wa .wa-field select { font-size:1rem; }
   .wa .wa-benefits,.wa .wa-panel-copy,.wa .wa-field label,.wa .wa-help,.wa .wa-setup,.wa .wa-form-error,
   .wa .wa-intro-note,.wa .wa-sample-action>span,.wa .wa-sample-action button,
-  .wa .wa-report-context,.wa .wa-demo-note,.wa .wa-score-note,
-  .wa .wa-category h3,.wa .wa-category p,.wa .wa-section-heading>p,
-  .wa .wa-fix p,.wa .wa-evidence,.wa .wa-check-body>p,.wa .wa-scope-body ul,
+  .wa .wa-demo-note,.wa .wa-score-note,
+  .wa .wa-category p,.wa .wa-section-heading>p,
+  .wa .wa-evidence,.wa .wa-check-body>p,.wa .wa-scope-body ul,
   .wa .wa-consent,.wa .wa-method-items p,.wa .wa-method>div>p:not(.wa-eyebrow),
   .wa .wa-delivery-status,.wa .wa-email-panel>p:not(.wa-eyebrow):not(.wa-form-error),
   .wa .wa-call-panel>p:not(.wa-eyebrow) { font-size:.875rem; }
   .wa .wa-call-panel .wa-call-note { font-size:.875rem !important; }
   .wa .wa-arrow { display:block; width:1.1em; height:1.1em; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
   .wa .wa-category-heading { flex-wrap:wrap; gap:.45rem; }
+  .wa .wa-category h3 { font-size:1rem; }
   .wa .wa-check summary, .wa .wa-scope-details summary, .wa .wa-scope-body h4 { font-size:1rem; }
   .wa .wa-check-state { min-width:6.1rem; font-size:.875rem; }
   .wa .wa-scan-panel, .wa form, .wa .wa-field, .wa .wa-sample-action, .wa .wa-email-panel { min-width:0; grid-template-columns:minmax(0,1fr); }
@@ -357,7 +416,7 @@ import { sampleAuditReport } from "@data/audit-example.mjs";
   @media (max-width:700px) {
     .wa h1 { font-size:clamp(2.15rem,10.5vw,4.5rem); margin-top:0; }
     .wa .wa-benefits { display:none; }
-    .wa .wa-lede, .wa .wa-panel-copy, .wa .wa-fix p, .wa .wa-method-items p, .wa .wa-method>div>p:not(.wa-eyebrow) { font-size:1rem; line-height:1.6; }
+    .wa .wa-lede, .wa .wa-panel-copy, .wa .wa-method-items p, .wa .wa-method>div>p:not(.wa-eyebrow) { font-size:1rem; line-height:1.6; }
     .wa .wa-hero-grid { gap:1.65rem; }
     .wa .wa-report-heading, .wa .wa-section-heading { grid-template-columns:minmax(0,1fr); gap:.85rem; }
     .wa .wa-section-heading .wa-text-button { justify-self:start; }
@@ -378,21 +437,29 @@ import { sampleAuditReport } from "@data/audit-example.mjs";
   .wa .wa-personal-link, .wa-review a:not(.wa-help a) { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; font-weight:700; line-height:1.45; text-decoration:underline; text-underline-offset:4px; margin-top:.75rem; }
   .wa .wa-personal-link svg { flex:none; }
   .wa .wa-intro .wa-personal-link { color:#a4eff1; }
-  .wa .wa-report .wa-personal-link { color:var(--wa-blue); }
-  .wa .wa-review { display:grid; grid-template-columns:1fr 1fr; gap:clamp(2rem,6vw,6rem); background:#eaf2fb; padding:clamp(1.5rem,4vw,3.75rem); border-radius:.6rem; margin-block:2rem; scroll-margin-top:6rem; }
+  .wa .wa-review { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(2rem,6vw,6rem); color:#fff; background:var(--wa-ink); padding:clamp(1.5rem,4vw,3.75rem); border-radius:.8rem; margin-block:2rem; scroll-margin-top:7rem; }
   .wa .wa-review>* { min-width:0; }
-  .wa .wa-review h2 { margin:0 0 1rem; }
-  .wa .wa-review p { line-height:1.6; }
-  .wa .wa-review a { color:var(--wa-blue); }
+  .wa .wa-review h2 { margin:0 0 .8rem; color:white; }
+  .wa .wa-review p { line-height:1.6; color:#d9e9ff; }
+  .wa .wa-review a { color:#a4eff1; }
   .wa .wa-review form { margin:0; }
+  .wa-review-intro { display:grid; grid-template-columns:minmax(0,1fr) 30%; align-items:end; gap:.25rem; border-bottom:1px solid #34527b; align-self:start; }
+  .wa-review-intro>div { padding-bottom:1.25rem; }
+  .wa-review-intro img { width:100%; height:auto; }
+  .wa .wa-review-slot .wa-review { margin:0; width:100%; padding:clamp(1.4rem,2.55vw,2.3rem); grid-template-columns:minmax(0,1fr); gap:1.5rem; }
+  .wa .wa-review-slot h2 { font-size:clamp(1.65rem,2.1vw,1.92rem); }
+  .wa .wa-review .wa-field label { font-size:.95rem; }
+  .wa .wa-review input { background:#fff; color:var(--wa-ink); border-color:#fff; }
+  .wa .wa-review :is(input,a,button):focus-visible { outline:3px solid #4adae7; outline-offset:3px; }
+  .wa .wa-review button,.wa .wa-sample-invite .wa-button { margin-top:.25rem; font-size:1rem; font-weight:750; border-radius:.42rem; }
+  .wa .wa-sample-invite .wa-button { margin-top:1.45rem; }
+  .wa .wa-review :is(button,a) svg { flex:none; }
+  .wa .wa-review .wa-help { font-size:.865rem; }
   .wa .wa-review [role=status]:not(:empty) { margin:1rem 0; font-weight:700; }
   .wa[data-audit-mode="homepage"]:not([data-offer-review]) .wa-review:not(:target),
   .wa[data-audit-mode="loading"] .wa-review:not(:target) { display:none; }
-  .wa .wa-review { scroll-margin-top:7rem; }
-  .wa .wa-review-link { display:inline-flex; gap:.65rem; align-items:center; margin-top:1rem; min-height:44px; font-weight:700; color:var(--wa-blue); text-decoration:underline; text-underline-offset:4px; }
-  .wa .wa-review-link svg { flex:none; }
-  .wa[data-audit-mode="homepage"] .wa-report-bottom,
-  .wa[data-audit-mode="local"] .wa-review-link { display:none; }
+  .wa[data-audit-mode="homepage"] .wa-report-bottom { display:none; }
+  .wa #audit-url { scroll-margin-top:10rem; }
   .wa .wa-hero { background-color:var(--wa-ink); background-image:radial-gradient(ellipse at 87% -20%, rgba(12,94,180,.52),transparent 55%),linear-gradient(90deg,rgba(168,221,245,.035) 1px,transparent 1px),linear-gradient(rgba(168,221,245,.035) 1px,transparent 1px); background-size:100% 100%, 5rem 5rem, 5rem 5rem; }
   .wa .wa-hero-grid { align-items:center; }
   .wa .wa-intro { padding-bottom:2.8rem; }
@@ -425,30 +492,60 @@ import { sampleAuditReport } from "@data/audit-example.mjs";
     .wa .wa-scan-panel { margin-bottom:2rem; }
   }
   .wa[data-audit-mode="local"] :is(.wa-review,.wa-personal-link) { display:none; }
-  @media(max-width:700px) { .wa .wa-review { grid-template-columns:minmax(0,1fr); gap:1.5rem; padding:1.25rem; } }
+  @media(max-width:900px) {
+    .wa .wa-plan,.wa .wa-review { grid-template-columns:minmax(0,1fr); gap:1.5rem; }
+    .wa .wa-review-intro { grid-template-columns:minmax(0,1fr) min(30%,8.5rem); }
+    .wa .wa-report-heading { grid-template-columns:minmax(0,1fr); gap:1.15rem; }
+  }
+  @media(max-width:700px) {
+    .wa .wa-review,.wa .wa-review-slot .wa-review { padding:1.25rem; }
+    .wa .wa-fix { grid-template-columns:1.65rem minmax(0,1fr); gap:.65rem; border-bottom:0; }
+    .wa .wa-fix-number { font-size:1.25rem; line-height:1.25; }
+    .wa .wa-save { gap:.5rem; }
+    .wa .wa-save .wa-button { font-size:.9rem; padding:.75rem .8rem; gap:.45rem; }
+    .wa .wa-review-intro { display:block; position:relative; }
+    .wa .wa-review h2 { min-height:4.8rem; display:flex; align-items:center; margin-right:5rem; }
+    .wa .wa-review-intro img { position:absolute; top:0; right:0; width:4.15rem; }
+    .wa .wa-report-context { font-size:.925rem; }
+  }
   @media print {
-    .wa .wa-review, .wa .wa-personal-link, .wa .wa-review-link { display:none !important; }
+    @page { margin:.45in; }
+    .wa .wa-review, .wa .wa-personal-link, .wa-save, .wa-review-slot, .wa .wa-sample-invite { display:none !important; }
     body.route-website-audit:has([data-audit-report]:not([hidden])) { padding:0 !important; color:#071a42; background:white; }
     body.route-website-audit:has([data-audit-report]:not([hidden])) > :not(main),
     .wa:has([data-audit-report]:not([hidden])) > :not(.wa-report),
     .wa .wa-report .wa-report-bottom,.wa .wa-report button,.wa .wa-check summary::after,.wa .wa-category-bar { display:none !important; }
     .wa .wa-report { width:100%; padding:0; margin:0; }
-    .wa .wa-print-brand { display:block; border-bottom:1.5pt solid #0b4aa2; padding-bottom:6pt; color:#00487c !important; font-weight:700; }
+    .wa .wa-print-brand { display:flex; align-items:center; justify-content:space-between; border-bottom:1.5pt solid #0b4aa2; font-weight:700; }
+    .wa .wa-print-brand img { width:150pt; height:50pt; }
     .wa .wa-report, .wa .wa-report * { background:none !important; color:#071a42 !important; box-shadow:none !important; overflow:visible; }
     .wa .wa-report :is(p,li,h4,a,summary,summary span,.wa-category h3,.wa-category-score) { font-size:10pt !important; line-height:1.4 !important; }
     .wa .wa-report .wa-report-heading { display:flex; align-items:center; margin:8pt 0; }
-    .wa .wa-report .wa-report-heading h2 { font-size:19pt !important; }
+    .wa .wa-report .wa-report-heading h2 { font-size:19pt !important; margin:0; }
+    .wa .wa-report .wa-report-context { margin-top:4pt; }
+    .wa .wa-report .wa-report-kind,.wa .wa-priorities>p { display:none; }
     .wa .wa-section-heading { margin:14pt 0 6pt; break-after:avoid; }
     .wa .wa-section-heading h3 { font-size:14pt !important; }
     .wa .wa-score-panel,.wa .wa-category,.wa .wa-demo-note { display:block; padding:8pt; border-radius:0; }
+    .wa .wa-report .wa-score { margin:2pt 0 !important; }
     .wa .wa-report .wa-score strong { font-size:23pt; }
     .wa .wa-score-note { margin-top:3pt !important; padding-top:3pt; }
     .wa .wa-report .wa-overview { display:grid; grid-template-columns:1fr 2fr; border-radius:0; break-inside:avoid; }
     .wa .wa-report .wa-categories { display:grid; grid-template-columns:1fr 1fr; }
     .wa .wa-report .wa-category-heading { flex-direction:row; }
+    .wa .wa-report .wa-plan { display:block; margin-top:14pt; }
+    .wa .wa-report .wa-priorities h3 { font-size:16pt; margin-bottom:6pt; }
     .wa .wa-report .wa-fixes { display:block; }
     .wa .wa-report .wa-fix,.wa .wa-report .wa-check,.wa .wa-report .wa-scope-details { break-inside:avoid; padding:7pt 0; border-left:0; }
-    .wa .wa-fix-number { display:inline; float:left; margin:0 6pt 0 0; font-size:10pt; }
+    .wa .wa-report .wa-fix { display:grid; grid-template-columns:22pt 1fr; gap:6pt; padding:8pt 0; }
+    .wa .wa-report .wa-fix-number { color:#0b4aa2 !important; font-size:14pt; }
+    .wa .wa-report .wa-fix h4 { font-size:12pt !important; line-height:1.2 !important; }
+    .wa .wa-report .wa-fix:has(.wa-done) .wa-reason { display:none; }
+    .wa .wa-report .wa-fix .wa-done strong { color:#0a6350 !important; }
+    .wa .wa-report .wa-print-invite { display:block; margin:10pt 0 0; padding:9pt; border:1pt solid #0b4aa2; break-inside:avoid; font-size:11pt; }
+    .wa .wa-print-invite strong { margin-right:6pt; }
+    .wa .wa-report a { color:#0b4aa2 !important; }
+    .wa .wa-checks-heading { break-before:page; }
     .wa .wa-report .wa-fix p,.wa .wa-report .wa-evidence,.wa .wa-report .wa-category p { margin-top:3pt !important; }
     .wa .wa-report summary,.wa .wa-report .wa-check-body,.wa .wa-report .wa-scope-body { display:block; padding:0; }
     .wa .wa-check-state { margin-right:8pt; }

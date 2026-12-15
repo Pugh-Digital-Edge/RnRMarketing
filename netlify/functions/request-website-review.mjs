@@ -9,14 +9,15 @@ function htmlReceipt(payload, status) {
   const received = payload.accepted === true;
   const title = received ? 'Thanks for sending your website.' : 'Check your review request.';
   const message = received
-    ? 'Matt will follow up by email about your website.'
+    ? 'Your request is with R&amp;R. Matt Pugh will email you the first change he’d make to help more homeowners call.'
     : 'We couldn’t confirm your request. Please check your website address and email or book a call.';
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
     <title>${title} | R&amp;R Marketing</title>
-    <style>body{font:1.15rem/1.55 system-ui;color:#10344b;background:#f0fafb;padding:clamp(1.5rem,6vw,6rem);max-width:35rem;margin:auto}h1{line-height:1.09;letter-spacing:-.04em}a{color:#045684;text-underline-offset:.2em;font-weight:bold}</style>
-    </head><body><main><p>R&amp;R Marketing</p><h1>${title}</h1><p>${message}</p>
-    <a href="/website-audit/${received ? '' : '#personal-review'}">Back to the website audit</a></main></body></html>`, {
+    <style>body{font:1.12rem/1.6 system-ui;color:#fff;background:#071a42;padding:clamp(1.5rem,6vw,6rem);max-width:35rem;margin:auto}h1{line-height:1.09;letter-spacing:-.04em}a{color:#a4eff1;text-underline-offset:.2em;font-weight:bold}a:first-of-type{display:inline-block;background:#efb43f;color:#071a42;text-decoration:none;border-radius:.42rem;padding:.8rem 1.1rem;margin:1rem 1rem 1rem 0}</style>
+    </head><body><main><strong>R&amp;R Marketing</strong><h1>${title}</h1><p>${message}</p>
+    <a href="/website-audit/${received ? '' : '#personal-review'}">${received ? 'Back to the website audit' : 'Try my request again'}</a>
+    <a href="/schedule/">Book a free strategy call</a></main></body></html>`, {
     status, headers: {
       'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
