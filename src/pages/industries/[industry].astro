@@ -1,4 +1,6 @@
 ---
+import { tradeNotes } from '@data/tradeNotes';
+import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { specialties } from "@data/specialties";
 import SiteBreadcrumbs from "@components/SiteBreadcrumbs.astro";
 import BaseLayout from "src/layouts/BaseLayout.astro";
@@ -27,12 +29,15 @@ if (!industry) {
   throw new Error(`Industry not found for: ${Astro.params.industry}`);
 }
 
+const note = tradeNotes[industry.data.Name];
+const specialty = specialties[industry.data.Name];
+
 import ServicesDisplay from "@components/ServicesDisplay.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 
 ---
 
-<BaseLayout
+<BaseLayout dateModified="2026-12-15"
   title={`${industry.data.FormalName} Marketing Services`}
   description={specialties[industry.data.Name]?.summary ?? industry.data.Description}
 
@@ -41,7 +46,7 @@ import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 <section id="sbs-1362">
         <div class="shell">
             <div class="cs-image-group">
-                <ServicePhoto src={industry.data.Image} alt={`${industry.data.FormalName} restoration work`} primary />
+                <ServicePhoto src={industry.data.Image} alt={specialty.imageAlt} primary />
             </div>
             <div class="cs-content">
                 <SiteBreadcrumbs current={industry.data.FormalName} onDark />
@@ -54,7 +59,31 @@ import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
         </div>
     </section>
   
-  <ServicesDisplay industry={industry}/>
+  <section class="market shell" aria-labelledby="market-heading">
+    <div>
+      <h2 id="market-heading">{specialty.question}</h2>
+      <p>{note.takeaway}</p>
+      <p><strong>Try this on the first call</strong><br />“{specialty.intakeQuestion}”</p>
+      <ul>
+        {note.routes.map(([service, label]) => (
+          <li><a href={`/${industry.data.Name}/${service}/`}>{label} <ArrowRight size={20} aria-hidden="true" /></a></li>
+        ))}
+      </ul>
+    </div>
+    <aside>
+      <h3>{note.label}</h3>
+      <p>{note.fact}</p>
+      <a href={note.url}>{note.source} <ArrowUpRight size={17} aria-hidden="true" /></a>
+    </aside>
+  </section>
+  <div class="plan">
+    <div class="shell">
+      <h2>Bring these details to a strategy call</h2>
+      <ul>{specialty.focus.map(point => <li>{point}</li>)}</ul>
+      <a href={`/resources/${note.guide}/`}>{note.guideLabel} <ArrowRight size={19} aria-hidden="true" /></a>
+    </div>
+  </div>
+  <ServicesDisplay industry={industry} />
 
   <CaseStudyTeaser compact />
   <Contact />
@@ -65,7 +94,7 @@ import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 </BaseLayout>
 
 <style>
-  section { background: var(--primaryDark); padding-block: var(--space); }
+  #sbs-1362 { background: var(--primaryDark); padding-block: var(--space); }
   .shell { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); gap: 6%; align-items: center; }
   .cs-image-group { order: 2; }
   h1 { font-size: clamp(2.5rem, 4.55vw, 4.7rem); color: white; margin-bottom: 1.4rem; }
@@ -73,4 +102,19 @@ import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
   .cs-button-solid { color: var(--primaryDark); background: var(--accent); margin-top: 2rem; }
   .cs-button-solid:hover { background: #ffcc62; }
   @media(max-width: 55rem) { .shell { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; } }
+  .market { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); align-items: start; gap: clamp(2rem,6vw,6rem); padding-block: var(--space); }
+  h2 { font-size: clamp(1.85rem,3.1vw,3rem); line-height: 1.09; max-width: 24ch; }
+  .market p { max-width: 64ch; margin: 1rem 0; font-size: var(--bodyFontSize); }
+  .market a, .plan a { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 680; color: var(--primary); text-decoration: underline; text-underline-offset: .2em; }
+  .market li { border-top: 1px solid var(--borderColor); }
+  .market li a { width: 100%; justify-content: space-between; padding-block: .85rem; }
+  aside { background: var(--surfaceMuted); padding: clamp(1.25rem,3vw,2.7rem); border-radius: var(--radiusM); }
+  aside h3 { font-size: 1.45rem; }
+  svg { flex: none; }
+  .plan { background: var(--surfaceMuted); padding-block: clamp(2rem,4vw,4rem); }
+  .plan .shell { align-items: start; gap: 1rem 6%; }
+  .plan ul { margin-left: 1.35rem; list-style: disc; line-height: 1.6; font-size: var(--bodyFontSize); }
+  .plan li + li { margin-top: .65rem; }
+  .plan a { grid-column: 2; justify-self: start; }
+  @media(max-width: 55rem) { .market { grid-template-columns: minmax(0,1fr); } .plan a { grid-column: 1; } }
 </style>

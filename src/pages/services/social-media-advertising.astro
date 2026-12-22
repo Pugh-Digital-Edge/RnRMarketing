@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "src/layouts/BaseLayout.astro";
-import Articles from "@components/Articles.astro";
 
 // Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
 
@@ -8,10 +7,9 @@ import Articles from "@components/Articles.astro";
 
 // Import SVG icons from @assets/images/svg directory
 import CTA from "@components/CTA.astro";
-import FAQ from "@components/FAQ.astro";
 import Newsletter from "@components/Newsletter.astro";
 import ServiceSchema from "@components/ServiceSchema.astro";
-import MarketingFramework from "@components/MarketingFramework.astro";
+import ServiceExamples from "@components/ServiceExamples.astro";
 import ServiceDepth from "@components/ServiceDepth.astro";
 import ServiceHero from "@components/ServiceHero.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
@@ -21,7 +19,7 @@ import { serviceIntros } from "@data/serviceIntros";
 const intro = serviceIntros["social-media-advertising"];
 ---
 
-<BaseLayout title={intro.title} description={intro.description}>
+<BaseLayout dateModified="2026-12-15" title={intro.title} description={intro.description}>
 <ServiceSchema
   name="Social Media Advertising for Restoration Companies"
   description={intro.description}
@@ -31,15 +29,8 @@ const intro = serviceIntros["social-media-advertising"];
   <ServiceHero service="social-media-advertising" />
 
     <ServiceDepth service="social-media-advertising" />
-    <MarketingFramework
-      serviceName="Facebook & Instagram Advertising"
-      industryName="restoration"
-      path="/services/social-media-advertising/"
-      includeFaq={false}
-    />
-    <FAQ />  
+  <ServiceExamples service="social-media-advertising" />
     <CaseStudyTeaser compact />
     <CTA />
-    <Articles />
     <Newsletter />
 </BaseLayout>

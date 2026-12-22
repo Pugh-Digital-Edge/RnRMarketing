@@ -3,11 +3,16 @@ title: "A 90-Day Plan for Fire Damage Restoration Marketing"
 description: "Plan 90 days of fire restoration marketing. Match ads to local demand, improve your service pages, and track board-up and smoke cleanup calls through booking."
 author: Matt Pugh
 date: 2026-07-28T18:00:00.000Z
-updated: 2026-08-10T18:00:00.000Z
+updated: 2026-12-15T20:00:00.000Z
 image: src/assets/images/blog/fire-damage-restoration-marketing.webp
 imageAlt: Restoration company owner and marketing strategist reviewing fire damage lead sources and campaign planning
 tags:
   - post
+  - fire
+  - board-up
+  - smoke
+  - dispatch
+  - PPC
   - featured
 faqs:
   - question: "What should fire damage restoration marketing explain first?"
@@ -18,24 +23,24 @@ faqs:
     answer: "Paid search captures urgent demand, local SEO builds durable visibility, useful fire-loss content earns trust, and disciplined call tracking shows which channels create qualified opportunities."
 ---
 
-**Fire damage restoration marketing should make your company easy to find, easy to trust, and easy to contact when a qualified loss occurs in your service area.** The strongest system coordinates paid search for immediate demand, local SEO for durable visibility, fire-specific website content, disciplined call handling, and lead-to-revenue tracking. It does not depend on a single channel or measure success by clicks alone.
+**Give a fire loss two clear paths.** An owner who needs an opening secured tonight should reach a staffed number. Someone comparing smoke cleanup estimates needs to know what the visit covers and when the estimator can come.
 
-For restoration owners, the practical goal is not “more traffic.” It is more qualified opportunities from properties you can serve, with enough attribution to know which campaigns contribute to inspections, authorizations, and booked work.
+The [National Fire Protection Association](https://www.nfpa.org/education-and-research/research/nfpa-research/fire-statistical-reports/home-structure-fires) estimates 328,590 U.S. home structure fires per year on average from 2019 through 2023. Cooking was the leading cause. Those national figures say little about your own mix of jobs.
 
-## Start With the Fire-Loss Customer Journey
+Review the last month of calls. Separate board-up, smoke and odor, contents and reconstruction. Use the [fire restoration website example](/fire-damage-restoration/web-design/) to check whether each caller can reach the right person.
 
-A fire-loss lead rarely evaluates a contractor the same way as someone shopping for a routine home service. The property owner may be under pressure, while a property manager, adjuster, plumber, roofing contractor, or existing referral partner may also influence the next call.
+## Separate board-up calls from rebuild estimates
 
-Your marketing has to answer four operational questions quickly:
+A customer looking for a board-up crew needs to reach someone now. A building manager comparing rebuild estimates may need project records first. Check your fire page for four answers.
 
-1. **Do you handle this type of loss?** State whether you market smoke and odor cleanup, structural fire restoration, contents work, board-up, commercial losses, or only selected services.
-2. **Do you serve this property?** Make the real service territory clear instead of publishing a vague statewide claim.
-3. **Can a person reach you now?** Prominent click-to-call actions and a short emergency form reduce friction.
-4. **Why should they trust the next step?** Explain the intake process, relevant capabilities, and what happens after contact without promising a result you cannot guarantee.
+1. **Work.** Do you handle board-up, smoke and odor cleanup, contents, structural repairs or only part of the job?
+2. **Location.** Does your crew cover this address?
+3. **Timing.** Who answers now and who can confirm a visit?
+4. **Next step.** What will the team ask for and what can the owner expect after the call?
 
-This is why a generic “restoration services” page is rarely enough. A dedicated fire-damage page can explain the service and conversion path, while a separate marketing guide like this one helps restoration operators design the acquisition system behind it. For an example of how channels can be coordinated for this vertical, review our [fire damage restoration marketing service combinations](/industries/fire-damage-restoration/).
+Compare [fire damage marketing options](/industries/fire-damage-restoration/) using the work your team wants to book this month.
 
-## Build the Channel Mix Around Intent
+## Where fire damage inquiries start
 
 Each channel has a different job. Treating them as interchangeable makes reporting noisy and budget decisions harder.
 
@@ -50,103 +55,70 @@ Each channel has a different job. Treating them as interchangeable makes reporti
 
 The mix should reflect the jobs you want, your operating capacity, and your territory. If the company cannot support large commercial losses, the website and campaigns should not imply otherwise. If crews only cover specific counties, advertising beyond them creates poor calls and wasted dispatch conversations.
 
-## Use Paid Search to Capture Demand Without Losing Territory Control
+## Keep paid search within reach of your crew
 
-[PPC for restoration companies](/services/ppc/) can create immediate visibility, but fire campaigns need tighter controls than a broad home-services account.
+Count how many new losses your team can respond to before increasing a [paid search budget](/services/ppc/). A booked board-up crew and an available estimator need different campaigns.
 
-### Separate fire intent from general restoration intent
+### Separate urgent searches from research
 
-Create fire-specific campaign or ad-group structure so search terms, ads, landing pages, budgets, and lead quality can be reviewed together. Keep brand searches separate from nonbrand searches. Distinguish emergency fire and smoke queries from research-oriented searches that may not signal an active loss.
+Check the search terms behind each call. “Board up fire damaged house tonight” calls for a page with a working phone number and staffed hours. “Commercial smoke cleanup estimate” may need a project example and a site visit request.
 
-Negative keywords also matter. Employment searches, training queries, consumer products, do-it-yourself cleanup, news coverage, and unrelated fire-safety research can consume budget without producing restoration opportunities. Review the actual search-term report rather than assuming the original keyword list controls every query.
+Keep searches for your name separate from people looking for a contractor. Review actual training, product, employment and news searches before deciding which terms to exclude.
 
 ### Match location settings to the operating territory
 
-Google Ads can use both a person's likely physical location and their interest in a location. Its default advanced location option includes people in, regularly in, **or interested in** a targeted area. Contractors that only want people likely to be physically inside the service territory should evaluate the more restrictive presence option and monitor geographic performance. Google also notes that location targeting is a best-effort system, not a guarantee, so out-of-area lead review still matters. See Google's current documentation on [advanced location options](https://support.google.com/google-ads/answer/1722038?hl=en).
+A family staying out of town after a fire may still need a contractor near the damaged house. Google Search’s default [location setting](https://support.google.com/google-ads/answer/1722038?hl=en) can include people who show interest in a target area.
 
-Structure location targets and exclusions around real dispatch boundaries. A territory map should guide campaigns, landing pages, call routing, and reporting. It should not live as a disconnected graphic in a sales deck.
+**Presence** limits targeting to people Google believes are in or regularly in the area. Before switching, check the address that needs service on recent calls. Count the in-area jobs that started with an out-of-town caller.
 
-### Send traffic to a fire-specific conversion path
+Use the same service boundary in the ads, on the page and when routing calls. Ask dispatch to flag towns that repeatedly fall outside the crew’s reach.
 
-An ad about fire and smoke restoration should not land on a page where the visitor has to search for the relevant service. The landing experience should provide:
+### Match the page to the request
 
-- A plain-language description of the fire-related services offered
-- The actual service area
-- A highly visible phone action
-- A short form with only necessary fields
-- A clear explanation of what happens after the call or form
-- Truthful trust elements that can be verified
+Open the ad on a phone. Can the visitor see what you handle, where you work and how to reach someone? Does a short form explain when to expect a reply? Remove any timing or credential claim your branch cannot verify.
 
-Our [fire damage restoration web design service](/fire-damage-restoration/web-design/) focuses on these conversion fundamentals across urgent and non-urgent lead paths.
+See how a [fire restoration website can route two kinds of calls](/fire-damage-restoration/web-design/).
 
-## Build Local SEO Around Real Services and Real Places
+## Show local proof of fire and smoke work
 
 Local visibility is not created by repeating city names across dozens of thin pages. It comes from consistent business information, accurate service coverage, useful location-specific content, and a site that makes the company's entity and offer clear.
 
 ### Keep the Business Profile accurate
 
-Google says service-area businesses can specify up to 20 service areas by city, postal code, or another supported area; the profile does not use an editable radius for this purpose. It also advises businesses to keep the overall area specific and accurate. Review the current [Business Profile service-area guidance](https://support.google.com/business/answer/9157481?hl=en) before changing the profile.
+Google’s [Business Profile guidance](https://support.google.com/business/answer/9157481?hl=en) allows up to 20 service areas. Choose cities, postal codes or other supported areas. Use the towns dispatch can serve reliably.
 
 The service list should match what the company actually performs. Google notes that services added to a Business Profile may be highlighted when local customers search for an offering, which makes accurate categories and descriptions more useful than an inflated menu. Its [service editor documentation](https://support.google.com/business/answer/9455399?hl=en) explains the available controls.
 
 ### Publish pages with a distinct purpose
 
-A fire service page should explain the work. A location page should explain the company's relevance and operating details in that market. A marketing resource should help an owner make a better acquisition decision. Those pages can support one another without targeting the same intent.
+An owner comparing smoke cleanup companies may want to know how a visit is arranged. A manager evaluating contractors in another town may need to know if you can coordinate access across several units. Answer the first question on the service page. Add a local page when you can show the second answer with a real project.
 
-For example, a restoration company might maintain:
+The [Google SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) recommends writing for the people searching. Ask your [local SEO team](/services/seo/) which customer question each proposed page would answer.
 
-- One authoritative fire and smoke restoration service page
-- Substantive location pages only for markets with distinct operational information
-- Supporting resources on insurance communication, commercial preparedness, or response planning when the company can review them for accuracy
-- Clear links between the relevant service, location, and educational pages
+## Route urgent calls and planned estimates
 
-Google's SEO guidance emphasizes helpful, reliable, people-first content and writing with the reader's likely search language in mind. That is a stronger foundation than mechanically inserting every keyword variation. See the [Google Search SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide).
+Give the answering service a test call with two different scenarios.
 
-Our [restoration SEO service](/services/seo/) connects local searches to the pages where people can find a crew, check coverage, and call.
+| Caller | What to check |
+| --- | --- |
+| An owner asking about board-up after a fire | Can the dispatcher confirm coverage and reach the on-call person without promising an arrival time? |
+| A property manager collecting rebuild estimates | Does the request reach the estimator with a callback number and a scheduled follow-up? |
 
-## Make the Website Qualify and Route Leads
+If a short form begins the conversation, ask only for the information you need to return the call. Keep sensitive property and claim details in your approved records.
 
-Traffic has limited value if the intake path fails. On mobile, a restoration prospect should be able to understand the offer and start a call without pinching, zooming, or hunting through navigation.
+## Follow the first call through reconstruction
 
-The website should also help the team distinguish:
+Suppose an owner calls on Friday about board-up. A manager calls on Monday about smoke cleanup at the same address. A rebuild contract follows next month.
 
-- A new active fire loss from an old information request
-- A property inside the service territory from one outside it
-- Residential, commercial, multifamily, or institutional work
-- A direct property-owner inquiry from a referral partner
-- A qualified opportunity from spam, solicitation, or a job seeker
+Use [one lead record](/services/lead-tracking/) for the loss. Attach each contact to it, record the date of each visit and give separately authorized jobs their own numbers. Keep the original marketing source when you enter the later contract.
 
-Do not force the form to perform the entire inspection. Ask only for information the intake team needs to respond appropriately. The phone script and CRM can capture the rest.
+Google’s [phone conversion guide](https://support.google.com/google-ads/answer/6100664?hl=en) describes several ways to measure calls. Importing outcomes requires a separate record of call details, such as a CRM entry.
 
-Speed and availability claims must match operations. If calls roll to an answering service after hours, define the handoff and escalation process. If the team is not staffed for a particular service around the clock, do not let advertising imply that it is.
+For a rebuild signed weeks later, keep the inquiry linked to the contract. Google’s [offline conversion overview](https://support.google.com/google-ads/answer/2998031?hl=en) explains which information can match a later outcome with an earlier ad interaction. Check permissions before sharing any data.
 
-## Track Calls Through Booked Work
+At closeout, ask the project manager to trace the rebuild back to the original phone call. If the later contract appears as a new lead, correct the link before you compare campaign costs. You can [check the jobs together in the Excel workbook](/resources/restoration-marketing-roi/#match-leads-to-jobs).
 
-Call count is not the same as lead quality, and lead count is not the same as revenue. A useful [restoration lead-tracking system](/services/lead-tracking/) connects the original source to meaningful stages in the sales process.
-
-At minimum, define these events consistently:
-
-1. **Inquiry:** A new call, form, or chat entered the system.
-2. **Qualified lead:** The opportunity fits the service, territory, timing, and customer criteria.
-3. **Inspection or next step booked:** The team secured a real operational commitment.
-4. **Job authorized:** The opportunity became work under the company's chosen definition.
-5. **Revenue recorded:** The CRM or job-management system contains the appropriate financial outcome.
-
-The exact labels can change, but the rules cannot change every time a report is reviewed. Document qualification standards, duplicate handling, spam exclusions, and how reopened opportunities are counted.
-
-Google Ads offers phone-call conversion tracking and says imported call conversions require call details to be tracked in another system, such as a CRM. Its [phone call conversion documentation](https://support.google.com/google-ads/answer/6100664?hl=en) describes the available methods. For leads that close after the online interaction, Google's current guidance recommends enhanced conversions for leads over legacy offline conversion imports. The [offline conversion overview](https://support.google.com/google-ads/answer/2998031?hl=en) explains how first-party lead data and ad identifiers can connect later outcomes to earlier ad activity.
-
-That connection helps an owner ask better questions:
-
-- Which campaign produced qualified fire-loss conversations?
-- Which locations generated calls the team could actually serve?
-- Which sources created inspections or authorizations?
-- Where did response time or follow-up break down?
-- Which campaigns generated volume but little business value?
-
-Those are budget questions. Click-through rate alone cannot answer them.
-
-## Use Reputation Content Without Manufacturing Proof
+## Use reviews and projects with permission
 
 Fire-loss prospects often look for evidence that a company communicates clearly and handles complex situations professionally. Build a repeatable process for requesting honest feedback after appropriate customer milestones, responding to reviews, and escalating service issues internally.
 
@@ -154,43 +126,29 @@ Do not write reviews for customers, gate negative feedback, publish invented tes
 
 Where customers voluntarily mention fire, smoke, contents, communication, or commercial coordination, that language can help future prospects understand the company's relevant experience. Preserve the customer's meaning and obtain permission before republishing any testimonial beyond the original platform.
 
-## Review Performance With a Restoration-Specific Scorecard
+## Which fire jobs did the campaign bring in?
 
-A weekly scorecard should separate marketing activity from sales outcomes. Keep it simple enough that the owner, marketer, intake lead, and operations manager can discuss the same numbers.
+Read the report by service and territory. A low average cost can hide a shift from rebuild requests to small smoke cleanup calls.
 
-Review:
+| What changed this week? | What to look at next |
+| --- | --- |
+| More calls, fewer visits | Missed calls, delays, wrong towns and jobs the crew couldn’t accept |
+| More visits, fewer signed scopes | Estimate turnaround, follow-up and reasons the owner chose another firm |
+| More signed work, low recorded revenue | Open jobs, later invoices and missing links to the original inquiry |
+| Higher ad costs | Spend per qualified inquiry and per authorized job for the same type of work |
 
-- Spend by channel and fire-specific campaign
-- Calls and forms by source
-- Qualified leads by source and territory
-- Response time and missed-call disposition
-- Inspections or next steps booked
-- Authorized jobs under a documented definition
-- Revenue when it is available and appropriate to attribute
-- Reasons leads were disqualified or lost
+## A 90-day plan for fire restoration marketing
 
-Avoid presenting a blended cost per lead without the underlying mix. A low-cost solicitation, duplicate, or out-of-area call is not equivalent to a qualified commercial fire opportunity. Report both volume and quality.
+| Period | Priority | Proof to bring to the review |
+| --- | --- | --- |
+| Days 1–30 | Check hours, service area, phone routes and the Business Profile. | One urgent test call and one estimate request with a named recipient |
+| Days 31–60 | Match board-up and smoke searches to separate next steps. | The searches you kept or excluded and the calls behind those choices |
+| Days 61–90 | Compare dispatches, estimates and signed scopes by source. | A list of paid inquiries, jobs won and work still awaiting a decision |
 
-## A Practical 90-Day Implementation Sequence
+Choose where to spend next quarter by comparing the jobs you wanted with the ones you booked.
 
-The order matters because measurement and intake problems can hide whether campaign changes are helping.
+## Check the next after-hours call
 
-### Days 1–30: establish the operating truth
+Ask the person on duty what happens when an owner needs a property secured tonight and wants a smoke cleanup estimate tomorrow. Follow the call from the page to the right team. Record both requests under the same loss.
 
-Document the actual services, territory, hours, call routing, qualification rules, and capacity. Audit the Business Profile, website conversion paths, paid-search location settings, tracking numbers, forms, CRM fields, and source labels. Listen to a representative set of calls and classify failure points.
-
-### Days 31–60: align campaigns and content
-
-Separate fire intent in paid search, add negative keywords from real search terms, tighten territory controls, and direct ads to the correct fire-specific page. Improve the service page's answer, trust, and contact path. Link it naturally to relevant locations and supporting resources.
-
-### Days 61–90: connect outcomes and optimize
-
-Standardize qualified-lead and booked-job stages. Connect offline outcomes where the technology and consent process support it. Review performance by query, territory, time, and lead disposition. Shift budget only after call quality and downstream outcomes are visible.
-
-At the end of 90 days, compare the jobs you wanted with the jobs you booked. Start the next quarter with the service areas and campaigns that earned those calls.
-
-## The Bottom Line
-
-Fire damage restoration marketing works best as one operating system: accurate territory, focused demand capture, a credible conversion path, reliable intake, and booked-job measurement. Owners should be able to trace a campaign from the search or referral source to the phone conversation and the business outcome.
-
-Start by fixing the handoffs you control. Clarify the offer, make the fire-damage path easy to find, check where ads can appear, define a qualified lead, and review actual calls. Then use the resulting evidence to decide where SEO, PPC, website, and reputation investments deserve more attention.
+If the caller has to start over, fix the handoff before expanding your [fire restoration ad campaign](/fire-damage-restoration/ppc/).

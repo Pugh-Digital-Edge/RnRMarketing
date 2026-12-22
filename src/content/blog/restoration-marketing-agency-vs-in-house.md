@@ -3,20 +3,25 @@ title: "Restoration Marketing Agency vs. In-House Manager"
 description: "Compare hiring a marketing manager with using an agency or splitting the work. Use the worksheet to compare costs, workload, and coverage."
 author: Matt Pugh
 date: 2026-11-17T17:00:00.000Z
+updated: 2026-12-15T20:00:00.000Z
 image: src/assets/images/blog/restoration-marketing-agency-vs-in-house.png
 imageAlt: Two-column staffing worksheet and role cards on a desk in a restoration office
 tags:
   - post
+  - hiring
+  - agency
+  - pricing
+  - budget
   - featured
 ---
 
-**Choose a restoration marketing staffing model by mapping the work, decisions, coverage, and total cost your company actually needs.** An in-house manager can own recurring marketing operations, while an agency can provide a defined set of external capabilities. A hybrid can place a decision-maker inside the business while specialists execute selected work. Every model still needs operational input and a named approver.
+**List the work your company needs over the next 90 days.** Who updates the website when storm coverage changes? Who can adjust ad spend, check call routing and show the owner which jobs were won?
 
-Start with the next 90 days, not a job title or a sales pitch. List the services, branches, territories, channels, and deliverables in scope. Then compare each option against that same assignment and the time your team can actually give it.
+Assign each responsibility to an employee, an agency or a named person on each side. Include backup coverage and the time your office will spend reviewing work. Use the same scope to [compare outside quotes](/services/#compare-proposals) with the costs of hiring.
 
-## Inventory the Work Before Choosing a Model
+## List the next 90 days of work
 
-Use a normal week and a busy week. Enter actual volume and hours where known; mark unknowns for a short time log rather than inventing them. For each row, name the person accountable for the result, the person doing the work, an approver, and a backup. One person may fill several roles.
+Use a normal week and a busy week. Enter actual hours when you have them. Track unknowns for a week. Name the person doing each task, the approver and a backup. One person may cover several roles.
 
 | Work and decision | Volume / hours and skill needed | Accountable owner / doer | Approver and turnaround | Backup / handoff |
 | --- | --- | --- | --- | --- |
@@ -28,23 +33,24 @@ Use a normal week and a busy week. Enter actual volume and hours where known; ma
 | Reporting, analysis and decisions | ___ | ___ | ___ | ___ |
 | After-hours exceptions and absence coverage | ___ | ___ | ___ | ___ |
 
-Record when each handoff is needed. For example, who tells marketing that a branch cannot serve a territory, who approves the change, and who updates a campaign? Identify who handles intake and urgent exceptions outside normal hours; an agency engagement does not automatically include either. Check the proposed response window against your real operating schedule.
+If a branch is full tonight, who tells marketing, who approves a pause and who changes the ads? Compare the proposed response time with your operating hours. Check whether the fee includes urgent changes and after-hours intake.
 
-The [Bureau of Labor Statistics' marketing manager profile](https://www.bls.gov/ooh/management/advertising-promotions-and-marketing-managers.htm) describes work that includes discussing budgets and contracts, planning campaigns, researching markets, and directing staff. Use those functions to test a candidate's scope: a manager who coordinates specialists may not also have capacity to execute every technical task.
+A marketing manager may already spend the week planning campaigns, managing people and reviewing budgets. Check which technical tasks still need coverage when the manager is away.
 
-## Match Capabilities and Backup to the Work
+## Which skills and backup do you need?
 
-Separate ongoing coordination from occasional specialist work. A person may have several skills, and a part-time specialist or bounded project may cover a gap. Ask each candidate or provider for examples relevant to the assignment, the named executor, an escalation path, and coverage during leave or turnover.
+Use these May 2025 national median annual wages from the Bureau of Labor Statistics to understand the roles behind a proposal.
 
-BLS describes [market research analysts](https://www.bls.gov/ooh/business-and-financial/market-research-analysts.htm) as measuring marketing effectiveness and presenting findings; its May 2025 national median annual wage for that occupation was $78,760. For your worksheet, identify who can interpret the data, explain uncertainty, and recommend a decision—not just export a dashboard.
+| Role | U.S. median pay | What to ask a candidate or agency |
+| --- | ---: | --- |
+| [Marketing manager](https://www.bls.gov/ooh/management/advertising-promotions-and-marketing-managers.htm) | $166,790 | Who sets the budget and clears changes with each branch? |
+| [Market research analyst](https://www.bls.gov/ooh/business-and-financial/market-research-analysts.htm) | $78,760 | Who can explain why qualified calls fell even when traffic rose? |
+| [Web developer](https://www.bls.gov/ooh/computer-and-information-technology/web-developers.htm) | $92,650 | Who can fix and verify a broken phone link or form? |
+| [Graphic designer](https://www.bls.gov/ooh/arts-and-design/graphic-designers.htm) | $62,960 | Who prepares project images and checks service claims before publication? |
 
-Website development is another capability to test. BLS reports a May 2025 national median annual wage of $92,650 for [web developers](https://www.bls.gov/ooh/computer-and-information-technology/web-developers.htm). Define who can make and check the specific site and tracking changes you need, and who can take over if that person is unavailable.
+A single hire may cover several tasks. Others may need only occasional project help. These national medians span industries and exclude employer benefits. Price the hours, local offers and backup your branches actually need.
 
-For visual work, BLS reports a May 2025 national median annual wage of $62,960 for [graphic designers](https://www.bls.gov/ooh/arts-and-design/graphic-designers.htm), whose duties include developing layouts, revising designs, and reviewing work for errors. Identify who prepares assets and who checks that service and territory claims are accurate before use.
-
-BLS reports a May 2025 national median annual wage of $166,790 for [marketing managers](https://www.bls.gov/ooh/management/advertising-promotions-and-marketing-managers.htm). All four figures above are national occupational wage context across employers, not restoration-specific salaries, local offers, total employment costs, or a requirement to hire four people. Do not add the medians together as the inevitable cost of an in-house option. Scope and actual candidates determine the work and pay to compare.
-
-## Compare the Same Scope and Period
+## Compare the same work over the same period
 
 Build a 90-day comparison from an actual role and offer, agency proposal, or hybrid combination. Include the same deliverables, locations, media assumptions, and decision windows in each column. Mark items excluded from a proposal and price them separately from a real quote or internal estimate. If an item is unknown, keep it visible instead of treating it as zero.
 
@@ -60,23 +66,25 @@ Build a 90-day comparison from an actual role and offer, agency proposal, or hyb
 | **Total for the same 90 days** | **___** | **___** | **___** |
 | Unpriced exclusions, assumptions and coverage gaps | ___ | ___ | ___ |
 
-For wage context, BLS estimated June 2026 [private-industry compensation](https://www.bls.gov/news.release/ecec.htm) across occupations at $46.89 per hour worked: $32.82 in wages and $14.07 in benefits. Its separate estimate for [private-industry establishments with 1–49 workers](https://www.bls.gov/news.release/ecec.htm) was $37.64 per hour worked, including $9.76 in benefits. Neither aggregate is a restoration or manager-specific estimate, an offer, or a multiplier to apply mechanically to your candidate's wage.
+In June 2026, BLS estimated [private-industry compensation](https://www.bls.gov/opub/ted/2026/compensation-costs-for-private-industry-workers-averaged-46-89-per-hour-worked-in-june-2026.htm) at $46.89 per hour worked across occupations. That included $32.82 in wages and $14.07 in benefits.
+
+The [table for establishments with 1–49 workers](https://www.bls.gov/news.release/ecec.t06.htm) reported $37.64 per hour worked, including $9.76 in benefits, for the same period. These national averages cover many occupations. Build your budget from actual offers and benefit costs.
 
 BLS groups the benefits in its [compensation estimates](https://www.bls.gov/news.release/ecec.htm) into paid leave, supplemental pay, insurance, retirement and savings, and legally required benefits. Use actual applicable costs in your worksheet and avoid counting the same employer-paid item twice, including legally required benefits already included in an aggregate.
 
-The IRS explains that employers generally withhold employees' Social Security and Medicare taxes and pay an employer share; federal unemployment tax is reported and paid separately. Review its [employment-tax guidance](https://www.irs.gov/businesses/small-businesses-self-employed/understanding-employment-taxes) with your adviser. Gross employee pay already includes employee withholding: do not add that withholding again as an employer expense. Estimate applicable employer-paid costs separately.
+The [IRS employment tax guide](https://www.irs.gov/businesses/small-businesses-self-employed/understanding-employment-taxes) explains which taxes an employer pays or withholds. Gross wages already include the employee’s withholding. Count the employer share of Social Security and Medicare separately and check unemployment taxes with your adviser.
 
-The SBA's [payroll planning guide](https://legacy.sba.gov/business-guide/manage-your-business/hire-manage-employees) includes planning leave, choosing payroll administration, and identifying records and reporting. Put the time and cost of those responsibilities, recruiting, and backup coverage into the employee option where applicable.
+The SBA's [payroll planning guide](https://www.sba.gov/business-guide/manage-your-business/hire-manage-employees) includes planning leave, choosing payroll administration, and identifying records and reporting. Put the time and cost of those responsibilities, recruiting, and backup coverage into the employee option where applicable.
 
 Calling a person a contractor does not settle their classification. For federal employment tax purposes, the IRS considers behavioral control, financial control, and the relationship between the parties in its [worker-classification guidance](https://www.irs.gov/taxtopics/tc762). Ask a qualified adviser to assess the actual arrangement and applicable rules before relying on a classification.
 
-## Decide Who Owns Each Handoff
+## Assign each handoff
 
 | Responsibility | In-house-led | Agency-led | Hybrid |
 | --- | --- | --- | --- |
-| Business priorities, territory and branch knowledge | Company owner or operations lead supplies and approves | Company supplies and approves | Company supplies; internal manager coordinates |
-| Campaign execution | Employee or named specialist | Named agency executor within scope | Agency or specialist executes; manager coordinates |
-| Intake and lead disposition | Company intake owner | Company intake owner; agency receives agreed feedback | Company intake owner; manager reconciles feedback |
+| Branch priorities and territory | Owner or operations lead approves | Company approves | Manager coordinates company approval |
+| Campaign work | Employee or specialist | Named agency contact | Manager coordinates the agency or specialist |
+| Calls and outcomes | Company intake team | Intake team gives the agency feedback | Manager checks the intake team’s feedback |
 | Reporting and recommendations | Employee or specialist | Agency prepares within scope | Agency and manager divide preparation and interpretation |
 | Spend, claims and material changes | Named company approver | Named company approver | Named company approver, with manager coordinating |
 | Absence or after-hours issue | Named backup and escalation | Named company and agency contacts, within agreed coverage | Named backups on both sides |
@@ -85,12 +93,18 @@ These are starting assignments, not fixed rules. Put names, decision limits, res
 
 For continuity, document access and transition responsibilities. Google says an administrator can grant, change, or remove users' access to an individual account in its [Google Ads access guide](https://support.google.com/google-ads/answer/6372672?hl=en_us_us). Assign an appropriate company administrator and review access when roles change, consistent with your security practices and agreements.
 
-## Choose a Model and Review It at 90 Days
+## Review your choice after 90 days
 
-An **in-house manager** may fit when recurring coordination and decisions fill a meaningful role, the owner can recruit and manage that person, and specialist gaps and absence coverage have owners. An **agency** may fit when the defined work calls for external skills or variable capacity and the company can provide timely operational direction and approvals. A **hybrid** may fit when an internal manager can translate branch priorities and oversee external specialists without duplicating their work. A manager can coordinate an agency; the roles are not mutually exclusive.
+- **In-house manager.** Recurring decisions and branch coordination fill a role. You can manage the hire and cover specialist work and absences.
+- **Agency.** You need specific skills or capacity that changes with the season. Someone inside can supply job details and approve changes promptly.
+- **Hybrid.** A staff manager sets branch priorities and oversees outside specialists. Name one owner for each task to avoid paying twice.
 
-For a hypothetical company with an owner who has limited approval time and an occasional website development need, the worksheet might reveal that neither a broad agency scope nor a full-time developer alone solves the bottleneck. It could test a named internal decision-maker plus a bounded external project, with a backup approver. The example is a way to use the worksheet, not a forecast or a recommended budget.
+Suppose a branch needs occasional website work, but changes wait weeks for the owner’s approval. Hiring a full-time developer would leave that delay in place. Try naming a primary approver and a backup, then price the website project separately.
 
-Before starting, agree on the deliverables, accountable people, decision deadlines, cost assumptions, and a review date. At 30 days check whether access, branch information, and handoffs are working. At 60 days review completed work, unresolved dependencies, and coverage. At 90 days compare actual workload and costs with the agreed scope, review available business evidence, and decide whether to continue, change responsibilities, or seek another capability. No staffing model guarantees a result.
+Set the scope, owners, deadlines, cost assumptions and review date before work starts.
 
-When selecting an external partner, use the separate [restoration specialist vs. generalist comparison](/resources/restoration-marketing-agency-vs-generalist/) to assess agency fit. Use the [lead tracking guide](/services/lead-tracking/) to define the handoff into reporting, and the [restoration marketing ROI framework](/resources/restoration-marketing-roi/) when you have comparable cost and outcome data. Those decisions complement the staffing worksheet; they do not replace it.
+- **Day 30.** Can the right people access the accounts and get current coverage details from each branch?
+- **Day 60.** What shipped, what is waiting and who covers absences?
+- **Day 90.** Compare actual hours, costs and qualified work with the plan. Decide which responsibilities to keep, move or fill.
+
+If you choose outside support, [compare specialists and generalists](/resources/restoration-marketing-agency-vs-generalist/). Agree on [how to track each inquiry](/services/lead-tracking/) and use the [ROI guide](/resources/restoration-marketing-roi/) when you have matched job and marketing costs.

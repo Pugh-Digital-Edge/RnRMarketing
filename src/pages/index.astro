@@ -32,7 +32,7 @@ const process = [
 ];
 ---
 
-<BaseLayout
+<BaseLayout dateModified="2026-12-15"
   title="Restoration Marketing Agency for More Local Jobs | R&R Marketing"
   description="R&R helps restoration companies win local work with SEO, Google Ads, and websites built for calls. See client results and check your service territory."
   preloadedImage={storm}
@@ -42,6 +42,19 @@ const process = [
   <ResultStrip />
   <ProgramOverview />
   <CaseStudyTeaser id="client-results" />
+  <section class="owner-guide shell" aria-labelledby="owner-heading">
+    <div>
+      <h2 id="owner-heading">What can you afford to pay for a lead?</h2>
+      <p>Suppose you can spend $400 to win a drying job. If 3 in 10 new inquiries each become one job, your limit is $120 per inquiry, including fees. Your own margins and booking rate set the number.</p>
+      <a href="/water-damage-restoration/ppc/#lead-budget">Work through the water damage example <ArrowUpRight size={18} aria-hidden="true" /></a>
+    </div>
+    <ul>
+      <li><a href="/industries/">Find a plan for your specialty <ArrowUpRight size={19} aria-hidden="true" /></a></li>
+      <li><a href="/services/ppc/#job-cost">Check your cost per booked job <ArrowUpRight size={19} aria-hidden="true" /></a></li>
+      <li><a href="/resources/restoration-marketing-roi/#roi-calculator">Calculate your marketing return <ArrowUpRight size={19} aria-hidden="true" /></a></li>
+      <li><a href="/services/#compare-proposals">Compare two agency proposals <ArrowUpRight size={19} aria-hidden="true" /></a></li>
+    </ul>
+  </section>
   <Services />
   <AuditInvitation />
   <Testimonial />
@@ -52,7 +65,7 @@ const process = [
     </div>
     <div>
       <h2>Talk through your market with Matt.</h2>
-      <p>Which towns bring in good calls? Where are you paying for jobs your crews can’t take? Bring those questions to a free 30-minute strategy call with our founder, Matt Pugh.</p>
+      <p>Which towns bring in good calls? Where are you paying for jobs your crews can’t take? Bring those questions to a free 30-minute strategy call with our founder, <a href="/about/">Matt Pugh</a>.</p>
       <ol>
         {process.map(step => <li><h3>{step.name}</h3><p>{step.text}</p></li>)}
       </ol>
@@ -80,4 +93,13 @@ const process = [
   h3 { font-size: 1.22rem; letter-spacing: -.02em; margin-bottom: .4rem; }
   li p { font-size: 1rem; }
   @media(max-width: 47.99rem) { .session { grid-template-columns: 1fr; } .portrait img { aspect-ratio: 1.35; } li { padding-left: 2.6rem; } }
+  .owner-guide { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.9fr); align-items: center; gap: 1.7rem 8%; padding-block: var(--space); border-top: 1px solid var(--borderColor); }
+  .owner-guide a { display: inline-flex; gap: .65rem; align-items: center; min-height: 44px; font-weight: 670; color: var(--primary); text-decoration: underline; text-underline-offset: .2em; }
+  .owner-guide p { margin-bottom: .85rem; }
+  .owner-guide li { padding: 0; }
+  .owner-guide li::before { content: none; }
+  .owner-guide li a { width: 100%; padding-block: 1.15rem; justify-content: space-between; }
+  .owner-guide li:last-child { border-bottom: 1px solid var(--borderColor); }
+  .owner-guide svg { flex: none; }
+  @media(max-width: 48rem) { .owner-guide { grid-template-columns: minmax(0,1fr); } }
 </style>

@@ -5,16 +5,23 @@ import { formatDate } from "@libs/utils.js";
 import "@styles/blog.less";
 
 const posts = await getCollection("blog");
-const featuredPosts = posts.filter((post) =>
-  post.data.tags.includes("featured") && Astro.url.pathname !== `/resources/${post.slug}/`
-);
+const { tags = [] } = Astro.props as { tags?: string[] };
+const topics = tags.filter(tag => !['post', 'featured'].includes(tag));
+const featuredPosts = posts
+  .filter(post => Astro.url.pathname !== `/resources/${post.slug}/`)
+  .map(post => ({ post, overlap: topics.filter(tag => post.data.tags.includes(tag)).length }))
+  .sort((a, b) => b.overlap - a.overlap ||
+    b.post.data.date.valueOf() - a.post.data.date.valueOf() ||
+    a.post.slug.localeCompare(b.post.slug, 'en'))
+  .slice(0, 3)
+  .map(({ post }) => post);
 ---
 
 <!-- ============================================ --><!--                Featured Posts                --><!-- ============================================ -->
-<aside class="blog-sidebar" aria-label="Featured articles">
+<aside class="blog-sidebar" aria-label="More guides">
   <!--Featured-->
   <div class="blog-featured-group">
-    <h2 class="blog-header">Featured guides</h2>
+    <h2 class="blog-header">More guides</h2>
     {
       featuredPosts.map((post) => (
         <a class="blog-feature" href={`/resources/${post.slug}/`}>

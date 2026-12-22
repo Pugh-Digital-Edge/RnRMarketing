@@ -1,15 +1,13 @@
 ---
 import BaseLayout from "src/layouts/BaseLayout.astro";
-import Articles from "@components/Articles.astro";
 
 
 // Import images
 import CTA from "@components/CTA.astro";
-import FAQ from "@components/FAQ.astro";
 import Newsletter from "@components/Newsletter.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 import ServiceSchema from "@components/ServiceSchema.astro";
-import MarketingFramework from "@components/MarketingFramework.astro";
+import ServiceExamples from "@components/ServiceExamples.astro";
 import ServiceDepth from "@components/ServiceDepth.astro";
 import JobCost from "@components/JobCost.astro";
 import ServiceHero from "@components/ServiceHero.astro";
@@ -19,7 +17,7 @@ import { serviceIntros } from "@data/serviceIntros";
 const intro = serviceIntros["ppc"];
 ---
 
-<BaseLayout title={intro.title} description={intro.description}>
+<BaseLayout dateModified="2026-12-15" title={intro.title} description={intro.description}>
 
 <ServiceSchema
   name="PPC & Local Services Ads for Restoration Companies"
@@ -32,16 +30,9 @@ const intro = serviceIntros["ppc"];
 
     <ServiceDepth service="ppc" />
     <JobCost />
-    <MarketingFramework
-      serviceName="PPC and Local Services Ads"
-      industryName="restoration"
-      path="/services/ppc/"
-      includeFaq={false}
-    />
-    <FAQ />  
+  <ServiceExamples service="ppc" />
     <CaseStudyTeaser compact />
     <CTA />
-    <Articles />
     <Newsletter />
 
 </BaseLayout>

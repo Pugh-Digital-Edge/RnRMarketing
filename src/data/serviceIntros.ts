@@ -120,7 +120,7 @@ export const serviceIntros: Record<string, ServiceIntro> = {
     proofTitle: "Give visitors a reason to return",
     proofText: "A property manager reviewing contractors may want a similar project, a service area, or an easy way to request a site visit.",
     proofPoints: [
-      "Group visitors by service interest",
+      "Check audience eligibility and consent",
       "Limit how often ads appear",
       "Track return calls and inquiries"
     ]

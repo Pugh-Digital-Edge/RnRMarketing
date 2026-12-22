@@ -11,10 +11,24 @@ import FAQ from '@components/FAQ.astro';
 import CTA from '@components/CTA.astro';
 const optimizedImage = await getOptimizedImage(landingImage);
 const posts = await getCollection('blog');
-posts.sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf());
+posts.sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf() || a.slug.localeCompare(b.slug, 'en'));
 ---
-<BaseLayout title="Restoration Marketing Guides & Tools" description="Build a 90-day restoration marketing plan, calculate the cost of a booked job, and learn how to turn more local searches into calls for your crews." preloadedImage={optimizedImage}>
+<BaseLayout dateModified="2026-12-15" title="Restoration Marketing Guides & Tools" description="Learn how to market a restoration company with a 90-day plan, a proposal comparison worksheet and calculators for cost per job and marketing ROI." preloadedImage={optimizedImage}>
   <Landing title="Restoration marketing resources" image={optimizedImage} isPageHeading compact />
+  <section class="start shell" aria-labelledby="plan-title">
+    <div>
+      <h2 id="plan-title">How to market a restoration company</h2>
+      <p>Choose one type of work and the towns your crew can cover. Look at the last ten calls. Which went unanswered, which were outside your area and which became jobs?</p>
+      <p>Start with the problem those calls reveal. Use the same measure next month to judge the change.</p>
+    </div>
+    <ul>
+      <li><a href="/resources/10-powerful-restoration-marketing-strategies-to-boost-your-business/">We need better leads <ArrowUpRight size={19} aria-hidden="true" /></a></li>
+      <li><a href="/resources/google-ads-for-restoration-companies/">Our ads attract the wrong jobs <ArrowUpRight size={19} aria-hidden="true" /></a></li>
+      <li><a href="/resources/restoration-marketing-roi/#match-leads-to-jobs">We need a worksheet to match calls to jobs <ArrowUpRight size={19} aria-hidden="true" /></a></li>
+      <li><a href="/resources/restoration-marketing-roi/#roi-calculator">We need to calculate our return <ArrowUpRight size={19} aria-hidden="true" /></a></li>
+      <li><a href="/services/#compare-proposals">We’re comparing agency quotes <ArrowUpRight size={19} aria-hidden="true" /></a></li>
+    </ul>
+  </section>
   <div class="tools">
     <div class="shell">
       <a href="/resources/restoration-marketing-tips-for-your-restoration-company/#a-practical-90-day-marketing-sequence">
@@ -86,6 +100,14 @@ posts.sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf());
   clear.addEventListener('click', () => { query.value = ''; filter(); saveSearch(); query.focus(); });
 </script>
 <style>
+  .start { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 2rem 7%; padding-block: clamp(2.6rem,4vw,4.6rem); }
+  .start h2 { font-size: clamp(1.95rem,3vw,3.1rem); line-height: 1.08; }
+  .start p { margin-top: 1rem; font-size: var(--bodyFontSize); }
+  .start li { border-block-start: 1px solid var(--borderColor); }
+  .start li:last-child { border-block-end: 1px solid var(--borderColor); }
+  .start a { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding-block: 1.1rem; font-weight: 670; text-underline-offset: .2em; text-decoration: underline; color: var(--primary); }
+  .start svg { flex: none; }
+  @media(max-width: 48rem) { .start { grid-template-columns: minmax(0,1fr); } }
   .tools { background: var(--surfaceMuted); }
   .tools .shell { padding-block: clamp(2rem,3.2vw,3rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 5%; }
   .tools a { display: block; color: var(--bodyTextColor); text-decoration: none; }

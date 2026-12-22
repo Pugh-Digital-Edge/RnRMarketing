@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { checkPageCopy, withEditorialDates } from './lib/page-copy.mjs';
+import { pageMarkdown } from './lib/page-markdown.mjs';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const failures = [];
@@ -11,6 +12,7 @@ const pageDates = new Map();
 const symbols = new Map();
 const scopeNames = new Map();
 const spritePath = join(root, 'icons.svg');
+const sitemapPages = new Set();
 
 async function loadExistingSprite() {
   try {
@@ -121,17 +123,23 @@ async function processPage(path) {
   }
 
   const title = decode(html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || 'Remediation & Restoration Marketing').trim();
-  const markdown = `# ${title}\n\n${textContent(html)}\n`;
+  const markdown = sitemapPages.has(path) ? pageMarkdown(html) : `# ${title}\n\n${textContent(html)}\n`;
   await writeFile(join(path.slice(0, -'index.html'.length), 'index.md'), markdown, 'utf8');
 }
 
 // The hosting pipeline can invoke this optimization more than once. Seed the
 // symbol map from a prior pass so a second invocation cannot replace a valid
 // sprite with an empty <svg> after the page symbols have already been moved.
-await loadExistingSprite();
-await walk(root);
 const sitemaps = (await readdir(root)).filter(name => /^sitemap-\d+\.xml$/.test(name));
 if (!sitemaps.length) failures.push('Expected a generated sitemap');
+for (const filename of sitemaps) {
+  const xml = await readFile(join(root, filename), 'utf8');
+  for (const [, url] of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    sitemapPages.add(join(root, new URL(url).pathname, 'index.html'));
+  }
+}
+await loadExistingSprite();
+await walk(root);
 for (const filename of sitemaps) {
   const path = join(root, filename);
   const xml = await readFile(path, 'utf8');

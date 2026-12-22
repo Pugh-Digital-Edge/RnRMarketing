@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "src/layouts/BaseLayout.astro";
-import Articles from "@components/Articles.astro";
 
 // Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
 
@@ -8,11 +7,10 @@ import Articles from "@components/Articles.astro";
 
 // Import SVG icons from @assets/images/svg directory
 import CTA from "@components/CTA.astro";
-import FAQ from "@components/FAQ.astro";
 import Newsletter from "@components/Newsletter.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 import ServiceSchema from "@components/ServiceSchema.astro";
-import MarketingFramework from "@components/MarketingFramework.astro";
+import ServiceExamples from "@components/ServiceExamples.astro";
 import ServiceDepth from "@components/ServiceDepth.astro";
 import ServiceHero from "@components/ServiceHero.astro";
 
@@ -20,7 +18,7 @@ import { serviceIntros } from "@data/serviceIntros";
 const intro = serviceIntros["lead-tracking"];
 ---
 
-<BaseLayout title={intro.title} description={intro.description}>
+<BaseLayout dateModified="2026-12-15" title={intro.title} description={intro.description}>
 
 
 <ServiceSchema
@@ -32,15 +30,8 @@ const intro = serviceIntros["lead-tracking"];
   <ServiceHero service="lead-tracking" />
 
     <ServiceDepth service="lead-tracking" />
-    <MarketingFramework
-      serviceName="Lead Tracking & Analytics"
-      industryName="restoration"
-      path="/services/lead-tracking/"
-      includeFaq={false}
-    />
-    <FAQ />  
+  <ServiceExamples service="lead-tracking" />
     <CaseStudyTeaser compact />
     <CTA />
-    <Articles />
     <Newsletter />
   </BaseLayout>

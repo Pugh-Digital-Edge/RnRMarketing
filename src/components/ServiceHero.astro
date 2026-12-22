@@ -35,6 +35,8 @@ if (!config) throw new Error(`Unknown service hero: ${service}`);
         <ul>{config.proofPoints?.map((point) => <li>{point}</li>)}</ul>
       )}
       <p class="service-hero__note">{config.proofText}</p>
+      {service === 'seo' && <a class="proof-link" href="/case-studies/michigan-restoration-organic-growth/">Read the Michigan case study</a>}
+      {service === 'ppc' && <a class="proof-link" href="/case-studies/chicago-restoration-lead-growth/">Read the Chicago case study</a>}
     </aside>
   </div>
   <nav class="service-hero__nav" aria-label="On this page">
@@ -42,6 +44,7 @@ if (!config) throw new Error(`Unknown service hero: ${service}`);
     <a href={`#${anchor}-process`}>Our process</a>
     <a href={`#${anchor}-evidence`}>How we measure it</a>
     {service === "ppc" && <a href="#job-cost">Cost calculator</a>}
+    <a href="#examples">Specialty examples</a>
     <a href={`#${anchor}-faqs`}>FAQs</a>
   </nav>
 </section>
@@ -63,6 +66,7 @@ if (!config) throw new Error(`Unknown service hero: ${service}`);
   h2 { font-size: clamp(1.35rem, 1.8vw, 1.78rem); margin-bottom: 1rem; }
   .service-hero__metrics p, li { border-top: 1px solid var(--borderColor); padding-block: 1rem; font-size: 1.02rem; line-height: 1.44; font-weight: 570; color: var(--headerColor); }
   .service-hero__metrics strong { color: var(--primary); font-size: clamp(2rem, 3.1vw, 3rem); letter-spacing: -.04em; line-height: 1; margin-bottom: .5rem; display: block; }
+  .proof-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
   .service-hero__note { margin: 0; padding-top: 1rem; border-top: 1px solid var(--borderColor); font-size: .885rem; line-height: 1.58; }
   nav { border-top: 1px solid #ffffff47; padding-block: .7rem; gap: 0 2.2rem; }
   nav a { text-decoration: none; font-weight: 560; }

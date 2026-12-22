@@ -1,0 +1,56 @@
+---
+import { ArrowRight, ArrowUpRight } from '@lucide/astro';
+import { getCollection } from 'astro:content';
+import { fieldExamples } from '@data/fieldExamples';
+import { serviceNotes } from '@data/serviceNotes';
+
+const { service } = Astro.props as { service: string };
+const industries = (await getCollection('industries'))
+  .map(i => i.data)
+  .sort((a, b) => a.FormalName.localeCompare(b.FormalName, 'en'));
+const note = serviceNotes[service];
+---
+<section class="practice" id="examples" aria-labelledby="practice-heading">
+  <div class="shell">
+    <div>
+      <h2 id="practice-heading">{note.title}</h2>
+      <p>{note.detail}</p>
+      <p>{note.check}</p>
+      <a href={note.url}>{note.source} <ArrowUpRight size={17} aria-hidden="true" /></a>
+      <a href={`/resources/${note.guide}/`}>{note.reading} <ArrowRight size={18} aria-hidden="true" /></a>
+      {service === 'lead-tracking' && (
+        <a href="/resources/restoration-marketing-roi/#match-leads-to-jobs">Get the Excel job review workbook <ArrowRight size={18} aria-hidden="true" /></a>
+      )}
+      <h3 class="cost">What to compare in a quote</h3>
+      <p>{note.quote}</p>
+      <a href="/services/#compare-proposals">Compare two proposals <ArrowRight size={18} aria-hidden="true" /></a>
+    </div>
+    <div>
+      <h3>Examples by specialty</h3>
+      <ul>
+        {industries.map(({ Name, FormalName }) => (
+          <li><a href={`/${Name}/${service}/`}>
+            <span><strong>{FormalName}</strong>{fieldExamples[Name][service].question}</span>
+            <ArrowRight size={19} aria-hidden="true" />
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+<style>
+  .practice { padding-block: var(--space); background: var(--surfaceMuted); }
+  .shell { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0,1.05fr); gap: clamp(2rem,6vw,6rem); align-items: start; }
+  h2 { font-size: clamp(1.95rem,3.3vw,3.3rem); line-height: 1.09; text-wrap: balance; }
+  h3 { font-size: clamp(1.55rem,2vw,2rem); margin-bottom: 1.25rem; }
+  p { max-width: 63ch; margin-block: 1rem; font-size: var(--bodyFontSize); }
+  a { display: flex; width: fit-content; align-items: center; min-height: 44px; gap: .75rem; color: var(--primary); font-weight: 660; text-decoration: underline; text-underline-offset: .2em; }
+  svg { flex: none; }
+  .cost { margin: 2rem 0 .5rem; }
+  li { border-top: 1px solid var(--borderColor); }
+  li a { padding-block: .85rem; justify-content: space-between; text-decoration: none; width: 100%; }
+  li span { color: var(--bodyTextColor); font-size: .96rem; line-height: 1.5; font-weight: 450; }
+  strong { display: block; font-size: 1.06rem; color: var(--primary); }
+  li a:hover strong { text-decoration: underline; }
+  @media(max-width: 55rem) { .shell { grid-template-columns: minmax(0,1fr); } }
+</style>

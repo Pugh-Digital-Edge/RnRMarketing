@@ -1,14 +1,16 @@
 ---
+import { ppcServiceName, specialties } from '@data/specialties';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import { ArrowRight, ArrowUpRight } from '@lucide/astro';
 import { Icon } from 'astro-icon/components';
 interface Props {
+  current?: string;
   industry?: CollectionEntry<'industries'>;
   showOverviewLink?: boolean;
 }
-const { industry, showOverviewLink = true } = Astro.props;
-const services = await getCollection('services');
+const { current, industry, showOverviewLink = true } = Astro.props;
+const services = (await getCollection('services')).filter(({ data }) => data.Name !== current);
 const descriptions: Record<string, string> = {
   'seo': 'Get found in local searches for urgent water, fire, and mold work.',
   'ppc': 'Reach property owners through Google Ads and Local Services Ads.',
@@ -33,8 +35,8 @@ services.sort((a, b) => order.indexOf(a.data.Name) - order.indexOf(b.data.Name))
         <a href={`/${industry?.data.Name ?? 'services'}/${data.Name}/`}>
           <Icon name={data.IconName} class="symbol" width="33" height="33" aria-hidden="true" />
           <div>
-            <h3>{data.FormalName}</h3>
-            <p>{descriptions[data.Name] ?? data.ShortDescription}</p>
+            <h3>{industry && data.Name === 'ppc' ? ppcServiceName(industry.data.Name) : data.FormalName}</h3>
+            <p>{(industry && specialties[industry.data.Name]?.descriptions[data.Name]) ?? descriptions[data.Name] ?? data.ShortDescription}</p>
           </div>
           <ArrowUpRight class="arrow" size={22} aria-hidden="true" />
         </a>

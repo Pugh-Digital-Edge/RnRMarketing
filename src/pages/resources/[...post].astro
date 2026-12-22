@@ -5,6 +5,7 @@ import portrait from "@assets/images/matt.webp";
 import SiteBreadcrumbs from "@components/SiteBreadcrumbs.astro";
 import BaseLayout from "src/layouts/BaseLayout.astro";
 import { formatDate } from "@libs/utils.js";
+import MarketingWorksheet from '@components/MarketingWorksheet.astro';
 import FeaturedPost from "@components/FeaturedPost.astro";
 import "@styles/blog.less";
 
@@ -20,7 +21,8 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { title, date, description, image, imageAlt, author, updated, faqs } = post.data;
-const { Content } = await post.render();
+const { Content, headings } = await post.render();
+const isRoi = post.slug === 'restoration-marketing-roi';
 const preview = await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 85 });
 
 const publishedDate = new Date(date);
@@ -145,10 +147,24 @@ const postUrl = `https://remediationrestorationmarketing.com/resources/${post.sl
             )}
           </div>
         </div>
+        <nav class="guide-nav" aria-label="On this page">
+          <details>
+            <summary>Jump to a section</summary>
+            <ol>
+              {isRoi && <li><a href="#roi-calculator">ROI calculator</a></li>}
+              {headings.filter(h => h.depth === 2).map(h => (
+                <li><a href={`#${h.slug}`}>{h.text.replace(/^\d+\.\s+/, '')}</a></li>
+              ))}
+              {faqs?.length && <li><a href="#blog-faq-title">Frequently asked questions</a></li>}
+            </ol>
+          </details>
+          {isRoi && <a href="#roi-calculator">Use the calculator</a>}
+        </nav>
         <Picture pictureAttributes={{ class: "blog-mainImage" }} src={image} alt={imageAlt}
           width={1440} height={778} fit="cover" widths={[440, 720, 900, 1120, 1440]}
           sizes="(min-width: 1000px) min(59vw, 840px), 90vw"
           formats={["avif"]} fallbackFormat="webp" priority />
+        {isRoi && <MarketingWorksheet mode="roi" />}
         <section id="blog-content">
           <Content />
           {faqs?.length && (
@@ -165,10 +181,23 @@ const postUrl = `https://remediationrestorationmarketing.com/resources/${post.sl
         </section>
       </article>
     </div>
-    <FeaturedPost />
+    <FeaturedPost tags={post.data.tags} />
   </div>
   <CaseStudyTeaser compact />
 </BaseLayout>
+<style>
+  .guide-nav { margin-bottom: 1.6rem; display: flex; align-items: start; gap: .8rem 2rem; flex-wrap: wrap; padding: .55rem 0; border-block: 1px solid var(--borderColor); }
+  .guide-nav details { flex: 1 1 15rem; }
+  .guide-nav summary, .guide-nav a { color: var(--primary); min-height: 44px; padding-block: .68rem; font-weight: 650; line-height: 1.4; }
+  .guide-nav summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+  .guide-nav summary::-webkit-details-marker { display: none; }
+  .guide-nav summary::after { content: ''; width: .55rem; height: .55rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: -.25rem .45rem 0 1rem; }
+  .guide-nav details[open] summary::after { transform: rotate(225deg); margin-top: .3rem; }
+  .guide-nav a { display: inline-block; text-decoration: underline; text-underline-offset: .2em; }
+  .guide-nav ol { padding-left: 2.1rem; list-style: decimal; padding-bottom: .75rem; }
+  .guide-nav li { padding-left: .25rem; border-top: 1px solid var(--borderColor); }
+  .guide-nav li a { font-weight: 550; }
+</style>
 <script>
   // Retain native table semantics and let keyboard users scroll the wide ones.
   document.querySelectorAll<HTMLElement>('#blog-content table').forEach(table => {

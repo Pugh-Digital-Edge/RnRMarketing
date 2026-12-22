@@ -1,13 +1,20 @@
 ---
 title: "How to Calculate Restoration Marketing ROI"
-description: "Use the gross profit formula to calculate restoration marketing ROI. Match campaign costs to booked work and see what each source returned."
+description: "Calculate restoration marketing ROI after job costs and marketing spend. Try a worked example or download a free Excel workbook to match leads to jobs."
 author: Matt Pugh
 date: 2026-10-05T14:45:00.000Z
-updated: 2026-12-14T16:47:00.000Z
+updated: 2026-12-15T20:00:00.000Z
 image: src/assets/images/blog/restoration-marketing-roi-v2.webp
 imageAlt: Calculator and ledger sheets beside wooden blocks illustrating the path from an inquiry to completed restoration work
 tags:
   - post
+  - ROI
+  - reporting
+  - budget
+  - lead tracking
+  - calculator
+  - worksheet
+  - job costs
   - featured
 faqs:
   - question: "How do you calculate restoration marketing ROI?"
@@ -20,66 +27,72 @@ faqs:
     answer: "Report qualified leads, booked inspections or dispatches, authorized jobs, cost per qualified lead, and the share of records with complete source data. Label them as operational indicators rather than presenting them as final return on investment."
 ---
 
-**To calculate restoration marketing ROI, subtract the campaign cost from the gross profit on the jobs it brought in. Divide the difference by the campaign cost and multiply by 100.** Use the same set of jobs for both sides of the calculation.
+**Marketing ROI = (gross profit from the jobs you won − marketing cost) ÷ marketing cost × 100.** Use the same group of leads and the work they produced throughout the calculation.
 
-An ad can bring in a water loss tonight and the job can take weeks to close. While you wait for the final costs, use our [cost per booked job calculator](/services/ppc/#job-cost) to compare what you paid to win the work. When the job closes, add the gross profit to see what you earned on that investment.
+For example, suppose those jobs produced $15,000 in revenue and $9,000 in direct costs. That leaves $6,000 in gross profit. Subtract $2,400 for marketing and you have $3,600 left before overhead and taxes. Dividing $3,600 by $2,400 gives a **150% marketing return**. These are illustrative figures.
 
-## Start With the Business Question
+While job costs are still open, [compare cost per booked job](/services/ppc/#job-cost). Revisit the original leads after the work closes.
 
-Do not begin with a dashboard. Begin with the decision the owner needs to make.
+## Match leads to jobs
 
-Examples include:
+**[Download the free job review workbook (Excel)](/downloads/restoration-job-review.xlsx)** to trace up to 200 records from one campaign. Save a private copy for each service, territory and date range. Use made-up reference numbers and keep the customer details in your own system.
 
-- Should paid search receive more budget in a specific service area?
-- Is an SEO program producing qualified opportunities or only impressions?
-- Does a lead vendor create authorized work after duplicates and out-of-area inquiries are removed?
-- Is retargeting helping longer-consideration commercial prospects return?
-- Is an agency fee producing enough incremental value to justify the relationship?
+1. **Start with the call log.** Enter the number of distinct inquiries, including those you lost. A call, a voicemail and a form about the same loss count once.
+2. **Give each job a row.** Use the same inquiry number and first contact date for follow-on work. Enter the final revenue and direct costs for each job. Leave an unsettled job open until you can check both amounts.
+3. **Match the bills.** Include the channel’s fees and tracking costs. Subtract confirmed credits once. If a bill already reflects a credit, use the net charge and enter zero for that credit.
 
-Each question needs a defined scope. Record the channel, campaign or vendor, included services, geography, reporting dates, attribution rule, cost definition, and return definition. Without that boundary, a company can accidentally compare a narrow media cost with revenue influenced by the entire marketing system.
+### How one inquiry can produce three jobs
 
-Our [lead tracking and analytics service](/services/lead-tracking/) is designed around that source-to-outcome chain. The calculation becomes more trustworthy only after the underlying stages are consistent.
+In the [Chicago case study](/case-studies/chicago-restoration-lead-growth/#impact), the owner traced three jobs to one Local Services Ads lead and three more to the website. The owner’s record tells us where those six jobs came from. It doesn’t tell us the margin on the work.
 
-## Use One Lead-to-Job Funnel
+Here’s how you could record a single lead in your own workbook. The amounts below are **illustrative** and use the calculator example above.
 
-Restoration marketing and operations should share the same stages. A practical funnel is:
+| Inquiry | Job | Revenue | Direct costs |
+| --- | --- | ---: | ---: |
+| 1 | 101 | $8,000 | $4,500 |
+| 1 | 102 | $5,000 | $3,000 |
+| 1 | 103 | $2,000 | $1,500 |
+| **One inquiry** | **Three jobs** | **$15,000** | **$9,000** |
 
-1. **Inquiry:** A call, form, chat, referral, or other new contact enters the system.
-2. **Qualified lead:** The request fits the documented service, territory, property type, timing, and customer criteria.
-3. **Booked next step:** The team schedules a dispatch, inspection, estimate, consultation, or other meaningful commitment.
-4. **Authorized job:** The opportunity becomes work under a definition approved by the business.
-5. **Completed job:** The operational work reaches the company’s chosen completion point.
-6. **Revenue and gross profit recorded:** Financial data is available at the level the company uses for marketing decisions.
+If the last job is open, leave the return pending. When it closes, check the totals against the job ledger. Have a second person repeat the calculation and get written permission before sharing a client’s figures.
 
-Do not collapse these stages into one “conversion” column. A phone click is not necessarily a conversation. A conversation is not necessarily qualified. A booked inspection is not the same as an authorized job, and revenue is not gross profit.
+## Which budget decision are you making?
 
-Google Analytics calls an especially important business action a key event and lets teams review those events in reporting and advertising paths. That can help validate website activity, but the event still needs a business definition outside the platform. See Google’s current [GA4 key-event reporting guidance](https://support.google.com/analytics/answer/12571843?hl=en).
+Choose one decision. A branch manager might ask whether to buy more water damage leads in a neighboring county. The owner might want to compare those jobs with work that came through local search.
 
-## Choose the Return You Are Actually Measuring
+- Pick the service, territory and dates the leads arrived.
+- Give each job one original source and record any later help from another channel.
+- Decide which costs to include and when to check open jobs again.
 
-“ROI” is often used for several different ratios. Label the ratio precisely.
+If the office cannot trace a call to the work, start with [lead tracking](/services/lead-tracking/). Keep unverified jobs in a separate group.
 
-### Revenue return
+## Trace one inquiry through the job
 
-Revenue return compares attributable revenue with marketing cost. It is easy to understand but ignores the cost of delivering the work. It can make a channel serving lower-margin jobs look stronger than it is.
+A caller can schedule an inspection and still choose another company. Give the office and the marketing team the same way to tell those stages apart.
 
-### Gross-profit return
+| Step | What the office records |
+| --- | --- |
+| New inquiry | First contact about this loss, the source and a reference number |
+| Qualified lead | A job you handle in a place and time you can serve |
+| Booked next step | A dispatch, inspection or estimate on the calendar |
+| Authorized work | A signed scope or the specific approval your team requires |
+| Completed work | Actual revenue and direct costs for each job tied to the inquiry |
 
-Gross-profit return compares attributable gross profit with marketing cost. For many restoration operators, this is more useful because service mix, subcontracting, equipment, labor, and material costs can vary substantially.
+[GA4 key events](https://support.google.com/analytics/answer/12571843?hl=en) can record an online step such as a form submission. Match that record to the office’s job number before assigning any revenue.
 
-Use this formula when the inputs are available:
+## ROI, ad spend and revenue compared
 
-> **Marketing ROI = (attributable gross profit − marketing cost) ÷ marketing cost × 100**
+The same jobs can produce very different figures depending on what you count. Using the example above, assume $1,500 of the $2,400 in marketing cost went to ads. The other $900 covered management and tracking.
 
-The formula is less important than the definitions. Document what counts as attributable, which job-cost fields feed gross profit, and when a job becomes stable enough to include.
+| Measure | Calculation | What it tells you |
+| --- | --- | --- |
+| Revenue per marketing dollar | $15,000 ÷ $2,400 = 6.25× | Sales for each dollar spent on marketing, before job costs |
+| Return on ad spend (ROAS) | $15,000 ÷ $1,500 = 10× | Sales per ad dollar, if all the sales came from those ads |
+| Gross-profit marketing ROI | ($6,000 − $2,400) ÷ $2,400 = 150% | Return after direct job costs and all marketing costs, before overhead and taxes |
 
-### Return on ad spend
+A campaign can have high ROAS and still lose money. If direct costs had been $13,500, the same revenue would leave $1,500 in gross profit. After $2,400 in marketing, the shortfall would be $900 and the return would be **−37.5%**.
 
-Return on ad spend, or ROAS, normally compares conversion value or revenue with advertising spend. It does not automatically include agency fees, landing-page work, call tracking, creative, software, or internal labor. Use it as an advertising ratio, not as a substitute for full marketing ROI.
-
-Google Ads supports conversion values so advertisers can distinguish the business value of different conversion actions and report value relative to cost. Google also notes that transaction-specific values require more setup but better represent outcomes that vary in value. Review Google’s [conversion-value overview](https://support.google.com/google-ads/answer/13064207?hl=en) before using platform-reported value as a business return.
-
-## Define Marketing Cost at the Same Scope
+## Which marketing costs belong in the calculation?
 
 Pick either a direct channel-cost view or a fully loaded view and keep it consistent.
 
@@ -95,7 +108,7 @@ A fully loaded view may also include shared software, broader agency retainers, 
 
 For [restoration PPC](/services/ppc/), separate spend by service and territory when those segments drive different economics. For [restoration SEO](/services/seo/), use a longer, consistent observation window because content and indexing do not operate on the same timetable as paid clicks.
 
-## Preserve the Original Source
+## Keep the original lead source
 
 The source field should be created when the inquiry arrives and protected from casual overwriting. Keep useful identifiers such as channel, campaign, landing page, call-tracking number, referral partner, and first known source.
 
@@ -112,9 +125,9 @@ Then record later outcomes without replacing the original source. A simple recor
 | Revenue and gross profit | Supports the selected return calculation |
 | Loss reason | Explains why an opportunity did not progress |
 
-Low-volume teams can begin with a controlled spreadsheet. Google’s offline-conversion documentation notes that a CRM is not strictly required; another system that captures lead information can be adapted. As volume and handoffs increase, a CRM or job-management integration usually reduces reconciliation work.
+A small team can start with a private spreadsheet. If records go missing between shifts or branches, [test a restoration CRM](/resources/crm-for-restoration-companies/) with one inquiry and all the jobs it produced.
 
-## Connect Offline Outcomes Carefully
+## Match online leads with offline outcomes
 
 Restoration sales often finish by phone, on site, or inside a job-management system. That makes offline outcome capture more important than another website click report.
 
@@ -122,7 +135,7 @@ Google Ads supports importing offline outcomes that began with an ad click or ca
 
 Only send data the company is permitted to use. Give people clear information about data collection, obtain consent where required, limit access, and define retention. A measurement benefit does not excuse weak privacy or security practices.
 
-## Avoid the Most Common ROI Errors
+## Common mistakes in ROI reports
 
 ### Counting every inquiry as equal
 
@@ -134,7 +147,7 @@ Match marketing cost with the opportunity cohort it created. A job completed thi
 
 ### Double-counting one job
 
-A prospect may see an ad, return through organic search, call a tracked number, and later submit a form. Decide how first-touch, last-touch, assisted, and referral credit will be reported. Attribution assigns credit; it does not prove that one touchpoint caused the entire outcome.
+A customer might see an ad, return through unpaid search and submit a form after calling. Choose one primary source and keep the others as supporting contacts. That decision assigns credit. It cannot prove how much business the ad caused.
 
 ### Treating a phone click as a qualified call
 
@@ -146,58 +159,42 @@ Emergency water demand, planned commercial work, mold services, and fire losses 
 
 ### Ignoring intake performance
 
-A campaign may reach the right demand while calls go unanswered or follow-up breaks down. Review response time, answer rate, qualification consistency, and loss reasons before changing the channel. A stronger [restoration website](/services/web-design/) or more spend cannot repair an undefined handoff by itself.
+If calls go unanswered, look at staffing and routing first. Check response time, qualification and the reasons jobs were lost before changing the [website](/services/web-design/) or buying more traffic.
 
-## Build a Weekly Operating Scorecard
+## What to review every week
 
-A weekly scorecard should help marketing and operations find data-quality or handoff problems quickly. Include:
+Bring three numbers to the weekly meeting for each channel, service and territory.
 
-- Marketing cost by channel, service, and territory
-- Inquiries and qualified leads
-- Booked inspections, dispatches, estimates, or consultations
-- Authorized jobs
-- Cost per qualified lead and cost per booked next step
-- Response-time and missed-call patterns
-- Disqualification and loss reasons
-- Records missing source or outcome data
+- **Cost per qualified inquiry.** Divide channel cost by the number of unique inquiries the team could serve.
+- **Cost per appointment.** Divide that same cost by the number of inspections or dispatches booked.
+- **Cost per signed job.** Divide by the number of jobs authorized from those inquiries.
 
-Do not force revenue ROI into the weekly meeting if job economics are not ready. Flag the open cohort and reconcile it later.
+If the count is zero, show the spend and the zero count separately. Check missed calls, reasons for lost work and records without a source. Add the financial return when final costs are available.
 
-A monthly or quarterly review can add attributable revenue, attributable gross profit, revenue return, gross-profit return, and payback timing. Keep a note beside each result showing the cost definition and attribution rule.
+## When to change the budget
 
-## Use ROI to Make Bounded Decisions
+| What you see | What to do next |
+| --- | --- |
+| Good leads, few bookings | Check missed calls, crew availability and estimate follow-up. |
+| Repeat calls or unsupported jobs | Review the searches and vendor terms behind them. |
+| Many jobs without a source | Fix source capture before moving the budget. |
+| Profit after marketing across several periods | Check spare capacity and the cost of the next job before increasing spend. |
 
-ROI reporting should lead to a specific operating decision, not a decorative percentage.
+A customer can read your [reviews](/services/reputation-management/) or see a [reminder ad](/services/retargeting/) before calling. Keep those contacts on the record without assigning each one the full job value.
 
-- Protect channels that repeatedly create qualified, serviceable, profitable work.
-- Investigate channels with strong demand but weak booking or intake outcomes.
-- Reduce or restructure sources that produce duplicates, unsupported services, or out-of-area inquiries.
-- Improve source capture before changing budgets when too many records are unattributed.
-- Separate a channel problem from a landing-page, call-handling, or capacity problem.
-- Hold a measurement definition steady long enough to compare like with like.
+## Check the figures before reporting
 
-Supporting channels still need their own role. [Reputation management](/services/reputation-management/) can reduce uncertainty, while [retargeting](/services/retargeting/) can help longer-consideration prospects return. Do not demand last-click credit from every assist, but do not assign vague influence without evidence either.
+Give a second reviewer the source invoices, job totals and written rules for assigning costs. Ask them to confirm four things.
 
-## A Practical Restoration Marketing ROI Checklist
+1. The marketing bill covers the same channel, area, service and lead dates.
+2. Each authorized job appears once under the right inquiry.
+3. Credits, lost work, missing sources and open claims are accounted for.
+4. The reviewer can reproduce the calculation without seeing your answer.
 
-Before trusting a return figure, confirm that:
+Keep private records in approved systems. Share only the totals you’re authorized to disclose. If the two calculations disagree on what counts as a lead, revisit the [lead qualification guide](/resources/10-powerful-restoration-marketing-strategies-to-boost-your-business/).
 
-- The business question and decision are written down.
-- The channel, services, territory, and dates are fixed.
-- Lead stages have one shared definition.
-- The original source survives later status changes.
-- Marketing cost uses a consistent direct or fully loaded method.
-- Revenue or gross profit belongs to the same opportunity cohort.
-- Duplicate and unqualified records are handled consistently.
-- Missing data is visible rather than silently treated as zero.
-- Attribution rules are documented.
-- Platform events have been reconciled with business outcomes.
-- Privacy, consent, access, and retention requirements are addressed.
+## What to do if the numbers are incomplete
 
-The broader [restoration lead generation guide](/resources/10-powerful-restoration-marketing-strategies-to-boost-your-business/) explains how services, territories, channels, intake, and booked-job tracking fit together. ROI is the financial layer built on top of that operating system.
+If the office can verify booked visits but still has open job costs, report the cost per booking and list the jobs still pending. Return to the same group after closeout. This keeps a delayed payment from looking like a lost job.
 
-## The Bottom Line
-
-Restoration marketing ROI is trustworthy only when the cost and return share the same scope and the lead-to-job data survives the handoff from marketing to operations. Start with qualified leads and booked work, add authorized jobs, then use attributable revenue or gross profit when the financial record is ready.
-
-Want to see which calls are paying for your ads? [Request a free strategy call with Matt](/schedule/) to walk through how to match your campaigns to the jobs your crew books.
+[Request a free strategy call with Matt](/schedule/) to work through the lead records you already have.

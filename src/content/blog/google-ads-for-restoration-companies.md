@@ -3,10 +3,15 @@ title: "How to Plan Google Ads for a Restoration Company"
 description: "Build a Google Ads plan for your restoration company. Choose service areas and keywords, match ads to landing pages, and compare booked jobs."
 author: Matt Pugh
 date: 2026-09-23T14:00:00.000Z
+updated: 2026-12-15T20:00:00.000Z
 image: src/assets/images/blog/google-ads-restoration-companies-v2.webp
 imageAlt: Unbranded restoration service van in a residential service territory with a map and location marker
 tags:
   - post
+  - PPC
+  - Google Ads
+  - Search
+  - budget
   - featured
 faqs:
   - question: "Do Google Ads work for restoration companies?"
@@ -19,214 +24,130 @@ faqs:
     answer: "Start with real service and territory boundaries, review search terms and lead outcomes, add evidence-based exclusions, align ads with relevant landing pages, and limit campaign schedules to times when the company can respond appropriately."
 ---
 
-**Google Ads can help a restoration company reach people who are actively searching for a service, but the platform does not decide which calls fit the business.** A practical campaign connects each service and territory to a relevant ad, landing page, call path, and qualification process. The useful outcome is not the largest number of clicks or calls. It is more qualified restoration opportunities that the company can serve and track through booked work.
+**Build the first campaign around a job your crew has room to take.** Pick a service, a set of towns and the hours someone can answer. Check the phone number and page on a mobile device before approving spend.
 
-This guide is for restoration owners and operators planning Search campaigns. It does not promise a cost per lead, lead volume, or ranking. Those outcomes vary by market, competition, service mix, account history, landing experience, intake, and operating capacity.
+Suppose a customer searches for help drying a basement after a pipe repair. Blocking every search that mentions pipes could lose a good customer. Check [how Google applies negative keywords](https://support.google.com/google-ads/answer/2453972?hl=en), then compare actual terms with the work your team accepted.
 
-## Start With the Work the Company Wants
+See a [water damage PPC example](/water-damage-restoration/ppc/#example) or [compare cost per booked job](/services/ppc/#job-cost).
 
-Do not open Google Ads and begin with a keyword list. First define the work the campaign should produce.
+## Choose the work your crew can take
 
-For each priority service, document:
+Ask dispatch to finish this sentence before anyone buys a click. **“We can send a crew for ___ in ___ between ___ and ___.”** Write down any exceptions for larger losses, commercial buildings or after-hours calls.
 
-- the loss types the company accepts;
-- residential, commercial, or both;
-- the core and conditional service areas;
-- hours when a trained person answers;
-- jobs the team is equipped and authorized to perform;
-- conditions that make a lead unqualified; and
-- the next step the call team can actually offer.
+Give the person answering the phone four checks.
 
-A water-mitigation campaign may need a different territory, schedule, message, and landing page from a commercial fire campaign. Mold work may require a different qualification process from emergency extraction. Reconstruction may have a longer decision cycle than an urgent loss.
+- **Service.** Can we handle the loss the customer describes?
+- **Location.** Can we get a crew there during the requested hours?
+- **Property.** Do we handle this type of building, and who can authorize access?
+- **Next step.** Can we offer a dispatch, inspection or estimate?
 
-Define a qualified opportunity in writing. A workable definition might require the right service, an address inside the service area, an appropriate property type, a decision-maker or authorized contact, and a realistic next action. The exact definition belongs to the operator, not the ad platform.
+If a crew has no capacity tonight, mark a good water lead as lost to capacity. Keep it separate from a job application, equipment inquiry or a call about work you never take. Only one of those problems improves when you change the searches you buy.
 
-This operating definition gives the marketing team a standard for evaluating search terms, calls, forms, and booked jobs. Without it, vendor solicitations, employment searches, DIY questions, out-of-area calls, and services the company does not provide can make lead volume look healthier than it is.
+## Group ads by service
 
-## Build Campaign Structure Around Services and Decisions
+Split campaigns when the services need different budgets, hours or territories. Use separate ad groups when the same team covers both types of work but the customer needs a different message.
 
-Restoration campaigns become hard to manage when unrelated services, locations, and conversion paths are blended together. Separate them when the business decision should be different.
+| Customer request | Ad and page | What to count |
+| --- | --- | --- |
+| Water in a basement | Staffed response hours and a direct call | Accepted drying jobs |
+| Smoke damage in a store | Commercial cleanup experience and access planning | Site visits with an authorized contact |
+| Mold removal estimate | Scope of remediation and how you handle testing requests | Estimates that became signed work |
+| Packout or reconstruction | Explain what happens after mitigation | Separate scopes the owner approved |
 
-A practical structure may include distinct campaigns or tightly organized ad groups for:
+When you compare [PPC management proposals](/services/ppc/), ask which services share a budget and how you’ll spot one campaign using money another crew could put to work.
 
-- water damage and emergency mitigation;
-- fire and smoke damage;
-- mold remediation;
-- contents or packout services;
-- commercial restoration; and
-- reconstruction, when it has a distinct offer and sales process.
+## Set a realistic response area
 
-The structure does not need to mirror every page on the website. It should create enough separation to control geography, schedule, budget, search intent, ads, landing pages, and reporting.
+Google’s [location options](https://support.google.com/google-ads/answer/1722038?hl=en) can include people who show interest in a town even if they live elsewhere. A landlord in another state could own the flooded building down the road. Check the property address before you label a call out of area.
 
-For example, an emergency water campaign can prioritize urgent search language, a direct call path, and a page about water-damage response. A commercial restoration campaign may need facility-focused copy, a different form, and proof that helps a property manager evaluate the company. Sending both audiences to a generic homepage makes the campaign harder to understand and the next step less clear.
+Mark the towns you **always serve**, those you **serve under certain conditions**, and those you **exclude**. Travel time across a bridge or a franchise boundary can make two ZIP codes the same distance away very different for dispatch.
 
-Use [PPC and LSA campaign management](/services/ppc/) as the commercial service path. This resource is the educational planning layer: it explains what an owner should require from the campaign before increasing spend.
+For each branch, compare ad spend with the job addresses crews accepted. Split budgets or call routes if one branch keeps paying for calls that belong to another.
 
-## Treat Territory as an Operating Constraint
+## Review the searches you paid for
 
-Location targeting should reflect where the company can perform the advertised service, not the largest map the budget can cover.
+A keyword is a term you target. A search term is what the person typed. Google’s [search terms report](https://support.google.com/google-ads/answer/2472708?hl=en) shows the terms that meet its reporting thresholds. Match them to calls before changing exclusions.
 
-Google explains that [advanced location options](https://support.google.com/google-ads/answer/1722038?hl=en) can include people based on physical presence, regular presence, or interest in a location. The default option can be broader than a restoration operator expects. Review the setting deliberately, then compare lead addresses with the intended service area.
+| Search example | What to check |
+| --- | --- |
+| “Water restoration jobs near me” | Was the caller looking for work? A hiring page might be the right destination outside the ad campaign. |
+| “Flood cleanup equipment rental” | Does the crew rent equipment or only provide cleanup? |
+| “Basement drying after burst pipe repair” | Has someone already fixed the leak? The next call could be a drying job. |
+| “Fire restoration contractor for hotel” | Check commercial capacity before writing a hotel-specific ad. |
 
-Build a territory plan with three categories:
+Review searches for training, supplies, vehicle repairs and do-it-yourself advice in the same way. Check the proposed exclusion against terms that led to real jobs. Save the date, reason and a few examples so the next reviewer can tell what changed.
 
-1. **Core:** areas the company serves consistently with the expected response and job economics.
-2. **Conditional:** areas accepted only for certain services, job sizes, hours, or crew conditions.
-3. **Excluded:** areas the company does not serve or cannot support reliably.
+## Match the page to the ad
 
-Do not assume radius targeting solves operational geography. ZIP codes, city boundaries, franchise territories, travel time, bridges, traffic, crew locations, and after-hours coverage may not align neatly. Review actual lead locations and rejection reasons with operations.
+Open the ad’s destination on a phone. A homeowner who searched for water extraction should see the service, response area and phone number before having to read about your other work.
 
-For multi-location companies, decide whether each branch needs separate budgets, call routing, landing pages, and reporting. A combined campaign can hide one market consuming spend while another produces the qualified work.
+For a property manager, show a similar building you’ve served, the information you’ll need about access and what happens after the request. Check any credential or response claim against current branch records.
 
-## Use Search Terms to Control Intent
+Test the phone number and send a clearly labeled test request with your team. Check that the right person receives it and that the confirmation explains the next step. Treat this as part of [designing the restoration website](/services/web-design/).
 
-Keywords are targeting inputs. Search terms are what people actually searched before the ad showed.
-
-Google's [search terms report](https://support.google.com/google-ads/answer/2472708?hl=en) shows the queries that triggered ads when enough activity is available. Review those terms alongside call and form outcomes. A query can sound relevant but still produce the wrong service, location, audience, or buying stage.
-
-Common restoration exclusions may emerge around:
-
-- jobs and careers;
-- certification or training;
-- equipment, chemicals, or supplies;
-- DIY instructions;
-- definitions, school assignments, or unrelated research;
-- vehicle or product restoration;
-- public assistance or insurance questions outside the company's role;
-- services the company does not provide; and
-- locations outside the real territory.
-
-Do not copy a generic negative-keyword list and assume it is safe. A phrase that is irrelevant to one restoration company may describe profitable work for another. Add exclusions from observed search terms and documented business rules, and review their match behavior before applying them broadly.
-
-Also look for useful terms that deserve their own ad group, message, or landing page. Search-term review is not only a waste-control exercise. It can reveal how prospects describe a service and where the website does not yet provide a clear path.
-
-## Match the Ad to a Useful Landing Page
-
-The ad, keyword theme, and landing page should make the same promise.
-
-A restoration landing page should quickly answer:
-
-- What service is offered?
-- What property or loss types fit?
-- What area does the company serve?
-- What should the visitor do next?
-- What happens after the call or form?
-- Which claims, credentials, or response details can the company substantiate?
-
-Avoid routing every click to the homepage. A person searching for commercial fire restoration should not have to interpret a general agency-style page. A water-damage search should not land on a broad PPC page or an unrelated educational article.
-
-The page also needs to work during a stressful mobile visit. Verify tap-to-call, form submission, confirmation messages, phone routing, and page speed. Keep the form short enough for the situation while collecting the fields the intake team truly needs, such as service, ZIP code, property type, and urgency.
-
-For the website itself, [conversion-focused restoration web design](/services/web-design/) should support the campaign's decision path rather than decorate it.
-
-## Align Ads With the Call Team
+## Schedule ads around call coverage
 
 An ad can create demand at a time when the company is unprepared to answer it. Campaign schedule, call assets, staffing, and follow-up rules should be planned together.
 
 Google's [call reporting documentation](https://support.google.com/google-ads/answer/2454052?hl=en) explains how Google forwarding numbers can measure calls from supported ads and assets. Call duration can be used as a conversion condition, but duration alone does not prove that a call was qualified or booked.
 
-Before launch, decide:
+Run a shift change test. Have the daytime dispatcher walk through one missed evening call with the person covering that shift.
 
-- who answers during business hours and after hours;
-- how quickly missed calls receive a response;
-- what questions establish service, territory, property, and urgency;
-- where vendor, job-seeker, duplicate, and spam calls are recorded;
-- how the caller moves to an inspection, estimate, or dispatch step; and
-- who reviews calls for coaching and campaign decisions.
+- Who returns the call and how soon?
+- Can they see the service, town, property type and urgency?
+- Who can accept a dispatch and who owns the follow-up?
+- Where will the next shift see the outcome?
 
-If the business cannot respond during certain hours, decide whether ads, call assets, or forms should operate differently then. Do not advertise a response standard the team cannot maintain.
+If nobody can offer an emergency visit overnight, change the hours or the promise in the ad. Keep a record of any gaps when you review performance.
 
 Call recordings and caller data can raise privacy, consent, storage, and access questions. Configure them according to applicable law and company policy. Marketing convenience does not replace legal review.
 
-## Measure Beyond the First Conversion
+## Find which calls became work
 
-Google Ads conversion measurement can record calls, forms, and other actions, but the account still needs a business definition of value. Google's [conversion measurement guidance](https://support.google.com/google-ads/answer/1722022?hl=en) distinguishes conversion actions and explains how phone calls can be tracked. Configure primary and secondary actions so bidding is not trained on a mixture of valuable outcomes and low-value activity.
+Check [Google Ads conversion actions](https://support.google.com/google-ads/answer/1722022?hl=en) against the business outcome you want. A form and a connected call can both describe one loss. If the campaign counts both as separate successes, the report can show more conversions than you have potential jobs.
 
-For each lead, preserve enough context to connect the ad interaction with the operational result:
+| Record | What to keep |
+| --- | --- |
+| Original inquiry | First source, campaign, page and call or form reference |
+| Qualification | Service, job location and whether the crew could take it |
+| Appointment | Inspection, dispatch or estimate date |
+| Outcome | Signed job number, revenue when confirmed, or reason lost |
 
-1. campaign and search intent;
-2. landing page;
-3. call or form source;
-4. requested service and lead location;
-5. valid or invalid marketing lead;
-6. qualified restoration opportunity;
-7. inspection, estimate, or dispatch step;
-8. booked or lost job; and
-9. attributable revenue when it can be documented responsibly.
+Use the same definitions for [tracking leads](/services/lead-tracking/) from Search, Local Services Ads, unpaid search and referrals. Leave unknown outcomes open. Count each inquiry once for the booking rate, then count every authorized job when calculating cost per job.
 
-A [restoration lead-tracking system](/services/lead-tracking/) should keep these stages consistent across paid search, LSAs, organic search, referrals, and other channels. Otherwise, two platforms may both claim credit for the same opportunity while the operator still cannot see which work was actually booked.
+## Use job costs to guide bids and budgets
 
-Use cost per click and cost per initial conversion as diagnostic metrics. Use cost per qualified opportunity, cost per booked job, booking rate, and attributable revenue for business decisions when the data is complete enough. Report missing sales outcomes as missing, not as zero.
+Suppose you can spend $400 to win a drying job and have room for six more jobs. That gives you a $2,400 total allowance. If fees and tracking use $600, you have $1,800 left for media. This example sets a limit. It cannot predict how many customers will call.
 
-## Choose Bidding and Budget From Reliable Signals
+Before increasing spend, inspect the conversion actions used for bidding. Check whether short calls, duplicate forms or vendor inquiries are counted. Then ask the office to check that the next batch of qualified leads reached someone who could book work.
 
-There is no responsible universal daily budget for restoration companies. The starting point depends on the market, priority services, territory, expected demand, operating capacity, competition, tracking quality, and acceptable acquisition economics.
+## When to use Search or Local Services Ads
 
-Before choosing an automated bidding strategy, inspect which conversion actions are included in the campaign goal. If the system treats every short call, duplicate form, and vendor inquiry as a primary success, it can optimize toward more of the wrong behavior.
+Choose Search when you need to control keywords, ad copy and the destination page. Consider [Local Services Ads](/resources/local-services-ads-for-restoration-companies/) when your category and area qualify, you can complete verification and someone can respond to leads.
 
-Use an initial learning period to validate:
+Keep separate cost records. For Search, compare click costs with jobs won. For Local Services, check the final charge on each lead after credits. A single paid Google total hides those differences.
 
-- search terms;
-- lead locations;
-- conversion-action accuracy;
-- phone and form routing;
-- qualification rates;
-- landing-page behavior; and
-- whether the sales stages are being recorded consistently.
+## A 30-day Google Ads launch plan
 
-Do not increase budget because impressions or raw conversions rose. Increase only when the company can show that the campaign is reaching the right services and territory, intake is functioning, and downstream outcomes justify the change.
+| Week | Work to finish | Evidence to review |
+| --- | --- | --- |
+| 1 | Agree on the jobs, towns and hours you can cover. | A dispatch map and one written definition of a good lead |
+| 2 | Match each ad to a page and a phone route. | A successful test call and form receipt for each branch |
+| 3 | Compare searches and calls daily. | A short list of mismatches with dates and reasons |
+| 4 | Trace calls to inspections and jobs. | What to keep, pause or test next, with a cost for each decision |
 
-## Search Ads and Local Services Ads Have Different Jobs
+## What to check each week
 
-Google Search campaigns and Local Services Ads are not interchangeable.
+Read the numbers for one service and town at a time.
 
-Search campaigns provide controls around keywords, search terms, locations, ads, assets, landing pages, bidding, and budgets. Local Services Ads use an eligible provider profile, category and service-area settings, verification, responsiveness, and a lead-based model.
+1. **Spend and clicks.** Which searches used the most money? Flag any queries that repeatedly bring in the wrong calls.
+2. **Calls and forms.** Compare reported conversions with connected calls and unique requests. Count missed calls, duplicates and out-of-area jobs.
+3. **Booked work.** Compare spend per qualified inquiry with spend per signed job. Record any losses, confirmed revenue and jobs still open.
 
-Our guide to [Local Services Ads for restoration companies](/resources/local-services-ads-for-restoration-companies/) explains that channel in detail. A restoration company may use both, but it should define the role of each and keep their reporting separate. Combining every paid-Google lead into one total hides differences in eligibility, control, lead quality, and cost.
+Keep dated notes on storms, staff shortages, budget changes, website edits and tracking interruptions. They help explain a sudden change in the totals.
 
-## A 30-Day Google Ads Launch Plan
+## Before increasing the daily budget
 
-### Week 1: establish operating truth
+Take the most expensive search that produced a call this week. Was the job in range? Did anyone answer? Did it become work? If you cannot tell, start with [call and lead tracking](/services/lead-tracking/).
 
-Define priority services, service areas, exclusions, call coverage, qualified-lead criteria, and sales stages. Audit current tracking, phone numbers, forms, and landing pages before changing campaign settings.
-
-### Week 2: build the controlled path
-
-Organize campaigns by meaningful service and territory decisions. Write ads that accurately match the offer. Assign the most relevant landing page and verify the mobile call and form experience.
-
-### Week 3: launch with daily quality review
-
-Review search terms, locations, calls, forms, and technical tracking. Correct obvious mismatches quickly, but avoid judging the whole strategy from a handful of clicks. Document every change and the reason for it.
-
-### Week 4: reconcile with the pipeline
-
-Match platform conversions with valid leads, qualified opportunities, inspections or estimates, and booked jobs. Identify gaps in intake, pages, targeting, or measurement. Decide what to keep, fix, pause, or test next.
-
-## The Weekly Scorecard
-
-Review campaigns by service and market with the same core fields:
-
-- spend and clicks;
-- reported conversions;
-- connected calls and completed forms;
-- valid marketing leads;
-- qualified restoration opportunities;
-- inspections, estimates, or dispatches;
-- booked jobs;
-- documented revenue where available;
-- cost per qualified opportunity;
-- cost per booked job;
-- lead rejection reasons;
-- out-of-area volume;
-- missed-call rate; and
-- search terms requiring action.
-
-Add notes for staffing interruptions, storms, budget changes, landing-page changes, and tracking failures. These events can affect results and should not disappear inside a blended monthly total.
-
-## The Bottom Line
-
-Google Ads for restoration companies works as an operating system, not a keyword purchase. The campaign must reflect the services the company wants, the territory crews can cover, the pages prospects need, the calls the team can answer, and the outcomes the owner can verify.
-
-Start with qualified demand and booked-job measurement. Then use campaign structure, location controls, search-term review, landing pages, call handling, and bidding to support that definition. If those pieces are disconnected, more spend creates more uncertainty. If they are connected, the owner has a practical basis for deciding what to scale, repair, or stop.
-
-For help building that system, review [PPC and LSA services for restoration companies](/services/ppc/) and [lead tracking for restoration marketing](/services/lead-tracking/) together.
+If the job was a good fit, check what you could afford to pay for another one using the [cost per booked job calculator](/services/ppc/#job-cost).

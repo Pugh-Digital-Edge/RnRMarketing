@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "src/layouts/BaseLayout.astro";
-import Articles from "@components/Articles.astro";
 
 // Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
 
@@ -11,7 +10,7 @@ import CTA from "@components/CTA.astro";
 import Newsletter from "@components/Newsletter.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
 import ServiceSchema from "@components/ServiceSchema.astro";
-import MarketingFramework from "@components/MarketingFramework.astro";
+import ServiceExamples from "@components/ServiceExamples.astro";
 import ServiceDepth from "@components/ServiceDepth.astro";
 import ServiceHero from "@components/ServiceHero.astro";
 import AuditInvitation from "@components/AuditInvitation.astro";
@@ -21,7 +20,7 @@ import { serviceIntros } from "@data/serviceIntros";
 const intro = serviceIntros["web-design"];
 ---
 
-<BaseLayout title={intro.title} description={intro.description}>
+<BaseLayout dateModified="2026-12-15" title={intro.title} description={intro.description}>
 <ServiceSchema
   name="Web Design for Restoration Companies"
   description={intro.description}
@@ -32,14 +31,8 @@ const intro = serviceIntros["web-design"];
 
     <ServiceDepth service="web-design" />
     <AuditInvitation />
-    <MarketingFramework
-      serviceName="Restoration Web Design"
-      industryName="restoration"
-      path="/services/web-design/"
-      includeFaq={false}
-    />
+  <ServiceExamples service="web-design" />
     <CaseStudyTeaser compact />
     <CTA />
-    <Articles />
     <Newsletter />
 </BaseLayout>

@@ -3,15 +3,20 @@ title: "How to Choose a Website Builder for a Restoration Company"
 description: "Compare restoration website builders with practical checks for domain access, content exports, mobile calls and forms, and URL migration handoffs."
 author: Matt Pugh
 date: 2026-12-07T19:32:50.417Z
+updated: 2026-12-15T20:00:00.000Z
 image: src/assets/images/blog/restoration-company-website-builder.png
 imageAlt: A wall-mounted monitor and a phone show desktop and mobile layouts of the same website
 tags:
   - post
+  - website
+  - mobile
+  - vendors
+  - web design
 ---
 
-A restoration company choosing a website builder should test four things before signing: who controls the domain, what can be exported, whether customers can call and submit a form on a phone, and who will move existing URLs safely. Ask each provider to demonstrate those capabilities on a working site and put the handoff responsibilities in writing.
+**Ask the provider to make one change while you watch.** Have them update after-hours coverage, show the result on a phone, open the dialer and demonstrate where a test request goes.
 
-The checklist below works whether you plan to build the site yourself or hire a contractor. Save the answers alongside the proposal so the person responsible for the next website has a usable record.
+Then ask for written answers on domain access, content exports and redirects from your existing pages. Use the [mobile speed checklist](/resources/high-performance-restoration-websites-boost-your-google-page-speed/) on a working example. If a provider can show a design but cannot demonstrate the handoff, keep that question open before you sign.
 
 ## 1. Confirm what your company controls
 
@@ -59,13 +64,11 @@ If measurement is part of the proposal, ask the provider to show what each event
 
 Ask each provider for a real page that uses the proposed platform and has comparable features, such as a contact form, service imagery and a mobile call button. Use the phone yourself. Check whether text is readable, controls respond and the page stays steady as it loads.
 
-For a shared vocabulary, [Core Web Vitals cover loading with LCP, responsiveness with INP and visual stability with CLS](https://web.dev/articles/vitals). Ask the provider to explain the results and any limitations, then show the page in use.
+Google’s [Core Web Vitals](https://web.dev/articles/vitals) cover how soon the largest content appears, how quickly a page responds and whether things move as it loads. Watch the call button while the photo appears. Can you tap it without hitting something else?
 
-When reviewing PageSpeed Insights, [Lighthouse results are simulated, while Chrome user-experience data covers the previous 28 days and may fall back to origin-level data when a URL lacks enough data](https://developers.google.com/speed/docs/insights/v5/about). Record whether the report describes the exact page or the broader origin. A new or low-traffic page may not have enough page-level field data.
+In [PageSpeed Insights](https://developers.google.com/speed/docs/insights/v5/about), check whether the field data covers that exact page or the site as a whole. Real visitor data covers the previous 28 days. Lighthouse runs a simulation. A new page may have no field data yet.
 
-For implementation ideas after you have chosen a platform, see our [guide to high-performance restoration websites](/resources/high-performance-restoration-websites-boost-your-google-page-speed/).
-
-**Acceptance test:** Both parties review the same representative page and document any issues the provider agrees to address before launch.
+Use the [speed checklist](/resources/high-performance-restoration-websites-boost-your-google-page-speed/) to compare the same page with each provider. **Before launch**, agree in writing on who will fix the issues you saw.
 
 ## 5. Plan the move before replacing the old site
 

@@ -1,16 +1,14 @@
 ---
 import BaseLayout from "src/layouts/BaseLayout.astro";
-import Articles from "@components/Articles.astro";
 
 // Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
 
 // Import images
 
 import CTA from "@components/CTA.astro";
-import FAQ from "@components/FAQ.astro";
 import Newsletter from "@components/Newsletter.astro";
 import ServiceSchema from "@components/ServiceSchema.astro";
-import MarketingFramework from "@components/MarketingFramework.astro";
+import ServiceExamples from "@components/ServiceExamples.astro";
 import ServiceDepth from "@components/ServiceDepth.astro";
 import ServiceHero from "@components/ServiceHero.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
@@ -19,7 +17,7 @@ import { serviceIntros } from "@data/serviceIntros";
 const intro = serviceIntros["reputation-management"];
 ---
 
-<BaseLayout title={intro.title} description={intro.description}>
+<BaseLayout dateModified="2026-12-15" title={intro.title} description={intro.description}>
 <ServiceSchema
   name="Reputation Management for Restoration Companies"
   description={intro.description}
@@ -29,15 +27,8 @@ const intro = serviceIntros["reputation-management"];
   <ServiceHero service="reputation-management" />
 
     <ServiceDepth service="reputation-management" />
-    <MarketingFramework
-      serviceName="Reputation Management"
-      industryName="restoration"
-      path="/services/reputation-management/"
-      includeFaq={false}
-    />
-    <FAQ />  
+  <ServiceExamples service="reputation-management" />
     <CaseStudyTeaser compact />
     <CTA />
-    <Articles />
     <Newsletter />
 </BaseLayout>

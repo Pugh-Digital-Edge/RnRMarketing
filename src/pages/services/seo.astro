@@ -1,18 +1,16 @@
 ---
 import BaseLayout from "src/layouts/BaseLayout.astro";
-import Articles from "@components/Articles.astro";
 import CTA from "@components/CTA.astro";
-import FAQ from "@components/FAQ.astro";
 import Newsletter from "@components/Newsletter.astro";
 import CaseStudyTeaser from "@components/CaseStudyTeaser.astro";
-import MarketingFramework from "@components/MarketingFramework.astro";
+import ServiceExamples from "@components/ServiceExamples.astro";
 import ServiceHero from "@components/ServiceHero.astro";
 import ServiceDepth from "@components/ServiceDepth.astro";
 import { serviceIntros } from "@data/serviceIntros";
 const intro = serviceIntros["seo"];
 ---
 
-<BaseLayout title={intro.title} description={intro.description}>
+<BaseLayout dateModified="2026-12-15" title={intro.title} description={intro.description}>
   <script type="application/ld+json" is:inline set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Service",
@@ -35,15 +33,8 @@ const intro = serviceIntros["seo"];
   <ServiceHero service="seo" />
 
   <ServiceDepth service="seo" />
-  <MarketingFramework
-    serviceName="Search Engine Optimization"
-    industryName="restoration"
-    path="/services/seo/"
-    includeFaq={false}
-  />
-  <FAQ />
+  <ServiceExamples service="seo" />
   <CaseStudyTeaser compact />
   <CTA />
-  <Articles />
   <Newsletter />
 </BaseLayout>

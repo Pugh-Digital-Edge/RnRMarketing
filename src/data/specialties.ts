@@ -3,16 +3,26 @@
 interface Specialty {
   summary: string;
   question: string;
-  context: string;
+  intakeQuestion: string;
+  imageAlt: string;
   focus: string[];
   descriptions: Record<string, string>;
+}
+
+// Google lists water damage services and roofers as U.S. categories. Specific
+// job types still need to be confirmed on each branch's profile.
+export function ppcServiceName(industry: string) {
+  return ['water-damage-restoration', 'roof-damage-restoration'].includes(industry)
+    ? 'PPC & Local Services Ads'
+    : 'PPC Management';
 }
 
 export const specialties: Record<string, Specialty> = {
   "water-damage-restoration": {
     summary: "Get more calls for water extraction and structural drying. R&R manages local search, Google Ads, and lead tracking for water damage restoration crews.",
     question: "Which water damage calls can your team take today?",
-    context: "A flooded basement inside your dispatch radius might be worth a callout right now. A plumbing repair two counties away is a different business. We use the jobs your crew accepts to focus your marketing.",
+    intakeQuestion: "What town is the property in, and do you need water removal, a plumbing repair or both?",
+    imageAlt: "Standing water across a kitchen and dining room floor",
     focus: [
       "Service areas your trucks can reach",
       "Water extraction, drying, and cleanup jobs you handle",
@@ -20,19 +30,20 @@ export const specialties: Record<string, Specialty> = {
     ],
     descriptions: {
       seo: "Help people searching for water removal find your crew on Google and Maps. Connect local water damage searches to calls for extraction and drying.",
-      ppc: "Get water damage restoration calls through Google Ads and Local Services Ads. See how to target your dispatch area and calculate cost per booked job.",
+      ppc: "Plan water damage PPC around your dispatch area. Calculate cost per booked job, set a lead budget and check which Google Ads searches to exclude.",
       "lead-tracking": "Connect water damage calls to search, ads, and local listings. See which inquiries led to dispatch, water extraction, and paid drying work.",
       "web-design": "Give owners with a flooded property a clear way to call. We design mobile water damage pages with local coverage, crew details, and tap-to-call access.",
       "reputation-management": "Turn feedback after water extraction and drying into local reviews. Show how your restoration crew communicated and cared for the property.",
       "social-media-marketing": "Show customers what happens after a water loss. Turn approved extraction photos, equipment setups, and drying milestones into useful local posts.",
       "social-media-advertising": "Reach local property owners on Facebook and Instagram with water damage project examples. Track the calls that lead to cleanup estimates.",
-      retargeting: "Bring property owners back to your water damage site while they compare repair and drying estimates. Track return visits and new inquiries."
+      retargeting: "Decide whether water damage retargeting fits a commercial response plan. Leave emergency traffic out and measure new vendor conversations."
     }
   },
   "fire-damage-restoration": {
     summary: "Reach customers looking for board-up, smoke cleanup, and fire restoration. R&R connects local searches and ads to calls your crew can take.",
     question: "Is the caller looking for a board-up or a rebuild?",
-    context: "An urgent board-up and a reconstruction estimate call for different conversations. We help visitors see the right service and reach the team that can take the next step.",
+    intakeQuestion: "Do you need someone to secure the property now, or are you arranging an estimate for cleanup or repairs?",
+    imageAlt: "A firefighter on a ladder beside a burning apartment building",
     focus: [
       "Emergency work your crew can respond to",
       "Smoke, soot, and contents services you provide",
@@ -40,19 +51,20 @@ export const specialties: Record<string, Specialty> = {
     ],
     descriptions: {
       seo: "Help local customers find your fire restoration company for board-up, soot removal, and smoke cleanup. Make each service easy to find in search.",
-      ppc: "Reach people searching for fire damage restoration with Google Ads and Local Services Ads. Separate immediate board-up calls from rebuild estimates.",
+      ppc: "Plan fire damage restoration PPC around staffed hours. Separate urgent board-up calls from smoke cleanup and rebuild estimates in Google Ads.",
       "lead-tracking": "Track fire damage inquiries from the first board-up request through smoke cleanup and reconstruction. See which campaigns bring in booked work.",
       "web-design": "Build a fire restoration website that guides owners from an urgent board-up call to smoke cleanup, contents questions, and repair estimates.",
       "reputation-management": "Ask for feedback after fire restoration work, respond with care, and show future clients how your team supports owners during a difficult recovery.",
       "social-media-marketing": "Explain fire restoration with approved project photos and crew insights. Show the steps from board-up and smoke cleanup to finished repairs.",
       "social-media-advertising": "Reach local audiences on Facebook and Instagram with fire restoration projects and practical answers. Track interest in smoke cleanup and repair work.",
-      retargeting: "Stay visible while owners compare fire restoration estimates. Bring interested visitors back to relevant smoke cleanup and reconstruction examples."
+      retargeting: "Decide when to skip fire restoration retargeting. Keep emergency visits private and measure inquiries from eligible commercial buyers."
     }
   },
   "mold-remediation": {
     summary: "Attract mold remediation inquiries with local SEO, paid search, and service pages that explain your process, qualifications, and estimate options.",
     question: "Does the customer need testing or remediation?",
-    context: "A caller asking for an inspection may need a different provider from one who already has a report and needs remediation. We make your scope clear before the customer calls.",
+    intakeQuestion: "Are you looking for an assessment, or do you already have a report and need a removal estimate?",
+    imageAlt: "A technician pointing to dark patches in the corner of a room",
     focus: [
       "The inspection or remediation work you offer",
       "How customers can share an existing report",
@@ -66,13 +78,14 @@ export const specialties: Record<string, Specialty> = {
       "reputation-management": "Build trust in your mold remediation company with timely review requests and careful responses that respect customers’ privacy.",
       "social-media-marketing": "Use approved mold remediation projects to answer common questions. Show how your crew plans the work and keeps property owners informed.",
       "social-media-advertising": "Promote your mold remediation services on Facebook and Instagram. Match the ad to an estimate page and track inquiries in your service area.",
-      retargeting: "Bring visitors comparing mold remediation companies back to relevant credentials, project details, and a clear way to request an estimate."
+      retargeting: "Check whether reminder ads fit a commercial mold remediation campaign. Protect private inquiries and measure new requests."
     }
   },
   "commercial-restoration": {
     summary: "Reach facility managers and property owners seeking a commercial restoration partner. Show relevant projects and turn local searches into site visits.",
     question: "Can you support a building like theirs?",
-    context: "A manager responsible for several locations wants to see where your crews work, how they communicate, and what happened on a similar project. Your marketing can answer those questions before the first site visit.",
+    intakeQuestion: "Which location needs service, and who can approve a visit to that building?",
+    imageAlt: "A glass walkway connecting two commercial buildings",
     focus: [
       "Property types and project sizes you handle",
       "Locations covered by your commercial team",
@@ -92,7 +105,8 @@ export const specialties: Record<string, Specialty> = {
   "biohazard-cleanup": {
     summary: "Help families and property managers find a discreet biohazard cleanup team. Build trust with clear service pages, local search, and direct contact options.",
     question: "How can a customer ask for help privately?",
-    context: "A family member may want a discreet call. A property manager may need to coordinate access to a building. We make it easy to reach a person who can discuss the next step in private.",
+    intakeQuestion: "Is this a good time to talk privately, or would you prefer a callback?",
+    imageAlt: "Two workers in protective coveralls marking off an indoor work area",
     focus: [
       "Cleanup services your team is qualified to provide",
       "A direct contact for sensitive questions",
@@ -106,13 +120,14 @@ export const specialties: Record<string, Specialty> = {
       "reputation-management": "Manage biohazard cleanup reviews with discretion. Acknowledge feedback, protect client privacy, and keep public business details accurate.",
       "social-media-marketing": "Explain the people, training, and process behind your biohazard cleanup work. Share practical updates that protect the privacy of each client.",
       "social-media-advertising": "Introduce your biohazard cleanup team to local property managers through professional social ads focused on capabilities, coverage, and contact details.",
-      retargeting: "Plan follow-up ads for commercial biohazard cleanup buyers. Focus on general vendor information and keep sensitive customer inquiries private."
+      retargeting: "Decide when to skip biohazard retargeting. Keep sensitive visits private and compare other ways to reach commercial buyers."
     }
   },
   "roof-damage-restoration": {
     summary: "Bring in roof leak, wind damage, and inspection requests from the areas your crews cover. Connect local search, ads, and follow-up to booked roof work.",
     question: "Is the priority a leak call or an inspection?",
-    context: "Some owners need temporary coverage. Others are comparing repair estimates. We match the message to the work you provide and direct each request to the right person.",
+    intakeQuestion: "Are you calling about a leak right now, a roof inspection or an estimate for repairs?",
+    imageAlt: "A roofer working on a metal roof seam",
     focus: [
       "Towns your crews can cover after a storm",
       "Tarping, inspection, and repair work you provide",
@@ -132,7 +147,8 @@ export const specialties: Record<string, Specialty> = {
   "sewage-cleanup": {
     summary: "Reach homeowners and managers looking for sewage cleanup after a backup. Focus local search and Google Ads on the cleanup work your crew handles.",
     question: "Does the caller need cleanup or a plumber?",
-    context: "A person searching for sewer help may need a blocked pipe cleared, a basement cleaned, or both. We explain where your service starts so more callers know they have reached the right team.",
+    intakeQuestion: "Do you need a line cleared, help cleaning up after a backup or both services?",
+    imageAlt: "",
     focus: [
       "The cleanup work you provide after a backup",
       "How customers can reach dispatch",
@@ -152,7 +168,8 @@ export const specialties: Record<string, Specialty> = {
   "storm-damage-cleanup": {
     summary: "Plan local SEO and Google Ads for storm cleanup around your crew capacity. Reach customers in the towns you serve and track calls through to dispatch.",
     question: "Where can you still send a crew?",
-    context: "After a storm, capacity can change faster than your service map. We use feedback from dispatch to adjust where ads run and what owners see when they reach your website.",
+    intakeQuestion: "Which town is the property in, and what work do you need a crew for first?",
+    imageAlt: "Lightning over a house beneath dark storm clouds",
     focus: [
       "ZIP codes with room on the schedule",
       "Storm cleanup and temporary repairs you handle",
@@ -166,7 +183,7 @@ export const specialties: Record<string, Specialty> = {
       "reputation-management": "Follow up with owners after storm cleanup. Request reviews, respond to service questions, and keep local business information accurate during busy weeks.",
       "social-media-marketing": "Share timely storm cleanup updates, service areas, and approved crew photos. Make it easy for neighbors to find the right contact after a storm.",
       "social-media-advertising": "Use local social ads to share storm cleanup availability where crews can respond. Connect each campaign to calls and estimates by service area.",
-      retargeting: "Follow up with storm damage customers who return to compare estimates. Show relevant repair projects and track requests for a site visit."
+      retargeting: "Plan follow-up ads for eligible buyers comparing storm repairs. Separate new estimate requests from calls about existing cleanup work."
     }
   }
 };

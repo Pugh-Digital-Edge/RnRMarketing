@@ -95,9 +95,9 @@ const guides: Record<string, ServiceGuide> = {
       ],
     },
     definitions: [
-      { term: "Cost per qualified lead", meaning: "Campaign cost divided by leads that match the agreed service, territory, and customer criteria—not every recorded contact." },
-      { term: "Search term", meaning: "The words a person actually typed before an ad appeared; these are reviewed separately from the keywords selected in the account." },
-      { term: "Booked-job rate", meaning: "The percentage of qualified leads that become scheduled or sold restoration work." },
+      { term: "Cost per qualified lead", meaning: "Campaign cost divided by the number of inquiries that match the agreed service, territory and customer criteria." },
+      { term: "Search term", meaning: "The words someone searched before seeing the ad. Compare them with the keywords selected in the account." },
+      { term: "Booked-job rate", meaning: "The share of qualified inquiries that produce at least one booked job. Count each inquiry once even when it leads to multiple jobs." },
     ],
     contextualLink: {
       before: "See how we set up",
@@ -280,7 +280,7 @@ const guides: Record<string, ServiceGuide> = {
     ],
     process: [
       { title: "Review the decision time", text: "Ask how long customers typically take to approve a job." },
-      { title: "Group similar visits", text: "Separate commercial inquiries, project research, and urgent service visits." },
+      { title: "Group similar visits", text: "Review eligible project research separately. Exclude emergency visits, sensitive pages and private forms." },
       { title: "Set a stop point", text: "Choose how long to follow up, how often to show an ad, and when to stop." },
       { title: "Compare booked work", text: "Look at qualified return calls and estimates before renewing the budget." },
     ],
@@ -304,6 +304,14 @@ const guides: Record<string, ServiceGuide> = {
 
 const { service } = Astro.props as { service: keyof typeof guides };
 const guide = guides[service];
+const reports: Record<string, string> = {
+  seo: 'kentucky-mold-water-damage-lead-growth',
+  ppc: 'kentucky-mold-water-damage-lead-growth',
+  'web-design': 'chicago-restoration-lead-growth',
+  'lead-tracking': 'chicago-restoration-lead-growth',
+  'reputation-management': 'michigan-restoration-organic-growth',
+};
+const report = reports[service];
 const anchorPrefix = service === "seo" ? "restoration-seo" : service;
 
 if (!guide) {
@@ -351,7 +359,7 @@ if (!guide) {
       <div class="service-depth__evidence-copy">
         <h2 id={`service-evidence-${service}`}>{guide.evidence.title}</h2>
         <p>{guide.evidence.text}</p>
-        <a href="/case-studies/">Explore client results <span aria-hidden="true">→</span></a>
+        <a href={report ? "/case-studies/" + report + "/" : "/case-studies/"}>{report ? "Read the case study" : "Explore client results"} <span aria-hidden="true">→</span></a>
       </div>
       {guide.evidence.metrics.length > 0 && (
         <dl>

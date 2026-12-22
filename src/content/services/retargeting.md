@@ -2,7 +2,7 @@
 FormalName: "Retargeting"
 Name: "retargeting"
 Title1: "Reach visitors who are still deciding"
-Description1: "<p class=\"cs-text\">We identify pages people use when comparing contractors, then plan which follow-up ads would help them return. Frequency limits keep the campaign focused.</p>"
+Description1: "<p class=\"cs-text\">We check consent and audience rules first. For eligible visitors comparing contractors, we plan what would help them return and how often to show an ad.</p>"
 Title2: "Make the second visit useful"
 Description2: "<p class=\"cs-text\">We match the next ad to the decision someone is making. A similar project, a service area map, or a simple estimate request can be a good reason to come back.</p>"
 Image: "src/assets/images/services/retargeting1.jpg"

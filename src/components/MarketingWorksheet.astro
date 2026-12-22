@@ -1,0 +1,137 @@
+---
+import { RotateCcw } from '@lucide/astro';
+interface Props { mode: 'proposals' | 'roi' }
+const { mode } = Astro.props;
+const compare = mode === 'proposals';
+const rows = compare
+  ? ['One-time setup', 'Monthly management', 'Monthly ad spend', 'Other monthly costs']
+  : ['Revenue from those jobs', 'Direct job costs', 'Total marketing cost'];
+const outputs = compare
+  ? ['Each month', 'First three months']
+  : ['Gross profit', 'After marketing', 'Marketing ROI'];
+const sides = compare ? ['Proposal A', 'Proposal B'] : ['Campaign'];
+const anchor = compare ? 'compare-proposals' : 'roi-calculator';
+---
+<section id={anchor} class:list={['worksheet', { compare }]} aria-labelledby={anchor + '-heading'}>
+  <div class:list={{ shell: compare }}>
+    <div>
+      <h2 id={anchor + '-heading'}>{compare ? 'Compare two marketing proposals' : 'Calculate your restoration marketing ROI'}</h2>
+      {compare ? (
+        <>
+          <p>R&amp;R prices each plan for the territory, services and campaigns you choose. Use your own quotes to compare the same three months of work.</p>
+          <p>Count each expense once. If tracking or hosting is included in management, leave it out of other costs. Check whether the proposals cover the same towns, hours and handoff terms.</p>
+          <p><strong>First three months</strong> = setup + 3 × (management + ad spend + other monthly costs). This assumes a steady monthly budget. Check the full term for later fees.</p>
+        </>
+      ) : (
+        <>
+          <p>Use the jobs from one group of leads. Subtract direct job costs and marketing costs from revenue. Divide what remains by marketing cost and multiply by 100.</p>
+          <p>Still matching invoices to calls? <a href="#match-leads-to-jobs">Get the free Excel workbook</a> to check the totals first.</p>
+        </>
+      )}
+    </div>
+    <div class="work" data-worksheet={mode} hidden>
+      <p id={anchor + '-help'}>Enter US dollars. {compare ? 'Use 0 for a cost that doesn’t apply.' : 'Marketing cost must be above zero.'} Calculations stay on this page.</p>
+      {compare && <div class="line columns" aria-hidden="true"><span></span>{sides.map(side => <strong>{side}</strong>)}</div>}
+      {rows.map((row, i) => (
+        <div class="line">
+          <span id={anchor + '-row-' + i}>{row}</span>
+          {sides.map((side, j) => (
+            <input type="number" inputmode="decimal" min={!compare && i === 2 ? '0.01' : '0'} max="999999999.99"
+              step="0.01" autocomplete="off" data-column={j} aria-label={compare ? side + ' ' + row : row}
+              aria-describedby={anchor + '-help ' + anchor + '-message'} />
+          ))}
+        </div>
+      ))}
+      <div class="answers" aria-live="polite" aria-atomic="true">
+        {outputs.map((label, i) => (
+          <div class="line">
+            <strong>{label}</strong>
+            {sides.map((side, j) => (
+              <strong data-output={j} data-row={i}>{compare && <span class="visually-hidden">{side} </span>}<span data-value>—</span></strong>
+            ))}
+          </div>
+        ))}
+        <p id={anchor + '-message'} data-message></p>
+      </div>
+      {!compare && <button type="button" data-load-example>Try the worked example</button>}
+      <button type="button" data-clear><RotateCcw aria-hidden="true" size={16} /> Clear amounts</button>
+    </div>
+    <noscript><p>{compare ? 'Write down the four costs for each proposal and use the formula above to compare them.' : 'Use the worked example below to check the formula.'}</p></noscript>
+  </div>
+</section>
+<script>
+  import { proposalCost, marketingReturn } from '../libs/marketing-math.mjs';
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 });
+  document.querySelectorAll<HTMLElement>('[data-worksheet]').forEach(tool => {
+    const compare = tool.dataset.worksheet === 'proposals';
+    const fields = Array.from(tool.querySelectorAll('input'));
+    const message = tool.querySelector<HTMLElement>('[data-message]')!;
+    function update() {
+      const invalid = fields.find(field => !field.validity.valid);
+      fields.forEach(field => field.setAttribute('aria-invalid', String(!field.validity.valid)));
+      const totals: number[] = [];
+      for (let j = 0; j < (compare ? 2 : 1); j++) {
+        const column = fields.filter(f => f.dataset.column === String(j));
+        const [a, b, c, d] = column.map(f => f.validity.valid ? f.valueAsNumber : NaN);
+        const prices = compare ? proposalCost(a, b, c, d) : null;
+        const result = compare ? null : marketingReturn(a, b, c);
+        if (prices) totals.push(prices.quarter);
+        const values = prices ? [money.format(prices.monthly), money.format(prices.quarter)]
+          : result ? [money.format(result.profit), money.format(result.net), percent.format(result.roi)] : [];
+        tool.querySelectorAll<HTMLElement>('[data-output="' + j + '"]').forEach(cell => {
+          cell.querySelector('[data-value]')!.textContent = values[Number(cell.dataset.row)] ?? '—';
+        });
+      }
+      const difference = Math.abs(totals[0] - totals[1]);
+      message.textContent = invalid
+        ? invalid.getAttribute('aria-label') + ' needs a value from ' + invalid.min + ' to 999,999,999.99 with up to two decimal places.'
+        : totals.length === 2
+          ? difference === 0 ? 'The three-month totals are equal.'
+            : 'Proposal ' + (totals[0] < totals[1] ? 'A' : 'B') + ' costs ' + money.format(difference) + ' less over three months.'
+          : fields.some(f => f.value === '') ? (compare ? 'Fill each column to see its totals.' : 'Fill all three amounts to see your return.') : '';
+    }
+    tool.addEventListener('input', update);
+    tool.querySelector('[data-load-example]')?.addEventListener('click', () => {
+      fields.forEach((field, i) => { field.value = ['15000', '9000', '2400'][i]; });
+      update();
+    });
+    tool.querySelector('[data-clear]')!.addEventListener('click', () => {
+      fields.forEach(field => { field.value = ''; });
+      update();
+      fields[0].focus();
+    });
+    update();
+    tool.hidden = false;
+  });
+</script>
+<style>
+  .worksheet { margin-block: 2.25rem; }
+  .compare { padding-block: var(--space); margin: 0; }
+  .compare .shell { display: grid; grid-template-columns: minmax(0,.86fr) minmax(0,1.14fr); gap: clamp(2rem,5vw,5rem); align-items: start; }
+  h2 { font-size: clamp(1.75rem, 2.9vw, 2.8rem); line-height: 1.1; }
+  p { margin-block: 1rem; max-width: 63ch; }
+  p a { color: var(--primary); text-decoration: underline; text-underline-offset: .2em; font-weight: 650; }
+  .work { padding: clamp(1rem, 2.6vw, 2rem); border-radius: var(--radiusM); background: var(--surfaceMuted); }
+  .work p { font-size: .97rem; color: var(--bodyTextColor); margin-top: 0; }
+  .line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .75fr); gap: .6rem; padding: .55rem 0; align-items: center; line-height: 1.4; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .compare .line { grid-template-columns: minmax(0,1.3fr) repeat(2,minmax(0,1fr)); }
+  .line > :not(:first-child), input { text-align: right; }
+  input { width: 100%; min-width: 0; min-height: 44px; padding: .5rem; background: white; border: 1px solid #7588a0; border-radius: var(--radiusS); font: inherit; font-size: 1rem; }
+  input[aria-invalid="true"] { border-color: #a52216; }
+  .answers { margin-top: .6rem; border-top: 1px solid #aabdd0; padding-top: .4rem; color: var(--headerColor); }
+  .answers .line:last-of-type { color: var(--primary); font-size: 1.13rem; }
+  .answers p { margin: .55rem 0; }
+  button { display: inline-flex; margin-right: 1.15rem; align-items: center; min-height: 44px; gap: .6rem; color: var(--primary); font-weight: 650; text-decoration: underline; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media(max-width: 62rem) { .compare .shell { grid-template-columns: minmax(0,1fr); } }
+  @media(max-width: 38rem) {
+    .line, .compare .line { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .compare .line > :first-child { grid-column: 1 / -1; }
+    .compare .columns > :first-child { display: none; }
+    .compare .line > :nth-child(2) { text-align: left; }
+    .compare .line input { text-align: left; }
+    .compare .line > :last-child { text-align: right; }
+    .line { font-size: .96rem; }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "src/layouts/BaseLayout.astro";
+import MarketingWorksheet from '@components/MarketingWorksheet.astro';
 import Articles from "@components/Articles.astro";
 
 // Optimize our landing image and pass it as props to the BaseLayout (for preloading) and Landing (for rendering)
@@ -28,9 +29,9 @@ const commercialTerms = commercialQuestions.map(question => faqData.find(faq => 
 const optimizedImage = await getOptimizedImage(landingImage);
 ---
 
-<BaseLayout
+<BaseLayout dateModified="2026-12-15"
 title="Restoration Marketing Services"
-description="Compare local SEO, Google Ads, web design, and call tracking for restoration companies. See how R&R sets pricing and what the first three months include."
+description="Compare restoration SEO, Google Ads, website design and call tracking. See how R&R sets pricing and compare two proposals with the three-month calculator."
 preloadedImage={optimizedImage}
 >
 <Landing
@@ -45,6 +46,7 @@ preloadedImage={optimizedImage}
     <a href="#services-1304">All services</a>
     <a href="#service-results">Client results</a>
     <a href="#service-investment">Budget &amp; commitment</a>
+    <a href="#compare-proposals">Compare quotes</a>
   </nav>
 
   <ProgramOverview />
@@ -75,6 +77,8 @@ preloadedImage={optimizedImage}
       <a href="/schedule/" class="cs-button-solid">Discuss your market and budget</a>
     </div>
   </section>
+
+  <MarketingWorksheet mode="proposals" />
 
     <FAQ />
 
