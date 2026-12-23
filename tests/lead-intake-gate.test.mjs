@@ -147,3 +147,30 @@ test('pasted hyperlink markup is blocked even on a direct static form post', asy
   const plain = request({ ...contact, Message: 'Report: https://example.test/report' }, '/');
   assert.equal(await (await gate(plain, { next() { return new Response('provider'); } })).text(), 'provider');
 });
+
+test('the current schedule form posts blank paid placeholders through both validation layers', async t => {
+  const schedule = { ...fields, 'landing-page': '/schedule/', 'program-scope': '',
+    'monthly-budget': '', 'primary-service': 'Water Damage Restoration' };
+  let forwarded = 0;
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    const post = new Request(url, init);
+    return gate(post, { next: async () => {
+      const data = await post.formData();
+      assert.equal(data.get('primary-service'), schedule['primary-service']);
+      assert.equal(data.get('submission-id'), schedule['submission-id']);
+      forwarded++;
+      return new Response('provider');
+    } });
+  });
+  const result = await submit(request(schedule));
+  assert.equal(result.status, 200);
+  assert.equal((await result.json()).stage, 'request_accepted');
+  for (const path of ['/schedule', '/schedule/']) {
+    const retry = await submit(request({ ...schedule, 'landing-page': path, 'primary-service': '' },
+      '/.netlify/functions/submit-lead', { accept: 'text/html' }));
+    assert.equal(retry.status, 422);
+    assert.match(await retry.text(), /name="primary-service"/);
+  }
+  assert.equal((await submit(request({ ...schedule, 'landing-page': '/restoration-marketing/' }))).status, 422);
+  assert.equal(forwarded, 1);
+});

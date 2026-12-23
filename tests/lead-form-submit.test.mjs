@@ -48,7 +48,7 @@ function setup(value, action = "/thank-you/", responseOk, options = {}) {
     document: { querySelectorAll: () => [form] },
     PHONE_VALIDATION_MESSAGE, validatePhoneNumber, URL, URLSearchParams,
     FormData: class { forEach(callback) { callback(phone.value, "phone"); } },
-    fetch: () => { fetches++; return responseOk === 'timeout' ? Promise.reject(new DOMException('Timed out', 'TimeoutError')) : responseOk === 'reject' ? Promise.reject(Error('network')) : responseOk === undefined ? new Promise(() => {}) : Promise.resolve({ ok: responseOk, status: options.status, headers: { get: () => options.contentType || (options.accepted ? "application/json" : "text/html") }, json: async () => options.malformed ? Promise.reject(Error('bad JSON')) : options.receipt || { ok: true, stage: 'request_accepted', submissionId: 'submission-1234', receiptSource: 'netlify_http' } }); },
+    fetch: () => { fetches++; return responseOk === 'timeout' ? Promise.reject(new DOMException('Timed out', 'TimeoutError')) : responseOk === 'reject' ? Promise.reject(Error('network')) : responseOk === undefined ? new Promise(() => {}) : Promise.resolve({ ok: responseOk, status: options.status, headers: { get: () => options.contentType || "application/json" }, json: async () => options.malformed ? Promise.reject(Error('bad JSON')) : options.receipt || (options.accepted ? { ok: true, stage: 'request_accepted', submissionId: 'submission-1234', receiptSource: 'netlify_http' } : { ok: true }) }); },
   };
   vm.runInNewContext(script, context);
   return { phone, button, error, status, receipts, redirects, timeouts, get fetches() { return fetches; },
@@ -80,7 +80,7 @@ test('paid acknowledgment timeout preserves input and permits retry without a re
   assert.deepEqual(s.receipts, []); assert.deepEqual(s.redirects, []);
   await s.submitAndWait(); assert.equal(s.fetches, 2);
   const legacy = setup('(202) 555-0147', '/.netlify/functions/submit-lead', false, { accepted: true, pathname: '/schedule/' });
-  await legacy.submitAndWait(); assert.deepEqual(legacy.timeouts, []);
+  await legacy.submitAndWait(); assert.deepEqual(legacy.timeouts, [15000]);
 });
 
 test("async failure preserves entered phone and restores retry without a busy state", async () => {
@@ -218,4 +218,16 @@ test('verified form rejection explains the fix and keeps values without a receip
   assert.equal(form.button.disabled, false);
   assert.deepEqual(form.receipts, []);
   assert.deepEqual(form.redirects, []);
+});
+
+test('contact and chat preserve the message when the function does not acknowledge it', async () => {
+  for (const options of [{ contentType: 'text/html' }, { malformed: true }, { receipt: { ok: false } },
+    { receipt: { ok: true, stage: 'ignored' } }]) {
+    const form = setup('(202) 555-0147', '/.netlify/functions/submit-lead', true, options);
+    await form.submitAndWait();
+    assert.equal(form.phone.value, '+12025550147');
+    assert.equal(form.button.disabled, false);
+    assert.deepEqual(form.timeouts, [15000]);
+    assert.match(form.status.textContent, /Please try again/);
+  }
 });

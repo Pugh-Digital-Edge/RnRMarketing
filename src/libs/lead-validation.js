@@ -29,6 +29,14 @@ export async function readLeadFields(request) {
   return fields;
 }
 
+// /schedule/ registers both sets of fields with Netlify. Its hidden
+// program-scope is blank even when a visitor selects a valid service.
+export function isPaidSchedule(fields) {
+  const page = fields.get('landing-page')?.replace(/\/$/, '');
+  if (page === '/schedule') return false;
+  return page === '/restoration-marketing' || fields.has('program-scope');
+}
+
 /** Shared by the function and the gate before Netlify Forms storage. */
 export function validateLeadFields(fields) {
   const formName = fields.get('form-name');
@@ -53,7 +61,7 @@ export function validateLeadFields(fields) {
     }
     if (!fields.get('company')?.trim()) return { error: 'Please enter your company name.' };
     if (stage === 'identity' && !id) return { error: 'Invalid request details. Please try again.' };
-    const paid = fields.has('program-scope') || fields.get('landing-page')?.replace(/\/$/, '') === '/restoration-marketing';
+    const paid = isPaidSchedule(fields);
     if (stage === 'request' && (!fields.get('service-area')?.trim()
       || (paid ? !scopes.has(fields.get('program-scope')) : !fields.get('primary-service')?.trim()))) {
       return { error: 'Please complete your service territory and requested help.' };

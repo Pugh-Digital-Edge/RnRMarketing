@@ -116,10 +116,8 @@ function setupLeadForm(form: HTMLFormElement) {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body,
-        // Bound the paid-page wait. An aborted acknowledgment is unconfirmed,
-        // never an accepted request; preserve the same ID and values for retry.
-        ...(requestReceipt && window.location.pathname.replace(/\/$/, "") === "/restoration-marketing"
-          ? { signal: AbortSignal.timeout(15_000) } : {}),
+        // Preserve form values and the request ID if acknowledgment is delayed.
+        signal: AbortSignal.timeout(15_000),
       });
 
       if (!response.ok) {
@@ -134,11 +132,12 @@ function setupLeadForm(form: HTMLFormElement) {
         }
         throw new Error("Lead submission failed");
       }
+      if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("Missing request receipt");
+      const receipt = await response.json();
+      if (receipt?.ok !== true || receipt.stage === "ignored") throw new Error("Unconfirmed submission");
       if (requestReceipt) {
         const id = form.querySelector<HTMLInputElement>("[data-submission-id]")?.value;
-        if (!response.headers?.get("content-type")?.includes("application/json")) throw new Error("Missing request receipt");
-        const receipt = await response.json();
-        if (!id || receipt?.ok !== true || receipt.stage !== "request_accepted"
+        if (!id || receipt.stage !== "request_accepted"
           || receipt.submissionId !== id || receipt.receiptSource !== "netlify_http") throw new Error("Invalid request receipt");
         rememberAcceptedRequest(id, window.location.pathname);
         form.dataset.responseReceived = "true";

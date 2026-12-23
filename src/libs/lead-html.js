@@ -1,8 +1,10 @@
+import { isPaidSchedule } from './lead-validation.js';
+
 const escape = value => String(value || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 export function leadHtml(fields, message, status) {
   const schedule = fields.get('form-name') === 'Schedule Lead Form';
-  const paid = fields.has('program-scope') || fields.get('landing-page')?.replace(/\/$/, '') === '/restoration-marketing';
+  const paid = isPaidSchedule(fields);
   const hidden = ['form-name', 'lead-stage', 'submission-id', 'phone-country', 'landing-page',
     'gclid', 'gbraid', 'wbraid', 'utm-source', 'utm-medium', 'utm-campaign', 'utm-term', 'utm-content',
     'monthly-budget', 'goals', 'page', ...(paid ? ['primary-service'] : [])];
