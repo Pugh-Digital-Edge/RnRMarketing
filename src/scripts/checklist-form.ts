@@ -13,8 +13,13 @@ if (form) {
     try {
       const response = await fetch('/.netlify/functions/submit-checklist', {
         method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body,
+        redirect: 'error', signal: AbortSignal.timeout(15_000),
       });
-      if (!response.ok) throw new Error('Unable to submit');
+      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+        throw new Error('Missing checklist receipt');
+      }
+      const receipt = await response.json();
+      if (receipt?.ok !== true || receipt.ignored) throw new Error('Unconfirmed checklist signup');
       try { sessionStorage.setItem('ai_checklist_submission_pending', '1'); } catch { /* Download still works without storage. */ }
       window.location.assign(form.action);
     } catch {
